@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Miss Egypt - النظام v10 (Cloud)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;600;700;800&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="theme-light">
+<div id="loginScreen">
+  <div class="bg-blob blob-1"></div><div class="bg-blob blob-2"></div><div class="bg-blob blob-3"></div>
+  <div class="login-wrap">
+    <div class="login-card" id="loginCard">
+      <div class="brand">
+        <div class="brand-logo" id="loginLogo">ME</div>
+        <h1 id="loginStoreName">Miss Egypt</h1>
+        <p>نظام إدارة التصنيع والمبيعات (Cloud)</p>
+      </div>
+      <div class="msg error" id="msgError"><span>⚠️</span><span id="msgErrorText">بيانات الدخول غير صحيحة</span></div>
+      <div class="msg success" id="msgSuccess"><span>✓</span><span>تم تسجيل الدخول بنجاح</span></div>
+      <form id="loginForm" novalidate>
+        <div class="field"><label for="username">اسم المستخدم</label><input type="text" id="username" placeholder="أدخل اسم المستخدم" autocomplete="username" required><span class="field-icon">👤</span></div>
+        <div class="field"><label for="password">كلمة المرور</label><input type="password" id="password" placeholder="أدخل كلمة المرور" autocomplete="current-password" required><button type="button" class="toggle-pass" id="togglePass">👁️</button></div>
+        <div class="field"><label for="loginRole">الصفة عند الدخول</label><select id="loginRole"><option value="admin">مدير (Admin)</option><option value="editor">محرر (Editor)</option><option value="viewer">مشاهد (Viewer)</option></select></div>
+        <div class="options"><label class="remember"><input type="checkbox" id="remember"><span class="checkmark"></span><span>تذكرني</span></label><a href="#" class="forgot" onclick="event.preventDefault(); showToast('info','تواصل مع المسؤول');">نسيت كلمة المرور؟</a></div>
+        <button type="submit" class="btn-login" id="btnLogin"><span class="btn-text">تسجيل الدخول</span><span class="spinner"></span></button>
+      </form>
+      <div class="lock-info" id="lockInfo">تم قفل الحساب مؤقتاً. حاول بعد <span id="lockTimer">30</span> ثانية.</div>
+      <div class="security-bar"><span>🔒</span><span>اتصال آمن · تشفير · حماية · Cloud Sync</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="appScreen">
+  <header>
+    <div class="header-inner">
+      <div class="brand-mini">
+        <div class="logo-mini" id="headerLogo">ME</div>
+        <div><h1 id="headerStoreName">Miss Egypt</h1><p>نظام إدارة التصنيع والمبيعات</p></div>
+      </div>
+      <div class="header-actions">
+        <span class="sync-badge" id="syncBadge">🔄 غير متصل</span>
+        <button class="icon-btn" onclick="showNotifications()" title="الإشعارات">🔔<span class="badge" id="notifBadge" style="display:none">0</span></button>
+        <div class="user-badge">👤 <span id="currentUser">admin</span><span class="role-tag" id="currentRole">مدير</span></div>
+        <button class="btn-logout" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+  <nav class="main-nav">
+    <div class="main-nav-inner" id="mainNavInner">
+      <button class="on" data-page="manufacturing">🏭 التصنيع</button>
+      <button data-page="supply">📦 التوريد والحسابات</button>
+      <button data-page="sales">🛒 المبيعات</button>
+      <button data-page="ai">🤖 الذكاء الاصطناعي</button>
+      <button data-page="reports">📊 التقارير</button>
+      <button data-page="log">📋 سجل الحركات</button>
+      <button data-page="settings">⚙️ الإعدادات</button>
+    </div>
+  </nav>
+  <main>
+    <!-- Manufacturing page (same as v9) -->
+    <div class="page on" id="page-manufacturing">
+      <div class="card"><h2>📋 بيانات الموديل</h2>
+        <div class="grid">
+          <div><label>اسم الموديل</label><input id="mname" placeholder="فستان سهرة"></div>
+          <div><label>عدد القطع</label><input id="pcs" type="number" value="10" oninput="calcCost()"></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div id="prev" class="pic">بدون صورة</div>
+          <label class="btn ghost">📷 رفع صورة<input id="mimg" type="file" accept="image/*" hidden></label>
+        </div>
+      </div>
+      <div class="card"><h2>🧵 القماش</h2>
+        <div class="seg" data-seg="fmode">
+          <button class="on" data-v="total" onclick="segCost('fmode','total')">إجمالي الرولات</button>
+          <button data-v="rolls" onclick="segCost('fmode','rolls')">كل رول لوحده</button>
+        </div>
+        <div id="fTotal" class="grid" style="margin-top:12px">
+          <div><label>إجمالي الأمتار</label><input id="tm" type="number" oninput="calcCost()"></div>
+          <div><label>إجمالي السعر</label><input id="tp" type="number" oninput="calcCost()"></div>
+        </div>
+        <div id="fRolls" style="display:none;margin-top:12px">
+          <div id="rollRows"></div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost" onclick="addRoll()">+ إضافة رول</button></div>
+        </div>
+        <div class="out" style="margin-top:14px">
+          <div class="kpi"><small>إجمالي الأمتار</small><b id="sumM">0</b></div>
+          <div class="kpi"><small>إجمالي السعر</small><b id="sumP">0 ج</b></div>
+        </div>
+      </div>
+      <div id="blocks"></div>
+      <div class="card"><h2>📊 نتيجة التصنيع</h2>
+        <div class="out">
+          <div class="kpi"><small>سعر المتر</small><b id="o-mp">0 ج</b></div>
+          <div class="kpi"><small>أمتار القطعة</small><b id="o-m">0</b></div>
+          <div class="kpi"><small>تكلفة القماش</small><b id="o-f">0 ج</b></div>
+          <div class="kpi"><small>تكلفة القطعة</small><b id="o-p">0 ج</b></div>
+          <div class="kpi"><small>إجمالي الدفعة</small><b id="o-t">0 ج</b></div>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn" id="saveModelBtn" onclick="saveModel()">💾 حفظ الموديل</button></div>
+      </div>
+      <div class="card"><h2>🗂️ الموديلات المحفوظة</h2><div id="mlist" class="grid"></div></div>
+    </div>
+
+    <!-- Supply page (same as v9) -->
+    <div class="page" id="page-supply">
+      <div class="sub-tabs">
+        <button class="on" data-sub="supply-entry">📥 تسجيل التوريد</button>
+        <button data-sub="supply-log">📒 السجل</button>
+        <button data-sub="supply-ws">🏢 حساب الورش</button>
+        <button data-sub="supply-acc">💰 حسابات مستقلة</button>
+      </div>
+      <div class="sub-sec on" id="supply-entry">
+        <div class="card"><h2>📥 توريد البضاعة</h2>
+          <div class="grid">
+            <div><label>الموديل</label><select id="rmod"></select></div>
+            <div><label>الورشة</label><select id="rws"></select></div>
+            <div><label>التاريخ</label><input id="rdate" type="date"></div>
+            <div><label>من أين استلمت</label><input id="rsrc" placeholder="مخزن"></div>
+            <div><label>العدد المستلم</label><input id="rqty" type="number"></div>
+            <div><label id="rlbl">سعر القطعة</label><input id="rprice" type="number"></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <div class="seg" data-seg="rmode">
+              <button class="on" data-v="unit" onclick="segCost('rmode','unit')">حساب كل قطعة</button>
+              <button data-v="total" onclick="segCost('rmode','total')">الحساب كامل</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" onclick="addRec()">تسجيل التوريد</button>
+            <button class="btn wa" onclick="waRec()">📱 واتساب</button>
+          </div>
+        </div>
+        <div class="card"><h2>📊 ملخص الموديل</h2><div id="mtbl2" class="tw"></div></div>
+      </div>
+      <div class="sub-sec" id="supply-log">
+        <div class="card"><h2>📒 سجل التوريد والمتبقي</h2><div id="rtbl" class="tw"></div></div>
+      </div>
+      <div class="sub-sec" id="supply-ws">
+        <div class="card"><h2>🏢 حساب الورش</h2><div id="balTbl" class="tw"></div></div>
+        <div class="card"><h2>✍️ قيد يدوي</h2>
+          <div class="grid">
+            <div><label>الورشة</label><select id="lw"></select></div>
+            <div><label>النوع</label><select id="ltype"><option value="debit">مدين</option><option value="credit">دائن</option></select></div>
+            <div><label>التاريخ</label><input id="ldate" type="date"></div>
+            <div><label>المبلغ</label><input id="lamt" type="number"></div>
+            <div><label>طريقة الدفع</label><select id="lmeth"><option>كاش</option><option>تحويل</option><option>فودافون كاش</option><option>انستاباي</option></select></div>
+            <div><label>ملاحظة</label><input id="lnote" placeholder="اختياري"></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="lbtn" onclick="saveLed()">تسجيل القيد</button>
+            <button class="btn ghost" id="lcancel" style="display:none" onclick="cancelLed()">إلغاء</button>
+          </div>
+        </div>
+        <div class="card"><h2>📄 كشف حساب</h2>
+          <div class="no-print"><label>اختار الورشة</label><select id="sw" onchange="renderStatement()"></select></div>
+          <div id="printArea" style="margin-top:12px"><div id="stmt" class="tw"></div><div id="stmtTot" class="total-line"></div></div>
+          <div class="row no-print" style="margin-top:14px">
+            <button class="btn ghost" onclick="printStmt()">🖨️ طباعة</button>
+            <button class="btn wa" onclick="waStmt()">📱 واتساب</button>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sec" id="supply-acc">
+        <div class="card"><h2>💰 إنشاء حساب مستقل</h2>
+          <div class="grid">
+            <div><label>اسم الحساب</label><input id="acName" placeholder="حساب ليلى"></div>
+            <div><label>رقم الواتساب</label><input id="acPhone" placeholder="01xxxxxxxxx"></div>
+          </div>
+          <div class="row" style="margin-top:12px"><button class="btn" onclick="addAcc()">إنشاء</button></div>
+          <div class="grid" style="margin-top:14px">
+            <div><label>اختار الحساب</label><select id="acSel" onchange="renderAccounts()"></select></div>
+            <div><label>ربط أعداد الشغل</label>
+              <div class="seg"><button id="lkOn" onclick="setLink(true)">مربوط</button><button id="lkOff" class="on" onclick="setLink(false)">غير مربوط</button></div>
+            </div>
+          </div>
+          <div style="margin-top:12px"><label>أعداد الشغل</label><div id="acRecs"></div></div>
+          <div class="row" style="margin-top:12px"><button class="btn ghost small" onclick="delAcc()">حذف الحساب</button></div>
+        </div>
+        <div class="card"><h2>📊 ملخص الحسابات</h2><div id="accSum" class="acc-kpis wide"></div></div>
+        <div id="accReport"></div>
+      </div>
+    </div>
+
+    <!-- Sales page -->
+    <div class="page" id="page-sales">
+      <div class="out" style="margin-top:0">
+        <div class="kpi"><small>الكامل</small><b id="k-total">0</b></div>
+        <div class="kpi"><small>عند الورشة</small><b id="k-ws">0</b></div>
+        <div class="kpi"><small>المستلم</small><b id="k-rec">0</b></div>
+        <div class="kpi"><small>المباع</small><b id="k-sold">0</b></div>
+        <div class="kpi"><small>بالمخزن</small><b id="k-stock">0</b></div>
+        <div class="kpi"><small>قيمة المخزن</small><b id="k-val">0 ج</b></div>
+        <div class="kpi"><small>الربح</small><b id="k-profit">0 ج</b></div>
+      </div>
+      <div id="lowStockAlerts"></div>
+      <div class="card mt-2"><h2>📊 ملخص كل موديل</h2><div id="stbl" class="tw"></div></div>
+      <div class="card"><h2>👥 جهات الاتصال</h2>
+        <div class="grid">
+          <div><label>الاسم</label><input id="cnm" placeholder="الاسم"></div>
+          <div><label>رقم الواتساب</label><input id="cph" placeholder="01xxxxxxxxx"></div>
+          <div><label>النوع</label><select id="ctype"><option>عميل</option><option>ورشة</option></select></div>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn" onclick="addContact()">حفظ</button></div>
+        <div id="cTbl" class="tw" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h2>🧾 فاتورة جديدة</h2>
+        <div class="grid">
+          <div><label>العميل</label><select id="icust"></select></div>
+          <div><label>التاريخ</label><input id="idate" type="date"></div>
+          <div><label>الموديل</label><select id="imod"></select></div>
+          <div><label>العدد</label><input id="iqty" type="number"></div>
+          <div><label>سعر القطعة</label><input id="iprice" type="number"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="addInvItem()">إضافة الصنف</button></div>
+        <div id="invList" class="tw" style="margin-top:12px"></div>
+        <div class="out" style="margin-top:12px"><div class="kpi"><small>إجمالي الفاتورة</small><b id="invTot">0 ج</b></div></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" onclick="saveInvoice()">💾 حفظ وتسجيل البيع</button>
+          <button class="btn wa" onclick="sendInvoice()">📱 واتساب</button>
+        </div>
+        <div id="invPrev" class="inv" style="margin-top:12px">لسه مفيش فاتورة</div>
+        <div id="invLst" class="tw" style="margin-top:12px"></div>
+      </div>
+      <div class="card"><h2>💬 رسالة فردية</h2>
+        <div class="grid">
+          <div><label>من الأرقام</label><select id="wcont"></select></div>
+          <div><label>أو رقم خارجي</label><input id="wphone" placeholder="01xxxxxxxxx"></div>
+          <div><label>اسم العميلة</label><input id="wname" placeholder="عميلتنا"></div>
+          <div><label>الموديل</label><select id="wmod"></select></div>
+          <div><label>السعر</label><input id="wprice" placeholder="1500"></div>
+          <div><label>نوع الرسالة</label><select id="stpl"><option value="offer">عرض خاص</option><option value="avail">متوفر</option><option value="newarr">وصول جديد</option><option value="thanks">شكر</option></select></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn ghost" onclick="genMsg()">إنشاء الرسالة</button>
+          <button class="btn wa" onclick="waMsg()">📱 إرسال</button>
+        </div>
+        <div style="margin-top:12px"><label>نص الرسالة</label><textarea id="wmsg" rows="5"></textarea></div>
+      </div>
+      <div class="card"><h2>📢 رسالة جماعية</h2>
+        <div><label>فلتر النوع</label><select id="bf" onchange="renderBulk()"><option value="all">الكل</option><option>عميل</option><option>ورشة</option></select></div>
+        <div id="bulkList" style="margin-top:10px"></div>
+        <div style="margin-top:12px"><label>نص الرسالة (استخدم {الاسم})</label><textarea id="bmsg" rows="4" placeholder="أهلاً {الاسم}..."></textarea></div>
+        <div class="row" style="margin-top:12px"><button class="btn ghost" onclick="bulkLinks()">تجهيز</button></div>
+        <div id="bulkOut" style="margin-top:10px"></div>
+      </div>
+      <div class="card"><h2>🏷️ باركود المنتجات</h2><div id="bcList" class="grid"></div></div>
+    </div>
+
+    <!-- AI page -->
+    <div class="page" id="page-ai">
+      <div class="api-config">
+        <h3>⚙️ إعدادات API</h3>
+        <div class="api-grid">
+          <input type="password" id="apiKey" placeholder="مفتاح API (OpenAI)">
+          <button class="btn-small" onclick="saveApiKey()">حفظ</button>
+        </div>
+        <small>🔒 يُحفظ محلياً في متصفحك (base64)</small>
+      </div>
+      <div class="sub-tabs">
+        <button class="on" data-sub="ai-chat">💬 محادثة</button>
+        <button data-sub="ai-image">🎨 تعديل صور</button>
+      </div>
+      <div class="sub-sec on" id="ai-chat">
+        <div class="quick-prompts">
+          <button class="quick-prompt" onclick="quickPrompt('اقترح تصميم فستان سهرة')">💃 تصميم فستان</button>
+          <button class="quick-prompt" onclick="quickPrompt('أفضل أقمشة للصيف؟')">🧵 الأقمشة</button>
+          <button class="quick-prompt" onclick="quickPrompt('أفكار تسويق')">📢 تسويق</button>
+        </div>
+        <div class="chat-box">
+          <div class="chat-header"><div class="chat-avatar">🤖</div><div class="chat-header-info"><h3>مساعد Miss Egypt</h3><small>متصل</small></div></div>
+          <div class="chat-messages" id="chatMessages"><div class="message bot"><div class="msg-avatar">🤖</div><div class="msg-content">أهلاً! كيف أساعدك اليوم؟</div></div></div>
+          <div class="chat-input-area">
+            <textarea class="chat-input" id="chatInput" placeholder="اكتب رسالتك..." rows="1" onkeydown="handleChatKey(event)"></textarea>
+            <button class="send-btn" id="sendBtn" onclick="sendChatMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+      <div class="sub-sec" id="ai-image">
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('imgInput').click()">
+          <input type="file" id="imgInput" accept="image/*" onchange="handleImageUpload(event)">
+          <div id="uploadContent"><span class="upload-icon">🖼️</span><h3>اسحب صورة أو اضغط</h3><p>JPG, PNG, WEBP · حد أقصى 10MB</p></div>
+        </div>
+        <div class="card"><h2>✨ نوع التعديل</h2>
+          <div class="edit-options">
+            <button class="edit-btn" data-edit="remove-bg" onclick="selectEdit(this)"><span class="ico">🎭</span><span>إزالة خلفية</span></button>
+            <button class="edit-btn" data-edit="enhance" onclick="selectEdit(this)"><span class="ico">🌟</span><span>تحسين</span></button>
+            <button class="edit-btn" data-edit="style" onclick="selectEdit(this)"><span class="ico">🎨</span><span>ستايل</span></button>
+            <button class="edit-btn" data-edit="color" onclick="selectEdit(this)"><span class="ico">🌈</span><span>ألوان</span></button>
+            <button class="edit-btn" data-edit="expand" onclick="selectEdit(this)"><span class="ico">🔍</span><span>توسيع</span></button>
+            <button class="edit-btn" data-edit="custom" onclick="selectEdit(this)"><span class="ico">✏️</span><span>مخصص</span></button>
+          </div>
+          <div class="prompt-field"><label>وصف التعديل</label><textarea id="imgPrompt" placeholder="مثال: غيري لون الفستان لأزرق..."></textarea></div>
+          <button class="generate-btn" id="generateBtn" onclick="generateImage()"><span class="btn-text">🎨 تطبيق</span><span class="spinner"></span></button>
+        </div>
+        <div class="result-container" id="resultContainer">
+          <div class="card"><h2>✨ النتيجة</h2>
+            <div class="result-img-wrap">
+              <div class="img-loading" id="imgLoading"><div class="spinner-lg"></div><p>جاري المعالجة...</p></div>
+              <img id="resultImg" style="display:none;" alt="النتيجة">
+            </div>
+            <div class="result-actions">
+              <button class="btn-small" onclick="downloadResult()">⬇️ تحميل</button>
+              <button class="btn-small" onclick="resetImageEditor()">🔄 جديد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reports page (NEW) -->
+    <div class="page" id="page-reports">
+      <div class="card"><h2>📊 تقارير المبيعات</h2>
+        <div class="chart-wrap"><canvas id="salesChart"></canvas></div>
+      </div>
+      <div class="card"><h2>💰 تقارير الأرباح</h2>
+        <div class="chart-wrap"><canvas id="profitChart"></canvas></div>
+      </div>
+      <div class="card"><h2>📦 تنبيهات المخزون</h2><div id="lowStockAlerts2"></div></div>
+    </div>
+
+    <!-- Log page -->
+    <div class="page" id="page-log">
+      <div class="card"><h2>📋 سجل الحركات</h2>
+        <div class="grid">
+          <div><label>فلتر النوع</label><select id="logFilter" onchange="renderLog()"><option value="all">الكل</option><option value="add">إضافة</option><option value="edit">تعديل</option><option value="delete">حذف</option><option value="login">دخول</option><option value="logout">خروج</option><option value="backup">نسخ احتياطي</option></select></div>
+          <div><label>بحث</label><input id="logSearch" placeholder="بحث بالاسم أو الوصف..." oninput="renderLog()"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn danger small" onclick="clearLog()">🗑️ مسح السجل</button></div>
+      </div>
+      <div class="card"><div id="logList"></div></div>
+    </div>
+
+    <!-- Settings page -->
+    <div class="page" id="page-settings">
+      <div class="card"><h2>🏪 إعدادات المتجر</h2>
+        <div class="grid">
+          <div><label>اسم المتجر</label><input id="setStoreName" placeholder="Miss Egypt"></div>
+          <div><label>العملة</label><select id="setCurrency"><option value="ج">جنيه (ج)</option><option value="ر.س">ريال (ر.س)</option><option value="د.إ">درهم (د.إ)</option><option value="$">دولار ($)</option><option value="€">يورو (€)</option></select></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <div id="storeLogoPreview" class="pic">بدون شعار</div>
+          <label class="btn ghost">🖼️ رفع شعار المتجر<input id="setStoreLogo" type="file" accept="image/*" hidden></label>
+          <button class="btn ghost small" onclick="removeStoreLogo()">حذف الشعار</button>
+        </div>
+        <div class="grid" style="margin-top:14px">
+          <div><label>رقم الهاتف</label><input id="setPhone" placeholder="01xxxxxxxxx"></div>
+          <div><label>البريد الإلكتروني</label><input id="setEmail" placeholder="info@store.com"></div>
+        </div>
+        <div style="margin-top:12px"><label>العنوان</label><input id="setAddress" placeholder="القاهرة - مصر"></div>
+        <div class="row" style="margin-top:14px"><button class="btn" onclick="saveStoreSettings()">💾 حفظ الإعدادات</button></div>
+      </div>
+      <div class="card"><h2>🎨 الثيمات</h2>
+        <div class="theme-grid" id="themeGrid">
+          <div class="theme-card on" data-theme="light" onclick="setTheme('light')"><div class="theme-preview"><div style="background:#7a1f3d"></div><div style="background:#f6f1f3"></div><div style="background:#fff"></div></div><b>فاتح</b></div>
+          <div class="theme-card" data-theme="dark" onclick="setTheme('dark')"><div class="theme-preview"><div style="background:#c04a6e"></div><div style="background:#1a1014"></div><div style="background:#2a1e23"></div></div><b>داكن</b></div>
+          <div class="theme-card" data-theme="blue" onclick="setTheme('blue')"><div class="theme-preview"><div style="background:#1e40af"></div><div style="background:#f0f4f8"></div><div style="background:#fff"></div></div><b>أزرق</b></div>
+          <div class="theme-card" data-theme="green" onclick="setTheme('green')"><div class="theme-preview"><div style="background:#15803d"></div><div style="background:#f0fdf4"></div><div style="background:#fff"></div></div><b>أخضر</b></div>
+        </div>
+      </div>
+      <div class="card"><h2>✍️ الخطوط</h2>
+        <div class="font-grid" id="fontGrid">
+          <div class="font-card on" data-font="Cairo" onclick="setFont('Cairo')" style="font-family:Cairo"><div class="font-name">Cairo</div><small>خط عربي حديث</small></div>
+          <div class="font-card" data-font="Tajawal" onclick="setFont('Tajawal')" style="font-family:Tajawal"><div class="font-name">Tajawal</div><small>خط عربي واضح</small></div>
+          <div class="font-card" data-font="Almarai" onclick="setFont('Almarai')" style="font-family:Almarai"><div class="font-name">Almarai</div><small>خط عربي أنيق</small></div>
+          <div class="font-card" data-font="system" onclick="setFont('system')"><div class="font-name">System</div><small>خط النظام</small></div>
+        </div>
+      </div>
+      <div class="card"><h2>👥 إدارة المستخدمين</h2>
+        <div class="grid">
+          <div><label>اسم المستخدم</label><input id="newUserName" placeholder="مستخدم جديد"></div>
+          <div><label>كلمة المرور</label><input id="newUserPass" type="password" placeholder="••••••"></div>
+          <div><label>الصلاحية</label><select id="newUserRole"><option value="admin">مدير</option><option value="editor">محرر</option><option value="viewer">مشاهد</option></select></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" onclick="addUser()">➕ إضافة مستخدم</button></div>
+        <div id="usersList" style="margin-top:14px"></div>
+      </div>
+      <div class="card"><h2>🔐 تغيير كلمة المرور</h2>
+        <div class="grid">
+          <div><label>كلمة المرور الحالية</label><input id="curPass" type="password"></div>
+          <div><label>كلمة المرور الجديدة</label><input id="newPass" type="password"></div>
+          <div><label>تأكيد</label><input id="confPass" type="password"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn" onclick="changePassword()">🔐 تغيير</button></div>
+      </div>
+      <div class="card"><h2>☁️ إعدادات Cloud (Supabase)</h2>
+        <div class="grid">
+          <div><label>Supabase URL</label><input id="sbUrl" placeholder="https://xxx.supabase.co"></div>
+          <div><label>Supabase Anon Key</label><input id="sbKey" placeholder="eyJhbGci..."></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" onclick="saveSupabaseConfig()">💾 حفظ</button>
+          <button class="btn ghost" onclick="testSupabaseConnection()">🔍 اختبار</button>
+        </div>
+        <small class="hint">اترك فارغاً للعمل offline فقط (localStorage)</small>
+      </div>
+      <div class="card"><h2>👥 الصلاحيات والأدوار</h2><div id="rolesList"></div></div>
+      <div class="card"><h2>💾 النسخ الاحتياطي</h2>
+        <small class="hint">النسخ الاحتياطي يشمل كل بياناتك</small>
+        <div class="grid" style="margin-top:14px">
+          <button class="btn" onclick="exportBackup()">⬇️ أخذ نسخة احتياطية</button>
+          <label class="btn ghost" style="cursor:pointer;text-align:center">⬆️ استعادة نسخة<input type="file" id="restoreFile" accept=".json" hidden onchange="restoreBackup(event)"></label>
+        </div>
+        <div style="margin-top:14px"><h3>📚 النسخ المحفوظة</h3><div id="backupList"></div></div>
+        <div class="row" style="margin-top:14px"><button class="btn danger" onclick="deleteAllBackups()">🗑️ حذف كل النسخ</button></div>
+      </div>
+      <div class="card"><h2>⚙️ إعدادات متقدمة</h2>
+        <div class="grid">
+          <div><label>عدد المحاولات قبل القفل</label><input id="setMaxAttempts" type="number" value="5" min="3" max="10"></div>
+          <div><label>مدة القفل (ثانية)</label><input id="setLockDuration" type="number" value="30" min="10" max="300"></div>
+        </div>
+        <div class="row" style="margin-top:14px"><button class="btn" onclick="saveAdvancedSettings()">💾 حفظ</button></div>
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--line)">
+          <h3 style="color:var(--err);margin-bottom:10px">⚠️ منطقة الخطر</h3>
+          <button class="btn danger" onclick="resetAllData()">🗑️ حذف كل البيانات وإعادة التعيين</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
