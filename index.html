@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1f3d">
+<title>Miss Egypt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-burgundy">
+
+<div id="intro"><h1>Miss Egypt</h1><p>Fashion Home Wear by K.M</p></div>
+<div id="toasts"></div>
+
+<section id="login" class="hidden">
+  <div class="card login">
+    <div id="lgBrand"></div>
+    <div id="lgErr" class="msg hidden"></div>
+    <form id="loginForm">
+      <div class="fld" style="margin-bottom:14px"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="lu" value="admin" required autocomplete="username"></div></div>
+      <div class="fld" style="margin-bottom:18px"><label>كلمة المرور</label><div class="inp"><i>🔑</i><input id="lp" type="password" required autocomplete="current-password"></div></div>
+      <button class="btn full">دخول</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+  <header>
+    <div class="hd">
+      <div id="hBrand"></div>
+      <div class="row" style="flex:0 0 auto;gap:6px">
+        <span id="who" style="font-size:12px;opacity:.9"></span>
+        <span id="syncChip" class="chip xs">📴 محلي</span>
+        <button class="btn sm hb" onclick="openPw()">🔑</button>
+        <button class="btn sm hb" onclick="logout()">خروج</button>
+      </div>
+    </div>
+  </header>
+  <div class="navwrap"><nav class="tabs" id="nav"></nav></div>
+
+  <main>
+    <!-- ═════ التصنيع ═════ -->
+    <section class="page" id="pg-manufacturing">
+      <div class="card">
+        <div class="cardHead"><div class="ico">📋</div><div><h3>موديل جديد</h3><small>اسم الموديل وعدد القطع المصنّعة</small></div></div>
+        <div class="g">
+          <div class="fld"><label>اسم الموديل</label><div class="inp"><i>👗</i><input id="mName"></div></div>
+          <div class="fld"><label>عدد القطع المصنّعة</label><div class="inp"><i>🔢</i><input id="mPcs" type="number" value="10" oninput="calc()"></div></div>
+          <div class="fld"><label>هامش الربح %</label><div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div></div>
+        </div>
+        <div class="row mt">
+          <img id="mPrev" class="thumb lg" alt="" style="display:none">
+          <label class="btn gh sm">📷 صورة الموديل<input id="mImg" type="file" accept="image/*" hidden></label>
+        </div>
+      </div>
+
+      <div class="card blk">
+        <div class="cardHead"><div class="ico">🧵</div><div><h3>القماش</h3><small>الأمتار والسعر واسم بائع القماش</small></div></div>
+        <div class="g">
+          <div class="fld"><label>الأمتار</label><div class="inp"><i>📏</i><input id="fM" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fP" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>بائع القماش</label><div class="inp"><i>🏷️</i><select id="fabS" onchange="calc()"></select></div></div>
+        </div>
+        <div class="bi-wrap" id="fabI"></div>
+      </div>
+
+      <div class="card blk">
+        <div class="cardHead"><div class="ico">🪡</div><div><h3>تكلفة التطريز</h3><small>اكتب المبلغ واختار للدفعة أو للقطعة</small></div></div>
+        <div class="g2">
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div></div>
+        </div>
+        <div class="pills mt"><button class="on" onclick="setBasis('emb','total')">للدفعة</button><button onclick="setBasis('emb','piece')">للقطعة</button></div>
+        <input type="hidden" id="embB" value="total">
+        <div id="embI"></div>
+      </div>
+
+      <div class="card blk">
+        <div class="cardHead"><div class="ico">🧩</div><div><h3>كلف إضافية</h3><small>اكتب المبلغ واختار للدفعة أو للقطعة</small></div></div>
+        <div class="g2">
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div></div>
+        </div>
+        <div class="pills mt"><button class="on" onclick="setBasis('ovh','total')">للدفعة</button><button onclick="setBasis('ovh','piece')">للقطعة</button></div>
+        <input type="hidden" id="ovhB" value="total">
+        <div id="ovhI"></div>
+      </div>
+
+      <div class="card blk">
+        <div class="cardHead"><div class="ico">🛠️</div><div><h3>تكلفة التصنيع (المصنعية)</h3><small>اكتب المبلغ واختار للدفعة أو للقطعة</small></div></div>
+        <div class="g2">
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الورشة</label><div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div></div>
+        </div>
+        <div class="pills mt"><button class="on" onclick="setBasis('lab','total')">للدفعة</button><button onclick="setBasis('lab','piece')">للقطعة</button></div>
+        <input type="hidden" id="labB" value="total">
+        <div id="labI"></div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead"><div class="ico">📊</div><div><h3>النتيجة</h3><small>تتحسب تلقائياً</small></div></div>
+        <div class="kpis">
+          <div class="kpi">إجمالي الدفعة<b id="rTot">0</b></div>
+          <div class="kpi">تكلفة القطعة<b id="rPer">0</b></div>
+          <div class="kpi">سعر البيع المقترح<b id="rPrice">0</b></div>
+        </div>
+        <div class="row mt">
+          <button class="btn" id="saveModelBtn" onclick="saveModel()" style="flex:1">💾 حفظ الموديل</button>
+          <button class="btn gh" onclick="resetModelForm()">جديد</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="cardHead"><div class="ico">🗂️</div><div style="flex:1"><h3>الموديلات المحفوظة</h3></div><button class="btn sm gh" onclick="printAllModels()">🖨️ طباعة الكل</button></div>
+        <div id="modelList" class="g"></div>
+      </div>
+    </section>
+
+    <!-- ═════ التوريد ═════ -->
+    <section class="page" id="pg-supply">
+      <div class="card">
+        <div class="cardHead"><div class="ico">📥</div><div><h3>تسجيل توريد</h3><small>المورد بيتحدد تلقائياً من الموديل</small></div></div>
+        <div class="g">
+          <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="rMod" onchange="supplyInfo()"></select></div></div>
+          <div class="fld"><label>العدد الموصّل</label><div class="inp"><i>🔢</i><input id="rQty" type="number" min="1" oninput="supplyInfo()"></div></div>
+          <div class="fld"><label>التاريخ</label><div class="inp"><i>📅</i><input id="rDate" type="date"></div></div>
+        </div>
+        <div id="supPrev" class="mt"></div>
+        <div class="kpis mt" id="rInfo"></div>
+        <button class="btn full mt" onclick="addSupply()">✅ تسجيل التوريد</button>
+      </div>
+      <div class="card"><h3>📦 حالة الموديلات</h3><div id="stockTbl" class="tw"></div></div>
+      <div class="card">
+        <div class="cardHead"><div class="ico">🧾</div><div><h3>سجل التوريد</h3><small>تقدر تعدّل أو تحذف أي توريد</small></div></div>
+        <div id="supRecs"></div>
+      </div>
+    </section>
+
+    <!-- ═════ الموردين ═════ -->
+    <section class="page" id="pg-suppliers">
+      <div class="card">
+        <div class="cardHead"><div class="ico">🤝</div><div style="flex:1"><h3>الموردين</h3><small>ورش، تطريز، كلف، بائعين قماش، عملاء وغيرهم</small></div>
+          <button class="btn sm" onclick="supplierForm()">➕ جديد</button></div>
+        <div id="supList" class="g"></div>
+      </div>
+    </section>
+
+    <!-- ═════ المبيعات ═════ -->
+    <section class="page" id="pg-sales">
+      <div class="card">
+        <div class="cardHead"><div class="ico">🧾</div><div><h3>فاتورة بيع من المخزن</h3><small>البيع بيخصم من المتاح بالمخزن</small></div></div>
+        <div class="g">
+          <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="sMod" onchange="fillPrice()"></select></div></div>
+          <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="sCust"></div></div>
+          <div class="fld"><label>الكمية</label><div class="inp"><i>🔢</i><input id="sQty" type="number" value="1"></div></div>
+          <div class="fld"><label>سعر القطعة</label><div class="inp"><i>💵</i><input id="sPrice" type="number"></div></div>
+          <div class="fld"><label>التاريخ</label><div class="inp"><i>📅</i><input id="sDate" type="date"></div></div>
+        </div>
+        <button class="btn full mt" onclick="addSale()">💾 حفظ الفاتورة</button>
+      </div>
+      <div class="card"><h3>سجل المبيعات</h3><div id="salesTbl" class="tw"></div></div>
+    </section>
+
+    <!-- ═════ التقارير ═════ -->
+    <section class="page" id="pg-reports">
+      <div class="card">
+        <div class="g">
+          <div class="fld"><label>من</label><div class="inp"><i>📅</i><input id="fFrom" type="date" onchange="renderReports()"></div></div>
+          <div class="fld"><label>إلى</label><div class="inp"><i>📅</i><input id="fTo" type="date" onchange="renderReports()"></div></div>
+        </div>
+        <div class="row mt">
+          <button class="btn sm wa" onclick="sendGeneralReport()">واتساب</button>
+          <button class="btn sm gh" onclick="printGeneralReport()">🖨️ طباعة</button>
+        </div>
+      </div>
+      <div class="kpis" id="repKpis"></div>
+      <div class="card mt"><canvas id="chart" height="160"></canvas></div>
+      <div class="card"><h3>📦 الموديلات</h3><div id="repModels" class="tw"></div></div>
+      <div class="card"><h3>🤝 الموردين والحسابات</h3><div id="repSup" class="tw"></div></div>
+    </section>
+
+    <!-- ═════ السجل ═════ -->
+    <section class="page" id="pg-logs">
+      <div class="card">
+        <div class="cardHead"><div class="ico">🧾</div><div><h3>سجل العمليات</h3><small>كل حركة في النظام بالتفصيل</small></div></div>
+        <div class="inp" style="margin-bottom:12px"><i>🔎</i><input id="logQ" placeholder="ابحث في السجل" oninput="logQ=this.value.trim();renderLogs()"></div>
+        <div class="tabs" id="logChips" style="padding:0 0 12px;max-width:none"></div>
+        <div id="logList"></div>
+      </div>
+    </section>
+
+    <!-- ═════ الإعدادات ═════ -->
+    <section class="page" id="pg-settings">
+      <div class="card">
+        <div class="cardHead"><div class="ico">🎨</div><div><h3>المظهر</h3><small>اسم المتجر والثيم والخط</small></div></div>
+        <div class="g">
+          <div class="fld"><label>اسم المتجر</label><div class="inp"><i>🏪</i><input id="stName"></div></div>
+          <div class="fld"><label>العملة</label><div class="inp"><i>💱</i><input id="stCur"></div></div>
+        </div>
+        <label class="mt" style="display:block;font-weight:800;color:var(--mut);font-size:12.5px;margin-bottom:6px">الثيم</label>
+        <div class="pills" id="themeSeg">
+          <button data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
+          <button data-t="dark" onclick="setS('theme','dark')">أسود</button>
+          <button data-t="blue" onclick="setS('theme','blue')">أزرق</button>
+        </div>
+        <label class="mt" style="display:block;font-weight:800;color:var(--mut);font-size:12.5px;margin-bottom:6px">الخط</label>
+        <div class="pills" id="fontSeg">
+          <button data-f="Cairo" onclick="setS('font','Cairo')">Cairo</button>
+          <button data-f="Tajawal" onclick="setS('font','Tajawal')">Tajawal</button>
+          <button data-f="system" onclick="setS('font','system')">النظام</button>
+        </div>
+        <div class="row mt">
+          <button class="btn" onclick="saveStore()" style="flex:1">حفظ</button>
+          <label class="btn gh sm">🖼️ شعار<input id="stLogo" type="file" accept="image/*" hidden></label>
+          <button class="btn gh sm" onclick="setS('logo','')">إزالة الشعار</button>
+        </div>
+      </div>
+
+      <div id="adminBox" class="hidden">
+        <div class="card">
+          <div class="cardHead"><div class="ico">🔒</div><div><h3>الأمان</h3><small>المحاولات ومدة القفل</small></div></div>
+          <div class="g">
+            <div class="fld"><label>المحاولات قبل القفل (3-10)</label><div class="inp"><i>🔁</i><input id="secMax" type="number"></div></div>
+            <div class="fld"><label>مدة القفل بالثواني (10-300)</label><div class="inp"><i>⏱️</i><input id="secLock" type="number"></div></div>
+          </div>
+          <button class="btn mt" onclick="saveSec()">حفظ</button>
+        </div>
+        <div class="card">
+          <div class="cardHead"><div class="ico">☁️</div><div><h3>السحابة والمزامنة</h3><small>البيانات بتتزامن تلقائياً بين كل الأجهزة</small></div></div>
+          <div class="g">
+            <div class="fld"><label>Project URL</label><div class="inp"><i>🔗</i><input id="cUrl" dir="ltr" placeholder="https://xxxx.supabase.co"></div></div>
+            <div class="fld"><label>Anon Key</label><div class="inp"><i>🔐</i><input id="cKey" dir="ltr" placeholder="eyJ..."></div></div>
+          </div>
+          <div class="row mt">
+            <button class="btn" onclick="saveCloud()" style="flex:1">حفظ وتفعيل</button>
+            <button class="btn gh" onclick="syncNow()">🔄 مزامنة الآن</button>
+            <button class="btn del" onclick="clearCloud()">فصل</button>
+          </div>
+          <div class="hint">ادخل البيانات دي مرة واحدة على كل جهاز. الإعداد بيتحفظ على الجهاز نفسه.</div>
+        </div>
+        <div class="card">
+          <div class="cardHead"><div class="ico">👥</div><div><h3>المستخدمين</h3><small>إضافة وتغيير الصلاحيات</small></div></div>
+          <div id="usersTbl" class="tw"></div>
+          <div class="g mt">
+            <div class="fld"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="nuName"></div></div>
+            <div class="fld"><label>كلمة المرور</label><div class="inp"><i>🔑</i><input id="nuPass" type="password"></div></div>
+            <div class="fld"><label>الصلاحية</label><div class="inp"><i>🛡️</i><select id="nuRole"><option value="editor">محرر</option><option value="viewer">مشاهد</option></select></div></div>
+          </div>
+          <button class="btn mt" onclick="addUser()">➕ إضافة مستخدم</button>
+        </div>
+        <div class="card">
+          <div class="cardHead"><div class="ico">🛡️</div><div><h3>الصلاحيات</h3><small>اختار الصفحات اللي كل دور يقدر يفتحها، والتغيير بيتحفظ فوراً</small></div></div>
+          <div id="permTbl"></div>
+        </div>
+        <div class="card">
+          <div class="cardHead"><div class="ico">💾</div><div><h3>النسخ الاحتياطي</h3><small>تصدير واستيراد البيانات</small></div></div>
+          <div class="row">
+            <button class="btn gh" onclick="exportBackup()">تصدير نسخة</button>
+            <label class="btn gh">استيراد نسخة<input type="file" accept=".json" hidden onchange="importBackup(event)"></label>
+            <button class="btn del" onclick="resetAll()">مسح كل البيانات</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="pwDlg">
+  <h3>🔑 تغيير كلمة المرور</h3>
+  <div class="fld mt"><label>الحالية</label><div class="inp"><i>🔒</i><input id="cp1" type="password"></div></div>
+  <div class="fld mt"><label>الجديدة</label><div class="inp"><i>🔑</i><input id="cp2" type="password"></div></div>
+  <div class="fld mt"><label>تأكيد الجديدة</label><div class="inp"><i>🔑</i><input id="cp3" type="password"></div></div>
+  <div class="row mt">
+    <button class="btn" onclick="changeMyPass()" style="flex:1">حفظ</button>
+    <button class="btn gh" onclick="$('pwDlg').close()">إلغاء</button>
+  </div>
+</dialog>
+
+<dialog id="apDlg">
+  <div class="cardHead"><h3 id="apTitle" style="margin:0"></h3></div>
+  <div class="fld mt"><label>كلمة المرور الجديدة</label><div class="inp"><i>🔑</i><input id="apPass" type="password"></div></div>
+  <div class="row mt">
+    <button class="btn" onclick="saveAdminPass()" style="flex:1">حفظ</button>
+    <button class="btn gh" onclick="$('apDlg').close()">إلغاء</button>
+  </div>
+</dialog>
+
+<dialog id="edDlg">
+  <div class="cardHead"><h3 id="edTitle" style="margin:0"></h3></div>
+  <div id="edBody"></div>
+  <div class="row mt">
+    <button class="btn" id="edSave" onclick="submitForm()" style="flex:1">💾 حفظ</button>
+    <button class="btn gh" onclick="closeEd()">إغلاق</button>
+  </div>
+</dialog>
+
+<div id="printArea"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
