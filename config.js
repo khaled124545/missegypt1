@@ -11,10 +11,8 @@ if (typeof CLOUD !== 'undefined') {
   CLOUD.key = SUPABASE_KEY;
 }
 
-// Initialize supabase client if library is loaded
-if (typeof window !== 'undefined' && window.supabase && SUPABASE_URL.startsWith('https')) {
-  window.supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-}
+// ملحوظة: إنشاء عميل Supabase يتم مرة واحدة فقط داخل master.html
+// (حتى لا تظهر رسالة Multiple GoTrueClient instances)
 
 // SQL to create the table with RLS (Row Level Security)
 // Run this in your Supabase SQL Editor

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#7a1f3d">
 <link rel="manifest" href="manifest.json">
 <title>Miss Egypt</title>
-  <link rel="icon" href="assets/icon-192.png">
+<link rel="icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
@@ -439,7 +439,9 @@ const CLOUD = {
   url: (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://eeqzzsmkpiqndxezjazp.supabase.co',
   key: (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90'
 };
-const sb = (window.supabase && CLOUD.url.startsWith('https')) ? window.supabase.createClient(CLOUD.url, CLOUD.key) : null;
+// إنشاء عميل Supabase مرة واحدة فقط وإعادة استخدامه
+window.sb = window.sb || ((window.supabase && CLOUD.url.startsWith('https')) ? window.supabase.createClient(CLOUD.url, CLOUD.key) : null);
+const sb = window.sb;
 
 const freshState=()=>({
   models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],users:[],
