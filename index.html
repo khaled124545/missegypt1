@@ -33,6 +33,7 @@ input,select,textarea{font:inherit;color:var(--ink)}
 @keyframes soft{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes shine{to{background-position:200% 0}}
 @keyframes fadeOut{to{opacity:0;visibility:hidden}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
 #login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg);z-index:100}
 .login{width:100%;max-width:380px;padding:28px 22px}
 #lgBrand,#hBrand{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:24px;color:var(--b);margin-bottom:18px}
@@ -138,6 +139,11 @@ tr:last-child td{border-bottom:0}
 .toast{background:var(--w);color:var(--ink);border-right:5px solid var(--ok);padding:12px 16px;border-radius:14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.35);font-weight:700;margin-bottom:10px;animation:soft .35s ease}
 .toast.error{border-color:var(--err)}
 .toast.warn{border-color:#f59e0b}
+.sync-badge{font-size:11px;padding:3px 10px;border-radius:20px;color:#fff;white-space:nowrap;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.sync-badge.synced{background:#15803d}
+.sync-badge.syncing{background:#b45309;animation:pulse 1s infinite}
+.sync-badge.error{background:#b91c1c}
+.sync-badge.offline{background:#475569}
 dialog{background:var(--w);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:20px;width:min(94vw,620px);max-height:90vh;overflow:auto}
 dialog[open]{animation:soft .3s ease}
 dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
@@ -172,7 +178,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
     <div class="hd">
       <div id="hBrand"></div>
       <div class="row" style="flex:0 0 auto;gap:6px">
-        <span id="syncState" style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap">...</span>
+        <span id="syncState" class="sync-badge offline">...</span>
         <span id="who" style="font-size:12px;opacity:.9"></span>
         <button class="btn sm hb" onclick="manualSync()" title="مزامنة الآن">🔄</button>
         <button class="btn sm hb" onclick="openPw()" title="تغيير كلمة المرور">🔑</button>
@@ -183,7 +189,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
   <div class="navwrap"><nav class="tabs" id="nav"></nav></div>
 
   <main>
-    <!-- ═════ التصنيع ═════ -->
     <section class="page" id="pg-manufacturing">
       <div class="card">
         <div class="cardHead"><div class="ico">📋</div><div><h3>موديل جديد</h3><small>اسم الموديل وعدد القطع المصنّعة</small></div></div>
@@ -205,7 +210,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
           <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fP" type="number" oninput="calc()"></div></div>
           <div class="fld"><label>بائع القماش</label><div class="inp"><i>🏷️</i><select id="fabS" onchange="calc()"></select></div></div>
         </div>
-        <div class="bi-wrap" id="fabI"></div>
+        <div id="fabI"></div>
       </div>
 
       <div class="card blk">
@@ -260,7 +265,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       </div>
     </section>
 
-    <!-- ═════ التوريد ═════ -->
     <section class="page" id="pg-supply">
       <div class="card">
         <div class="cardHead"><div class="ico">📥</div><div><h3>تسجيل توريد</h3><small>المورد بيتحدد تلقائياً من الموديل</small></div></div>
@@ -280,7 +284,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       </div>
     </section>
 
-    <!-- ═════ الموردين ═════ -->
     <section class="page" id="pg-suppliers">
       <div class="card">
         <div class="cardHead"><div class="ico">🤝</div><div style="flex:1"><h3>الموردين</h3><small>ورش، تطريز، كلف، بائعين قماش، عملاء وغيرهم</small></div>
@@ -289,7 +292,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       </div>
     </section>
 
-    <!-- ═════ المبيعات ═════ -->
     <section class="page" id="pg-sales">
       <div class="card">
         <div class="cardHead"><div class="ico">🧾</div><div><h3>فاتورة بيع من المخزن</h3><small>البيع بيخصم من المتاح بالمخزن</small></div></div>
@@ -305,7 +307,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       <div class="card"><h3>سجل المبيعات</h3><div id="salesTbl" class="tw"></div></div>
     </section>
 
-    <!-- ═════ التقارير ═════ -->
     <section class="page" id="pg-reports">
       <div class="card">
         <div class="g">
@@ -323,7 +324,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       <div class="card"><h3>🤝 الموردين والحسابات</h3><div id="repSup" class="tw"></div></div>
     </section>
 
-    <!-- ═════ السجل ═════ -->
     <section class="page" id="pg-logs">
       <div class="card">
         <div class="cardHead"><div class="ico">🧾</div><div><h3>سجل العمليات</h3><small>كل حركة في النظام بالتفصيل</small></div></div>
@@ -333,7 +333,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
       </div>
     </section>
 
-    <!-- ═════ الإعدادات ═════ -->
     <section class="page" id="pg-settings">
       <div class="card">
         <div class="cardHead"><div class="ico">🎨</div><div><h3>المظهر</h3><small>اسم المتجر والثيم والخط</small></div></div>
@@ -413,7 +412,6 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
   <div id="edBody"></div>
   <div class="row mt">
     <button class="btn" id="edSave" onclick="submitForm()" style="flex:1">💾 حفظ</button>
-    <button class="btn" id="edSync" style="flex:1">🔄 مزامنة الآن</button>
     <button class="btn gh" onclick="closeEd()">إغلاق</button>
   </div>
 </dialog>
@@ -421,8 +419,12 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
 <div id="printArea"></div>
 
 <script>
-/* ═════════ الثوابت والحالة ═════════ */
-const KEY='missEgyptV14',OLD=['missEgyptV13','missEgyptV12','missEgyptV11'],ATT='me_attempts',LOCK='me_lock',SESS='me_session';
+/* ═══════════════════════════════════════════════════════════════
+   الثوابت
+   ═══════════════════════════════════════════════════════════════ */
+const KEY='missEgyptV15',OLD=['missEgyptV14','missEgyptV13','missEgyptV12','missEgyptV11'];
+const ATT='me_attempts',LOCK='me_lock',SESS='me_session';
+const CLOUD_REV_KEY='me_cloud_rev';
 const PAGES=['manufacturing','supply','suppliers','sales','reports','logs','settings'];
 const PNAME={manufacturing:'🏭 التصنيع',supply:'📦 التوريد',suppliers:'🤝 الموردين',sales:'🛒 المبيعات',reports:'📊 التقارير',logs:'🧾 السجل',settings:'⚙️ الإعدادات'};
 const ICON={model:'🧵',supply:'📦',supplier:'🤝',sale:'🛒',wallet:'💰',auth:'🔐',setting:'⚙️',user:'👤'};
@@ -453,10 +455,25 @@ const freshState=()=>({
   settings:{storeName:'Miss Egypt',currency:'ج',theme:'burgundy',font:'Cairo',maxAttempts:5,lockDuration:30,logo:''}
 });
 let S=freshState(),me=null,editId=null,curImg='',chart=null,logFilter='all',logQ='',formSave=null;
-let cloudReady=false,cloudBusy=false,cloudTimer=null,dirty=false,lastSavedAt=0,pushRetries=0;
-const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));lastSavedAt=Date.now();dirty=true;}catch(e){}};
 
-/* ═════════ أدوات عامة ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   حالة المزامنة
+   ═══════════════════════════════════════════════════════════════ */
+let syncState = {
+  busy: false,
+  dirty: false,
+  lastPushOk: 0,
+  lastPullOk: 0,
+  lastCloudRev: '',
+  retries: 0,
+  timer: null,
+  pollTimer: null,
+  lastError: null
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   أدوات عامة
+   ═══════════════════════════════════════════════════════════════ */
 const $=id=>document.getElementById(id);
 const n=v=>parseFloat(v)||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -469,7 +486,20 @@ const byDate=(a,b)=>(b.date>a.date?1:b.date<a.date?-1:0)||(b.id>a.id?1:-1);
 const fld=(label,icon,inner)=>`<div class="fld"><label>${label}</label><div class="inp"><i>${icon}</i>${inner}</div></div>`;
 const imgTag=(m,cls)=>m.img?`<img class="${cls}" src="${m.img}" alt="">`:`<div class="${cls} ph">👗</div>`;
 const sType=s=>s.type||'workshop';
-function setSync(txt,ok){const el=document.getElementById('syncState');if(el){el.textContent=txt;el.style.background=ok?'#15803d':'#b45309';}}
+
+function setSyncBadge(state){
+  const el=$('syncState');
+  if(!el) return;
+  const map={
+    synced:['✅ متزامن','synced'],
+    syncing:['⏳ جاري...','syncing'],
+    error:['⚠️ خطأ','error'],
+    offline:['📴 غير متصل','offline']
+  };
+  const [txt,cls]=map[state]||map.offline;
+  el.textContent=txt;
+  el.className='sync-badge '+cls;
+}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
 function showErr(t){const e=$('lgErr');e.textContent=t;e.classList.remove('hidden');}
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -479,12 +509,14 @@ function addLog(type,action,details=''){
 }
 function compress(file,max,cb){
   const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7));};img.src=r.result;};
+  r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.6));};img.src=r.result;};
   r.readAsDataURL(file);
 }
 function printHTML(title,html){$('printArea').innerHTML=`<h2>${esc(title)}</h2>`+html;window.print();}
 
-/* ═════════ الحسابات ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   الحسابات
+   ═══════════════════════════════════════════════════════════════ */
 const modelOf=id=>S.models.find(m=>m.id===id);
 const supOf=id=>S.suppliers.find(s=>s.id===id);
 const mName=id=>modelOf(id)?.name||'—';
@@ -515,7 +547,9 @@ function supOps(sid){
   return ops.sort((a,b)=>(b.date>a.date?1:b.date<a.date?-1:0));
 }
 
-/* ═════════ التحقق والحفظ الآمن ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   التحقق + commit
+   ═══════════════════════════════════════════════════════════════ */
 function validate(){
   for(const r of S.rec){
     if(!(r.qty>0)) return 'كمية التوريد لازم تكون أكبر من صفر';
@@ -538,14 +572,14 @@ function commit(mut,type,action,details=''){
   if(err){S=prev;toast(err,'error');return false;}
   if(me) me=S.users.find(u=>u.username===me.username)||null;
   addLog(type,action,details);
-  save();
+  saveLocalOnly();
   refresh();
-  if(sb) setTimeout(()=>pushCloud(),100);
+  schedulePush();
   return true;
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   نظام المزامنة الجديد - إصلاح كامل
+   الحفظ المحلي
    ═══════════════════════════════════════════════════════════════ */
 function migrate(d){
   const f=freshState();
@@ -564,202 +598,207 @@ function load(){
   let d=null;
   for(const k of [KEY,...OLD]){try{const v=JSON.parse(localStorage.getItem(k));if(v){d=v;break;}}catch(e){}}
   if(d) S=migrate(d);
+  syncState.lastCloudRev = localStorage.getItem(CLOUD_REV_KEY) || '';
 }
+function saveLocalOnly(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(S));
+    syncState.dirty = true;
+  }catch(e){
+    console.error('saveLocalOnly:',e);
+    toast('فشل الحفظ المحلي — تحقق من مساحة التخزين','error');
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   السحابة — Push
+   ═══════════════════════════════════════════════════════════════ */
 const isEmptyData=d=>!d||!Array.isArray(d.users)||!d.users.length;
 const dataCount=d=>!d?0:['models','suppliers','rec','sales','wallet'].reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0);
 
-// ✅ قراءة من السحابة - بدون أي شروط تمنع القراءة
-async function loadCloud(force){
-  if(!sb){setSync('المزامنة مقفولة',false);return {ok:false,reason:'no-sb'};}
+function schedulePush(){
+  if(!sb) return;
+  clearTimeout(syncState.timer);
+  syncState.timer = setTimeout(()=>pushNow(), 800);
+}
+
+async function pushNow(){
+  if(!sb){ setSyncBadge('offline'); return false; }
+  if(syncState.busy) return false;
+  if(!syncState.dirty) return true;
+  syncState.busy = true;
+  setSyncBadge('syncing');
   try{
-    const {data,error}=await sb.from('store_data')
+    const payload = {
+      store_id:'default',
+      data: S,
+      updated_at: new Date().toISOString()
+    };
+    const r = await sb.from('store_data')
+      .upsert(payload, {onConflict:'store_id'})
+      .select('updated_at')
+      .single();
+    if(r.error) throw r.error;
+    syncState.dirty = false;
+    syncState.lastPushOk = Date.now();
+    syncState.retries = 0;
+    syncState.lastError = null;
+    if(r.data?.updated_at) syncState.lastCloudRev = r.data.updated_at;
+    localStorage.setItem(CLOUD_REV_KEY, syncState.lastCloudRev);
+    setSyncBadge('synced');
+    console.log('📤 تم الرفع:', new Date().toLocaleTimeString());
+    return true;
+  }catch(e){
+    syncState.lastError = e.message || String(e);
+    console.error('pushNow:', e);
+    syncState.retries++;
+    if(syncState.retries <= 5){
+      const delay = Math.min(30000, 1000 * Math.pow(2, syncState.retries));
+      console.warn(`⏳ إعادة المحاولة بعد ${delay}ms (محاولة ${syncState.retries})`);
+      setSyncBadge('syncing');
+      setTimeout(()=>{ syncState.busy = false; pushNow(); }, delay);
+      return false;
+    } else {
+      setSyncBadge('error');
+      toast('فشل الحفظ على السيرفر — البيانات محفوظة محلياً','error');
+      syncState.retries = 0;
+      return false;
+    }
+  } finally {
+    syncState.busy = false;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   السحابة — Pull
+   ═══════════════════════════════════════════════════════════════ */
+async function pullNow(force){
+  if(!sb){ setSyncBadge('offline'); return {ok:false,reason:'no-sb'}; }
+  if(syncState.busy) return {ok:false,reason:'busy'};
+  syncState.busy = true;
+  setSyncBadge('syncing');
+  try{
+    const {data, error} = await sb.from('store_data')
       .select('data,updated_at')
       .eq('store_id','default')
       .single();
     if(error){
       if(error.code==='PGRST116'){
-        // السجل غير موجود — أنشئه
+        console.warn('⚠️ السجل غير موجود — إنشاء...');
         const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
-        const r=await sb.from('store_data').insert(payload);
-        if(!r.error){cloudReady=payload.updated_at;setSync('تم الإنشاء ✔',true);return {ok:true};}
-        return {ok:false,reason:'insert-fail'};
+        const r=await sb.from('store_data').insert(payload).select('updated_at').single();
+        if(!r.error){
+          syncState.lastCloudRev = r.data.updated_at;
+          localStorage.setItem(CLOUD_REV_KEY, syncState.lastCloudRev);
+          syncState.dirty = false;
+          setSyncBadge('synced');
+          return {ok:true,created:true};
+        }
+        throw r.error;
       }
-      console.warn('loadCloud:',error);
-      setSync('خطأ قراءة',false);
-      return {ok:false,reason:'error',error};
+      throw error;
     }
-    if(!data||isEmptyData(data.data)) {
-      // السحابة فارغة، لا شيء لتحميله
-      setSync('السحابة فارغة',false);
-      return {ok:true,empty:true};
-    }
-    const cloudTime = Date.parse(data.updated_at||0)||0;
-    const cloudStr = data.updated_at;
-    
-    // ✅ إذا كان نفس الإصدار، لا داعي للتحميل
-    if(!force && cloudReady===cloudStr){
+    if(!data) return {ok:true,empty:true};
+    const cloudRev = data.updated_at || '';
+    const cloudDataEmpty = isEmptyData(data.data);
+    if(!force && cloudRev === syncState.lastCloudRev && !cloudDataEmpty){
+      setSyncBadge('synced');
       return {ok:true,unchanged:true};
     }
-    
-    // ✅ التحميل الفعلي - بدون شروط lastSavedAt
-    const cloudData = migrate(data.data);
-    const localCount = dataCount(S);
-    const cloudCount = dataCount(cloudData);
-    
-    // ✅ تحقق: إذا كانت البيانات السحابية أحدث أو أكثر، احملها
-    // (باستثناء إذا كان dirty=true و force=false - المستخدم عنده تعديلات محلية)
-    if(dirty && !force){
-      console.log('⏸️ تحميل مؤجل - هناك تعديلات محلية');
+    if(cloudDataEmpty){
+      console.log('☁️ السحابة فارغة → رفع المحلي');
+      syncState.dirty = true;
+      syncState.busy = false;
+      await pushNow();
+      return {ok:true,uploaded:true};
+    }
+    if(syncState.dirty && !force){
+      setSyncBadge('syncing');
       return {ok:true,deferred:true};
     }
-    
-    console.log('📥 تحميل من السحابة:', {cloudTime:new Date(cloudTime), localCount, cloudCount});
-    S = cloudData;
-    saveLocal();
-    dirty = false;
-    if(typeof refresh==='function'&&me) refresh();
-    cloudReady = cloudStr;
-    setSync('متزامن ✔',true);
+    console.log('📥 سحب من السحابة:', {cloudTime:cloudRev, cloudCount:dataCount(data.data)});
+    const fresh = migrate(data.data);
+    S = fresh;
+    syncState.dirty = false;
+    syncState.lastCloudRev = cloudRev;
+    syncState.lastPullOk = Date.now();
+    localStorage.setItem(CLOUD_REV_KEY, cloudRev);
+    localStorage.setItem(KEY, JSON.stringify(S));
+    if(typeof refresh==='function' && me) refresh();
+    setSyncBadge('synced');
     return {ok:true,loaded:true};
   }catch(e){
-    console.error('loadCloud:',e);
-    setSync('خطأ مزامنة',false);
+    console.error('pullNow:', e);
+    syncState.lastError = e.message || String(e);
+    setSyncBadge('error');
     return {ok:false,reason:'exception',error:e};
-  }
-}
-
-// ✅ الحفظ المحلي
-function save(){
-  saveLocal();
-  if(sb){
-    clearTimeout(cloudTimer);
-    cloudTimer=setTimeout(()=>pushCloud(),600);
-  }
-}
-
-// ✅ الرفع للسحابة - upsert مع select للتأكد
-async function flushPush(){
-  const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
-  const r=await sb.from('store_data')
-    .upsert(payload,{onConflict:'store_id'})
-    .select('updated_at')
-    .single();
-  if(r.error) throw r.error;
-  return {updated_at:r.data?.updated_at||payload.updated_at};
-}
-
-// ✅ رفع مع إعادة محاولة
-async function pushCloud(){
-  if(!sb||cloudBusy) return false;
-  cloudBusy=true;
-  try{
-    const data=await flushPush();
-    dirty=false;
-    cloudReady=data?.updated_at||cloudReady;
-    pushRetries=0;
-    setSync('تم الحفظ ✔',true);
-    console.log('📤 تم الرفع بنجاح:', new Date().toLocaleTimeString());
-    return true;
-  }catch(e){
-    console.error('pushCloud:',e);
-    pushRetries++;
-    setSync('فشل الحفظ',false);
-    if(pushRetries<=3){
-      cloudBusy=false;
-      setTimeout(()=>pushCloud(),2000*pushRetries);
-      return false;
-    }
-    toast('فشل الحفظ على السيرفر، تحقق من الإنترنت','error');
-    pushRetries=0;
-    return false;
   } finally {
-    cloudBusy=false;
+    syncState.busy = false;
   }
 }
 
-// ✅ مزامنة يدوية - ترفع ثم تنزل
 async function manualSync(){
   if(!sb) return toast('المزامنة غير متاحة','warn');
-  setSync('جارٍ المزامنة...',false);
+  setSyncBadge('syncing');
   try{
-    // إذا كان هناك تعديل محلي، ارفعه أولاً
-    if(dirty) await pushCloud();
-    // ثم حمّل من السحابة
-    const r = await loadCloud(true);
-    if(r.ok){
-      toast('تمت المزامنة ✔');
-      setSync('متزامن ✔',true);
-    } else {
-      toast('فشلت المزامنة: '+(r.reason||'خطأ'),'error');
-      setSync('فشل المزامنة',false);
-    }
+    await pushNow();
+    await pullNow(true);
+    toast('تمت المزامنة ✔');
   }catch(e){
     console.error('manualSync:',e);
     toast('فشلت المزامنة','error');
   }
 }
 
-/* ═════════ البدء ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   Init
+   ═══════════════════════════════════════════════════════════════ */
 async function init(){
   load();
-  if(sb) setSync('جارٍ الاتصال...',false);
-  
-  // ✅ إنشاء admin محلياً أولاً
+  if(sb) setSyncBadge('syncing');
   const hash=await sha256('123456');
   const oldHash=await sha256('MissEgypt2026');
   let adm=S.users.find(u=>u.username==='admin');
   if(!adm){adm={username:'admin',hash,role:'admin'};S.users.unshift(adm);}
   adm.role='admin';
   if(!adm.hash||adm.hash===oldHash) adm.hash=hash;
-  saveLocal();
-  
-  // ✅ الآن حمّل من السحابة (force=true لتجاوز dirty)
+  saveLocalOnly();
+  syncState.dirty = false;
   if(sb){
-    const r = await loadCloud(true);
-    if(!r.ok && r.reason==='error'){
-      console.warn('فشل التحميل من السحابة، سيتم المحاولة مرة أخرى');
-    }
+    await pullNow(true);
   }
-  
   applyStore();
   $('rDate').value=today();$('sDate').value=today();
-  
   const u=S.users.find(x=>x.username===sessionStorage.getItem(SESS));
   if(u) enter(u); else $('login').classList.remove('hidden');
-  
-  // ✅ مزامنة دورية كل 10 ثوانٍ (كانت 30)
   setInterval(async ()=>{
-    if(cloudBusy) return;
-    // إذا كان هناك تعديل محلي، ارفعه
-    if(dirty){
-      await pushCloud();
-    } else {
-      // وإلا حمّل من السحابة (لرؤية تعديلات الأجهزة الأخرى)
-      await loadCloud(false);
-    }
+    if(syncState.busy) return;
+    if(syncState.dirty) await pushNow();
+    else await pullNow(false);
   }, 10000);
-  
-  // ✅ مزامنة فورية عند العودة للصفحة
   window.addEventListener('focus', async ()=>{
-    if(dirty) await pushCloud();
-    else await loadCloud(false);
+    if(syncState.dirty) await pushNow();
+    else await pullNow(false);
   });
-  
-  // ✅ مزامنة فورية عند تغيير التبويب
   document.addEventListener('visibilitychange', async ()=>{
     if(!document.hidden){
-      if(dirty) await pushCloud();
-      else await loadCloud(false);
+      if(syncState.dirty) await pushNow();
+      else await pullNow(false);
     }
   });
-  
-  // ✅ إذا كانت السحابة فارغة تماماً، ارفع البيانات المحلية
+  window.addEventListener('online', ()=>{
+    setSyncBadge('syncing');
+    if(syncState.dirty) pushNow();
+    else pullNow(false);
+  });
+  window.addEventListener('offline', ()=>setSyncBadge('offline'));
   if(sb) setTimeout(async()=>{
     try{
       const {data}=await sb.from('store_data').select('data').eq('store_id','default').single();
       if(!data||isEmptyData(data.data)){
-        console.log('🚀 السحابة فارغة - رفع البيانات المحلية...');
-        await pushCloud();
+        console.log('🚀 السحابة فارغة - رفع المحلي');
+        syncState.dirty = true;
+        await pushNow();
       }
     }catch(e){}
   }, 2000);
@@ -777,7 +816,7 @@ $('loginForm').onsubmit=async e=>{
     sessionStorage.setItem(SESS,u.username);
     $('lp').value='';$('lgErr').classList.add('hidden');
     enter(u);
-    addLog('auth','تسجيل دخول',u.username);save();
+    addLog('auth','تسجيل دخول',u.username);saveLocalOnly();
     return;
   }
   const a=(parseInt(localStorage.getItem(ATT)||'0'))+1;
@@ -796,7 +835,7 @@ function enter(u){
   showPage(PAGES.find(can)||'reports');
 }
 function logout(){
-  addLog('auth','تسجيل خروج',me?me.username:'');save();
+  addLog('auth','تسجيل خروج',me?me.username:'');saveLocalOnly();
   sessionStorage.removeItem(SESS);location.reload();
 }
 function showPage(p){
@@ -808,7 +847,9 @@ function showPage(p){
   if(p==='logs') renderLogs();
 }
 
-/* ═════════ المظهر والإعدادات ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   المظهر
+   ═══════════════════════════════════════════════════════════════ */
 function applyStore(){
   const s=S.settings;
   document.body.className='theme-'+s.theme;
@@ -817,7 +858,7 @@ function applyStore(){
   $('lgBrand').innerHTML=brand;$('hBrand').innerHTML=brand;
   document.title=s.storeName;
 }
-function setS(k,v){S.settings[k]=v;addLog('setting','تغيير '+k);save();applyStore();renderSettings();}
+function setS(k,v){S.settings[k]=v;addLog('setting','تغيير '+k);saveLocalOnly();applyStore();renderSettings();schedulePush();}
 function renderSettings(){
   const s=S.settings;
   $('stName').value=s.storeName;$('stCur').value=s.currency;
@@ -828,16 +869,18 @@ function renderSettings(){
 function saveStore(){
   S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
   S.settings.currency=$('stCur').value.trim()||'ج';
-  addLog('setting','تعديل إعدادات المتجر');save();applyStore();toast('تم الحفظ');
+  addLog('setting','تعديل إعدادات المتجر');saveLocalOnly();applyStore();schedulePush();toast('تم الحفظ');
 }
-$('stLogo').onchange=e=>{const f=e.target.files[0];if(f)compress(f,200,d=>{S.settings.logo=d;addLog('setting','تغيير شعار المتجر');save();applyStore();toast('تم رفع الشعار');});e.target.value='';};
+$('stLogo').onchange=e=>{const f=e.target.files[0];if(f)compress(f,200,d=>{S.settings.logo=d;addLog('setting','تغيير شعار المتجر');saveLocalOnly();applyStore();schedulePush();toast('تم رفع الشعار');});e.target.value='';};
 function saveSec(){
   S.settings.maxAttempts=Math.min(10,Math.max(3,n($('secMax').value)||5));
   S.settings.lockDuration=Math.min(300,Math.max(10,n($('secLock').value)||30));
-  addLog('setting','تعديل إعدادات الأمان');save();toast('تم الحفظ');
+  addLog('setting','تعديل إعدادات الأمان');saveLocalOnly();schedulePush();toast('تم الحفظ');
 }
 
-/* ═════════ كلمة المرور ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   كلمة المرور
+   ═══════════════════════════════════════════════════════════════ */
 function openPw(){['cp1','cp2','cp3'].forEach(i=>$(i).value='');$('pwDlg').showModal();}
 async function changeMyPass(){
   const cur=$('cp1').value,neu=$('cp2').value,conf=$('cp3').value;
@@ -846,11 +889,13 @@ async function changeMyPass(){
   if(neu.length<4) return toast('كلمة المرور 4 أحرف على الأقل','warn');
   if(await sha256(cur)!==me.hash) return toast('كلمة المرور الحالية غير صحيحة','error');
   me.hash=await sha256(neu);
-  addLog('auth','تغيير كلمة المرور',me.username);save();
+  addLog('auth','تغيير كلمة المرور',me.username);saveLocalOnly();schedulePush();
   $('pwDlg').close();toast('تم تغيير كلمة المرور');
 }
 
-/* ═════════ الأدمن ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   الأدمن
+   ═══════════════════════════════════════════════════════════════ */
 function renderAdmin(){
   $('usersTbl').innerHTML=tbl(['المستخدم','الصلاحية','إجراءات'],S.users.map((u,i)=>[
     esc(u.username),
@@ -870,24 +915,24 @@ function addUser(){
   if(S.users.some(u=>u.username===un)) return toast('اسم المستخدم موجود','error');
   sha256(pw).then(h=>{
     S.users.push({username:un,hash:h,role});
-    addLog('user','إضافة مستخدم',un+' - '+S.roles[role].name);save();
+    addLog('user','إضافة مستخدم',un+' - '+S.roles[role].name);saveLocalOnly();schedulePush();
     $('nuName').value='';$('nuPass').value='';renderAdmin();toast('تم إضافة المستخدم');
   });
 }
 function setRole(i,v){
   const u=S.users[i];if(!u||u.username==='admin') return;
-  u.role=v;addLog('user','تغيير صلاحية',u.username+' → '+S.roles[v].name);save();renderAdmin();toast('تم التغيير');
+  u.role=v;addLog('user','تغيير صلاحية',u.username+' → '+S.roles[v].name);saveLocalOnly();schedulePush();renderAdmin();toast('تم التغيير');
 }
 function resetPass(i){
   const u=S.users[i];const p=prompt('كلمة المرور الجديدة لـ '+u.username);
   if(!p) return;if(p.length<4) return toast('كلمة المرور 4 أحرف على الأقل','warn');
-  sha256(p).then(h=>{u.hash=h;addLog('user','إعادة تعيين كلمة مرور',u.username);save();toast('تم تغيير كلمة المرور');});
+  sha256(p).then(h=>{u.hash=h;addLog('user','إعادة تعيين كلمة مرور',u.username);saveLocalOnly();schedulePush();toast('تم تغيير كلمة المرور');});
 }
 function delUser(i){
   const u=S.users[i];
   if(!u||u.username==='admin'||u===me) return;
   if(!confirm('حذف المستخدم '+u.username+'؟')) return;
-  S.users.splice(i,1);addLog('user','حذف مستخدم',u.username);save();renderAdmin();toast('تم الحذف');
+  S.users.splice(i,1);addLog('user','حذف مستخدم',u.username);saveLocalOnly();schedulePush();renderAdmin();toast('تم الحذف');
 }
 function savePerms(){
   document.querySelectorAll('#permTbl input[type=checkbox]').forEach(c=>{
@@ -895,10 +940,12 @@ function savePerms(){
     r.perms=r.perms.filter(x=>x!==p);
     if(c.checked) r.perms.push(p);
   });
-  addLog('setting','تعديل الصلاحيات');save();toast('تم حفظ الصلاحيات');
+  addLog('setting','تعديل الصلاحيات');saveLocalOnly();schedulePush();toast('تم حفظ الصلاحيات');
 }
 
-/* ═════════ التصنيع: الأسماء والتكاليف ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   التصنيع
+   ═══════════════════════════════════════════════════════════════ */
 function sellerOpts(k,sel){
   let list=S.suppliers.filter(s=>BLK[k].types.includes(sType(s)));
   if(!list.length) list=[...S.suppliers];
@@ -1037,7 +1084,9 @@ function renderModels(){
   }).join(''):empty('لا توجد موديلات بعد');
 }
 
-/* ═════════ التوريد ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   التوريد
+   ═══════════════════════════════════════════════════════════════ */
 function supplyInfo(){
   const m=modelOf(Number($('rMod').value));
   const q=n($('rQty').value);
@@ -1093,7 +1142,9 @@ const stockTable=()=>S.models.length?tbl(['الموديل','المورد','ال�
   `<span class="chip ${inWh(m)>0?'ok':'bad'}">${inWh(m)}</span>`,sold(m.id)
 ])):empty('لا توجد موديلات');
 
-/* ═════════ الموردين ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   الموردين
+   ═══════════════════════════════════════════════════════════════ */
 function renderSuppliers(){
   $('supList').innerHTML=S.suppliers.length?S.suppliers.map(s=>{
     const ms=modelsOfSup(s.id),ow=owed(s.id),t=sType(s);
@@ -1191,7 +1242,9 @@ function sendSupReport(sid){
 }
 function printSupReport(sid){const s=supOf(sid);if(s) printHTML('تقرير: '+s.name,supReportHTML(sid));}
 
-/* ═════════ الحركات المالية ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   الحركات المالية
+   ═══════════════════════════════════════════════════════════════ */
 function walletForm(id,fixedSid){
   const w=id?S.wallet.find(x=>x.id===id):null;
   const sid=fixedSid!==undefined?fixedSid:(w?w.sid:(S.suppliers[0]?.id||0));
@@ -1217,7 +1270,9 @@ function delWallet(id){
   commit(T=>{T.wallet=T.wallet.filter(x=>x.id!==id);},'wallet','حذف حركة مالية',`${sName(w.sid)} — ${money(w.amount)}`);
 }
 
-/* ═════════ المبيعات ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   المبيعات
+   ═══════════════════════════════════════════════════════════════ */
 function fillPrice(){const m=modelOf(Number($('sMod').value));if(m)$('sPrice').value=Math.round(m.price);}
 function fillDPrice(){const m=modelOf(Number($('dMod').value));if(m)$('dPrice').value=Math.round(m.price);}
 function addSale(){
@@ -1262,7 +1317,9 @@ function renderSales(){
   ])):empty('لا توجد فواتير');
 }
 
-/* ═════════ التقارير ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   التقارير
+   ═══════════════════════════════════════════════════════════════ */
 function renderReports(){
   const from=$('fFrom').value,to=$('fTo').value;
   const inR=d=>(!from||d>=from)&&(!to||d<=to);
@@ -1294,7 +1351,9 @@ function generalReportText(){
 function sendGeneralReport(){window.open('https://wa.me/?text='+encodeURIComponent(generalReportText()),'_blank');}
 function printGeneralReport(){printHTML('التقرير العام',$('repKpis').outerHTML+$('repModels').outerHTML+$('repSup').outerHTML);}
 
-/* ═════════ السجل ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   السجل
+   ═══════════════════════════════════════════════════════════════ */
 function renderLogs(){
   $('logChips').innerHTML=LOG_TYPES.map(([k,l])=>`<button class="${logFilter===k?'on':''}" onclick="setLogFilter('${k}')">${l}</button>`).join('');
   const list=S.logs.filter(l=>(logFilter==='all'||l.type===logFilter)&&(!logQ||(l.action+' '+l.details+' '+l.user).includes(logQ)));
@@ -1305,7 +1364,9 @@ function renderLogs(){
 }
 function setLogFilter(k){logFilter=k;renderLogs();}
 
-/* ═════════ نافذة النماذج ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   نوافذ
+   ═══════════════════════════════════════════════════════════════ */
 function openForm(title,body,onSave){
   $('edTitle').textContent=title;
   $('edBody').innerHTML=body;
@@ -1315,21 +1376,23 @@ function openForm(title,body,onSave){
 }
 function closeEd(){$('edDlg').close();}
 function submitForm(){if(formSave&&formSave()!==false) closeEd();}
-$('edSync').addEventListener('click',async()=>{await loadCloud(true);toast('تم تحديث البيانات من السحابة');});
 
-/* ═════════ تحديث الشاشة ═════════ */
-function fillPriceSafe(){fillPrice();}
+/* ═══════════════════════════════════════════════════════════════
+   تحديث الشاشة
+   ═══════════════════════════════════════════════════════════════ */
 function refresh(){
   $('sMod').innerHTML=S.models.map(m=>`<option value="${m.id}">${esc(m.name)} (بالمخزن ${inWh(m)})</option>`).join('')||'<option value="">— لا يوجد موديل —</option>';
   $('rMod').innerHTML=S.models.filter(m=>m.sid).map(m=>`<option value="${m.id}">${esc(m.name)} — ${esc(sName(m.sid))} (عنده ${atSup(m)})</option>`).join('')||'<option value="">— لا يوجد موديل من مورد —</option>';
   fillSellers();
-  fillPriceSafe();supplyInfo();calc();
+  fillPrice();supplyInfo();calc();
   $('stockTbl').innerHTML=stockTable();
   renderModels();renderSupRecs();renderSuppliers();renderSales();renderReports();
   if(document.getElementById('pg-logs').classList.contains('on')) renderLogs();
 }
 
-/* ═════════ النسخ الاحتياطي ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   النسخ الاحتياطي
+   ═══════════════════════════════════════════════════════════════ */
 function exportBackup(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));
@@ -1343,23 +1406,22 @@ function importBackup(e){
       const d=JSON.parse(r.result);
       if(!d.models||!d.users) throw new Error('bad');
       if(!confirm('سيتم استبدال البيانات الحالية. متابعة؟')) return;
-      S=migrate(d);saveLocal();dirty=true;
-      if(sb){pushCloud().then(()=>location.reload());setTimeout(()=>location.reload(),5000);}
-      else location.reload();
+      S=migrate(d);saveLocalOnly();syncState.dirty=true;
+      pushNow().finally(()=>setTimeout(()=>location.reload(),800));
     }catch(err){toast('ملف غير صالح','error');}
   };
   r.readAsText(f);
 }
 function resetAll(){
   if(!confirm('حذف كل البيانات نهائياً؟')||!confirm('تأكيد أخير: سيتم فقدان كل شيء!')) return;
-  localStorage.removeItem(KEY);sessionStorage.clear();location.reload();
+  localStorage.removeItem(KEY);localStorage.removeItem(CLOUD_REV_KEY);sessionStorage.clear();location.reload();
 }
 
 $('pwDlg').addEventListener('click',e=>{if(e.target===$('pwDlg'))$('pwDlg').close();});
 $('edDlg').addEventListener('click',e=>{if(e.target===$('edDlg'))closeEd();});
+
 init();
 
-// Register Service Worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./service-worker.js')
     .then(reg => console.log('SW registered:', reg.scope))
