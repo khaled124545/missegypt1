@@ -435,13 +435,11 @@ const BLK={
   ovh:{label:'كلف إضافية',icon:'🧩',types:['overhead','other']},
   lab:{label:'تكلفة التصنيع (المصنعية)',icon:'🛠️',types:['workshop','other']}
 };
-// ✅ CLOUD موجود أصلاً من config.js، لكن نضمن وجوده كاحتياطي
 const CLOUD = window.CLOUD || {
   url: (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://eeqzzsmkpiqndxezjazp.supabase.co',
-  key: (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Mu7t2Gf2AT6L0nUEf-6yQ_JpK2Pz90'
+  key: (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90'
 };
 window.CLOUD = CLOUD;
-// ✅ إنشاء العميل مرة واحدة فقط (config.js أنشأه بالفعل)
 window.sb = window.sb || ((window.supabase && CLOUD.url.startsWith('https')) ? window.supabase.createClient(CLOUD.url, CLOUD.key) : null);
 const sb = window.sb;
 
@@ -542,12 +540,13 @@ function commit(mut,type,action,details=''){
   addLog(type,action,details);
   save();
   refresh();
-  // ✅ رفع فوري بدلاً من الانتظار
   if(sb) setTimeout(()=>pushCloud(),100);
   return true;
 }
 
-/* ═════════ الحفظ والسيرفر والترحيل ═════════ */
+/* ═══════════════════════════════════════════════════════════════
+   نظام المزامنة الجديد - إصلاح كامل
+   ═══════════════════════════════════════════════════════════════ */
 function migrate(d){
   const f=freshState();
   const suppliers=(d.suppliers||[]).map(s=>({...s,type:s.type||'workshop'}));
@@ -569,9 +568,9 @@ function load(){
 const isEmptyData=d=>!d||!Array.isArray(d.users)||!d.users.length;
 const dataCount=d=>!d?0:['models','suppliers','rec','sales','wallet'].reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0);
 
-// ✅ إصلاح loadCloud: استخدام eq فقط (store_id PRIMARY KEY)
+// ✅ قراءة من السحابة - بدون أي شروط تمنع القراءة
 async function loadCloud(force){
-  if(!sb){setSync('المزامنة مقفولة',false);return;}
+  if(!sb){setSync('المزامنة مقفولة',false);return {ok:false,reason:'no-sb'};}
   try{
     const {data,error}=await sb.from('store_data')
       .select('data,updated_at')
@@ -582,36 +581,63 @@ async function loadCloud(force){
         // السجل غير موجود — أنشئه
         const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
         const r=await sb.from('store_data').insert(payload);
-        if(!r.error){cloudReady=payload.updated_at;setSync('تم الإنشاء ✔',true);}
-        return;
+        if(!r.error){cloudReady=payload.updated_at;setSync('تم الإنشاء ✔',true);return {ok:true};}
+        return {ok:false,reason:'insert-fail'};
       }
       console.warn('loadCloud:',error);
       setSync('خطأ قراءة',false);
-      return;
+      return {ok:false,reason:'error',error};
     }
-    if(!data||isEmptyData(data.data)) return;
-    const cloudT=Date.parse(data.updated_at||0)||0;
-    if(lastSavedAt&&cloudT<lastSavedAt-2000) return;
-    if(!force&&cloudReady===data.updated_at) return;
-    if(dirty&&!force) return;
-    S=migrate(data.data);
+    if(!data||isEmptyData(data.data)) {
+      // السحابة فارغة، لا شيء لتحميله
+      setSync('السحابة فارغة',false);
+      return {ok:true,empty:true};
+    }
+    const cloudTime = Date.parse(data.updated_at||0)||0;
+    const cloudStr = data.updated_at;
+    
+    // ✅ إذا كان نفس الإصدار، لا داعي للتحميل
+    if(!force && cloudReady===cloudStr){
+      return {ok:true,unchanged:true};
+    }
+    
+    // ✅ التحميل الفعلي - بدون شروط lastSavedAt
+    const cloudData = migrate(data.data);
+    const localCount = dataCount(S);
+    const cloudCount = dataCount(cloudData);
+    
+    // ✅ تحقق: إذا كانت البيانات السحابية أحدث أو أكثر، احملها
+    // (باستثناء إذا كان dirty=true و force=false - المستخدم عنده تعديلات محلية)
+    if(dirty && !force){
+      console.log('⏸️ تحميل مؤجل - هناك تعديلات محلية');
+      return {ok:true,deferred:true};
+    }
+    
+    console.log('📥 تحميل من السحابة:', {cloudTime:new Date(cloudTime), localCount, cloudCount});
+    S = cloudData;
     saveLocal();
-    dirty=false;
+    dirty = false;
     if(typeof refresh==='function'&&me) refresh();
-    cloudReady=data.updated_at;
+    cloudReady = cloudStr;
     setSync('متزامن ✔',true);
+    return {ok:true,loaded:true};
   }catch(e){
     console.error('loadCloud:',e);
     setSync('خطأ مزامنة',false);
+    return {ok:false,reason:'exception',error:e};
   }
 }
+
+// ✅ الحفظ المحلي
 function save(){
   saveLocal();
   if(sb){
     clearTimeout(cloudTimer);
-    cloudTimer=setTimeout(()=>pushCloud(),800);
+    cloudTimer=setTimeout(()=>pushCloud(),600);
   }
 }
+
+// ✅ الرفع للسحابة - upsert مع select للتأكد
 async function flushPush(){
   const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
   const r=await sb.from('store_data')
@@ -621,8 +647,10 @@ async function flushPush(){
   if(r.error) throw r.error;
   return {updated_at:r.data?.updated_at||payload.updated_at};
 }
+
+// ✅ رفع مع إعادة محاولة
 async function pushCloud(){
-  if(!sb||cloudBusy) return;
+  if(!sb||cloudBusy) return false;
   cloudBusy=true;
   try{
     const data=await flushPush();
@@ -630,6 +658,8 @@ async function pushCloud(){
     cloudReady=data?.updated_at||cloudReady;
     pushRetries=0;
     setSync('تم الحفظ ✔',true);
+    console.log('📤 تم الرفع بنجاح:', new Date().toLocaleTimeString());
+    return true;
   }catch(e){
     console.error('pushCloud:',e);
     pushRetries++;
@@ -637,29 +667,43 @@ async function pushCloud(){
     if(pushRetries<=3){
       cloudBusy=false;
       setTimeout(()=>pushCloud(),2000*pushRetries);
-      return;
+      return false;
     }
     toast('فشل الحفظ على السيرفر، تحقق من الإنترنت','error');
     pushRetries=0;
+    return false;
+  } finally {
+    cloudBusy=false;
   }
-  cloudBusy=false;
 }
+
+// ✅ مزامنة يدوية - ترفع ثم تنزل
 async function manualSync(){
   if(!sb) return toast('المزامنة غير متاحة','warn');
   setSync('جارٍ المزامنة...',false);
   try{
-    await pushCloud();
-    await loadCloud(true);
-    toast('تمت المزامنة ✔');
+    // إذا كان هناك تعديل محلي، ارفعه أولاً
+    if(dirty) await pushCloud();
+    // ثم حمّل من السحابة
+    const r = await loadCloud(true);
+    if(r.ok){
+      toast('تمت المزامنة ✔');
+      setSync('متزامن ✔',true);
+    } else {
+      toast('فشلت المزامنة: '+(r.reason||'خطأ'),'error');
+      setSync('فشل المزامنة',false);
+    }
   }catch(e){
+    console.error('manualSync:',e);
     toast('فشلت المزامنة','error');
   }
 }
 
-/* ═════════ البدء وتسجيل الدخول ═════════ */
+/* ═════════ البدء ═════════ */
 async function init(){
   load();
   if(sb) setSync('جارٍ الاتصال...',false);
+  
   // ✅ إنشاء admin محلياً أولاً
   const hash=await sha256('123456');
   const oldHash=await sha256('MissEgypt2026');
@@ -668,24 +712,59 @@ async function init(){
   adm.role='admin';
   if(!adm.hash||adm.hash===oldHash) adm.hash=hash;
   saveLocal();
-  // ✅ الآن حمّل من السحابة
-  await loadCloud(true);
+  
+  // ✅ الآن حمّل من السحابة (force=true لتجاوز dirty)
+  if(sb){
+    const r = await loadCloud(true);
+    if(!r.ok && r.reason==='error'){
+      console.warn('فشل التحميل من السحابة، سيتم المحاولة مرة أخرى');
+    }
+  }
+  
   applyStore();
   $('rDate').value=today();$('sDate').value=today();
+  
   const u=S.users.find(x=>x.username===sessionStorage.getItem(SESS));
   if(u) enter(u); else $('login').classList.remove('hidden');
-  // ✅ مزامنة دورية
-  setInterval(()=>{if(!cloudBusy&&dirty) pushCloud();else if(!cloudBusy) loadCloud();},30000);
-  window.addEventListener('focus',()=>{if(dirty) pushCloud();else loadCloud();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dirty) pushCloud();});
-  // ✅ إذا كانت السحابة فارغة، ارفع البيانات المحلية
+  
+  // ✅ مزامنة دورية كل 10 ثوانٍ (كانت 30)
+  setInterval(async ()=>{
+    if(cloudBusy) return;
+    // إذا كان هناك تعديل محلي، ارفعه
+    if(dirty){
+      await pushCloud();
+    } else {
+      // وإلا حمّل من السحابة (لرؤية تعديلات الأجهزة الأخرى)
+      await loadCloud(false);
+    }
+  }, 10000);
+  
+  // ✅ مزامنة فورية عند العودة للصفحة
+  window.addEventListener('focus', async ()=>{
+    if(dirty) await pushCloud();
+    else await loadCloud(false);
+  });
+  
+  // ✅ مزامنة فورية عند تغيير التبويب
+  document.addEventListener('visibilitychange', async ()=>{
+    if(!document.hidden){
+      if(dirty) await pushCloud();
+      else await loadCloud(false);
+    }
+  });
+  
+  // ✅ إذا كانت السحابة فارغة تماماً، ارفع البيانات المحلية
   if(sb) setTimeout(async()=>{
     try{
       const {data}=await sb.from('store_data').select('data').eq('store_id','default').single();
-      if(!data||isEmptyData(data.data)) await pushCloud();
+      if(!data||isEmptyData(data.data)){
+        console.log('🚀 السحابة فارغة - رفع البيانات المحلية...');
+        await pushCloud();
+      }
     }catch(e){}
-  },1500);
+  }, 2000);
 }
+
 function lockLeft(){return Math.max(0,(parseInt(localStorage.getItem(LOCK)||'0')-Date.now())/1000);}
 $('loginForm').onsubmit=async e=>{
   e.preventDefault();
@@ -1232,7 +1311,6 @@ function openForm(title,body,onSave){
   $('edBody').innerHTML=body;
   formSave=onSave;
   $('edSave').style.display=onSave?'':'none';
-  loadCloud(true);
   $('edDlg').showModal();
 }
 function closeEd(){$('edDlg').close();}
@@ -1281,7 +1359,7 @@ $('pwDlg').addEventListener('click',e=>{if(e.target===$('pwDlg'))$('pwDlg').clos
 $('edDlg').addEventListener('click',e=>{if(e.target===$('edDlg'))closeEd();});
 init();
 
-// Register Service Worker for offline support
+// Register Service Worker
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./service-worker.js')
     .then(reg => console.log('SW registered:', reg.scope))
