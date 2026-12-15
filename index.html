@@ -172,8 +172,10 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
     <div class="hd">
       <div id="hBrand"></div>
       <div class="row" style="flex:0 0 auto;gap:6px">
+        <span id="syncState" style="font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap">...</span>
         <span id="who" style="font-size:12px;opacity:.9"></span>
-        <button class="btn sm hb" onclick="openPw()">🔑</button>
+        <button class="btn sm hb" onclick="manualSync()" title="مزامنة الآن">🔄</button>
+        <button class="btn sm hb" onclick="openPw()" title="تغيير كلمة المرور">🔑</button>
         <button class="btn sm hb" onclick="logout()">خروج</button>
       </div>
     </div>
@@ -433,13 +435,13 @@ const BLK={
   ovh:{label:'كلف إضافية',icon:'🧩',types:['overhead','other']},
   lab:{label:'تكلفة التصنيع (المصنعية)',icon:'🛠️',types:['workshop','other']}
 };
-// بيانات السحابة (Supabase) - نفس القيم موجودة أصلا في ملف config.js
-// لو config.js ما اتحمّلش، بنستخدم القيم اللي هنا كاحتياطي
-const CLOUD = {
+// ✅ CLOUD موجود أصلاً من config.js، لكن نضمن وجوده كاحتياطي
+const CLOUD = window.CLOUD || {
   url: (typeof SUPABASE_URL !== 'undefined') ? SUPABASE_URL : 'https://eeqzzsmkpiqndxezjazp.supabase.co',
-  key: (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90'
+  key: (typeof SUPABASE_KEY !== 'undefined') ? SUPABASE_KEY : 'sb_publishable_Mu7t2Gf2AT6L0nUEf-6yQ_JpK2Pz90'
 };
-// إنشاء عميل Supabase مرة واحدة فقط وإعادة استخدامه
+window.CLOUD = CLOUD;
+// ✅ إنشاء العميل مرة واحدة فقط (config.js أنشأه بالفعل)
 window.sb = window.sb || ((window.supabase && CLOUD.url.startsWith('https')) ? window.supabase.createClient(CLOUD.url, CLOUD.key) : null);
 const sb = window.sb;
 
@@ -453,7 +455,7 @@ const freshState=()=>({
   settings:{storeName:'Miss Egypt',currency:'ج',theme:'burgundy',font:'Cairo',maxAttempts:5,lockDuration:30,logo:''}
 });
 let S=freshState(),me=null,editId=null,curImg='',chart=null,logFilter='all',logQ='',formSave=null;
-let cloudReady=false,cloudBusy=false,cloudTimer=null,dirty=false,lastSavedAt=0;
+let cloudReady=false,cloudBusy=false,cloudTimer=null,dirty=false,lastSavedAt=0,pushRetries=0;
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));lastSavedAt=Date.now();dirty=true;}catch(e){}};
 
 /* ═════════ أدوات عامة ═════════ */
@@ -469,6 +471,7 @@ const byDate=(a,b)=>(b.date>a.date?1:b.date<a.date?-1:0)||(b.id>a.id?1:-1);
 const fld=(label,icon,inner)=>`<div class="fld"><label>${label}</label><div class="inp"><i>${icon}</i>${inner}</div></div>`;
 const imgTag=(m,cls)=>m.img?`<img class="${cls}" src="${m.img}" alt="">`:`<div class="${cls} ph">👗</div>`;
 const sType=s=>s.type||'workshop';
+function setSync(txt,ok){const el=document.getElementById('syncState');if(el){el.textContent=txt;el.style.background=ok?'#15803d':'#b45309';}}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
 function showErr(t){const e=$('lgErr');e.textContent=t;e.classList.remove('hidden');}
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
@@ -478,7 +481,7 @@ function addLog(type,action,details=''){
 }
 function compress(file,max,cb){
   const r=new FileReader();
-  r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8));};img.src=r.result;};
+  r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7));};img.src=r.result;};
   r.readAsDataURL(file);
 }
 function printHTML(title,html){$('printArea').innerHTML=`<h2>${esc(title)}</h2>`+html;window.print();}
@@ -537,8 +540,10 @@ function commit(mut,type,action,details=''){
   if(err){S=prev;toast(err,'error');return false;}
   if(me) me=S.users.find(u=>u.username===me.username)||null;
   addLog(type,action,details);
-  save();refresh();
-  setTimeout(()=>pushCloud(),300);
+  save();
+  refresh();
+  // ✅ رفع فوري بدلاً من الانتظار
+  if(sb) setTimeout(()=>pushCloud(),100);
   return true;
 }
 
@@ -563,52 +568,99 @@ function load(){
 }
 const isEmptyData=d=>!d||!Array.isArray(d.users)||!d.users.length;
 const dataCount=d=>!d?0:['models','suppliers','rec','sales','wallet'].reduce((a,k)=>a+(Array.isArray(d[k])?d[k].length:0),0);
+
+// ✅ إصلاح loadCloud: استخدام eq فقط (store_id PRIMARY KEY)
 async function loadCloud(force){
   if(!sb){setSync('المزامنة مقفولة',false);return;}
   try{
-    const {data,error}=await sb.from('store_data').select('data,updated_at').eq('store_id','default').order('updated_at',{ascending:false}).limit(1).maybeSingle();
-    if(error||!data||isEmptyData(data.data)) return;
+    const {data,error}=await sb.from('store_data')
+      .select('data,updated_at')
+      .eq('store_id','default')
+      .single();
+    if(error){
+      if(error.code==='PGRST116'){
+        // السجل غير موجود — أنشئه
+        const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
+        const r=await sb.from('store_data').insert(payload);
+        if(!r.error){cloudReady=payload.updated_at;setSync('تم الإنشاء ✔',true);}
+        return;
+      }
+      console.warn('loadCloud:',error);
+      setSync('خطأ قراءة',false);
+      return;
+    }
+    if(!data||isEmptyData(data.data)) return;
     const cloudT=Date.parse(data.updated_at||0)||0;
-    if(lastSavedAt&&cloudT<lastSavedAt-2000) return;              // نسخة سحابة أقدم من حفظك الأخير: تتجاهل
+    if(lastSavedAt&&cloudT<lastSavedAt-2000) return;
     if(!force&&cloudReady===data.updated_at) return;
-    if(dirty&&!force) return;                                       // فيه تعديل محلي مستني الرفع: السحب يتأجل
-    S=migrate(data.data);saveLocal();dirty=false;
+    if(dirty&&!force) return;
+    S=migrate(data.data);
+    saveLocal();
+    dirty=false;
     if(typeof refresh==='function'&&me) refresh();
     cloudReady=data.updated_at;
     setSync('متزامن ✔',true);
-  }catch(e){setSync('خطأ مزامنة',false);}
+  }catch(e){
+    console.error('loadCloud:',e);
+    setSync('خطأ مزامنة',false);
+  }
 }
-function save(){saveLocal();schedulePush();}
-function schedulePush(){
-  if(!sb) return;
-  clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(()=>pushCloud(),1500);
+function save(){
+  saveLocal();
+  if(sb){
+    clearTimeout(cloudTimer);
+    cloudTimer=setTimeout(()=>pushCloud(),800);
+  }
 }
 async function flushPush(){
   const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
-  const r=await sb.from('store_data').upsert(payload,{onConflict:'store_id'});
-  if(!r.error) return {updated_at:payload.updated_at};
-  const u=await sb.from('store_data').update({data:S,updated_at:payload.updated_at}).eq('store_id','default');
-  if(!u.error) return {updated_at:payload.updated_at};
-  const i=await sb.from('store_data').insert(payload);
-  if(i.error) throw i.error;
-  return {updated_at:payload.updated_at};
+  const r=await sb.from('store_data')
+    .upsert(payload,{onConflict:'store_id'})
+    .select('updated_at')
+    .single();
+  if(r.error) throw r.error;
+  return {updated_at:r.data?.updated_at||payload.updated_at};
 }
 async function pushCloud(){
   if(!sb||cloudBusy) return;
   cloudBusy=true;
   try{
     const data=await flushPush();
-    dirty=false;cloudReady=data?.updated_at||cloudReady;
+    dirty=false;
+    cloudReady=data?.updated_at||cloudReady;
+    pushRetries=0;
     setSync('تم الحفظ ✔',true);
-  }catch(e){setSync('فشل الحفظ',false);toast('فشل الحفظ على السيرفر، تحقق من الإنترنت','error');}
+  }catch(e){
+    console.error('pushCloud:',e);
+    pushRetries++;
+    setSync('فشل الحفظ',false);
+    if(pushRetries<=3){
+      cloudBusy=false;
+      setTimeout(()=>pushCloud(),2000*pushRetries);
+      return;
+    }
+    toast('فشل الحفظ على السيرفر، تحقق من الإنترنت','error');
+    pushRetries=0;
+  }
   cloudBusy=false;
 }
+async function manualSync(){
+  if(!sb) return toast('المزامنة غير متاحة','warn');
+  setSync('جارٍ المزامنة...',false);
+  try{
+    await pushCloud();
+    await loadCloud(true);
+    toast('تمت المزامنة ✔');
+  }catch(e){
+    toast('فشلت المزامنة','error');
+  }
+}
+
 /* ═════════ البدء وتسجيل الدخول ═════════ */
 async function init(){
   load();
   if(sb) setSync('جارٍ الاتصال...',false);
-  await loadCloud();
+  // ✅ إنشاء admin محلياً أولاً
   const hash=await sha256('123456');
   const oldHash=await sha256('MissEgypt2026');
   let adm=S.users.find(u=>u.username==='admin');
@@ -616,14 +668,23 @@ async function init(){
   adm.role='admin';
   if(!adm.hash||adm.hash===oldHash) adm.hash=hash;
   saveLocal();
+  // ✅ الآن حمّل من السحابة
+  await loadCloud(true);
   applyStore();
   $('rDate').value=today();$('sDate').value=today();
   const u=S.users.find(x=>x.username===sessionStorage.getItem(SESS));
   if(u) enter(u); else $('login').classList.remove('hidden');
-  setInterval(()=>{if(!cloudBusy) loadCloud();},30000);
-  window.addEventListener('focus',()=>loadCloud());
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) loadCloud();});
-  if(sb&&!isEmptyData(S)&&dataCount(S)===0) pushCloud();
+  // ✅ مزامنة دورية
+  setInterval(()=>{if(!cloudBusy&&dirty) pushCloud();else if(!cloudBusy) loadCloud();},30000);
+  window.addEventListener('focus',()=>{if(dirty) pushCloud();else loadCloud();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&dirty) pushCloud();});
+  // ✅ إذا كانت السحابة فارغة، ارفع البيانات المحلية
+  if(sb) setTimeout(async()=>{
+    try{
+      const {data}=await sb.from('store_data').select('data').eq('store_id','default').single();
+      if(!data||isEmptyData(data.data)) await pushCloud();
+    }catch(e){}
+  },1500);
 }
 function lockLeft(){return Math.max(0,(parseInt(localStorage.getItem(LOCK)||'0')-Date.now())/1000);}
 $('loginForm').onsubmit=async e=>{
@@ -769,7 +830,6 @@ function fillSellers(){KS.forEach(k=>{const el=$(k+'S');const cur=Number(el.valu
 function setSeller(k,sid){$(k+'S').innerHTML=sellerOpts(k,sid);calc();}
 function setBasis(k,v){
   $(k+'B').value=v;
-  document.querySelectorAll(`#${k}B`).length;
   const card=$(k+'B').closest('.blk');
   card.querySelectorAll('.pills button').forEach((b,i)=>b.classList.toggle('on',(i===0)===(v==='total')));
   calc();
@@ -1218,17 +1278,6 @@ function resetAll(){
 }
 
 $('pwDlg').addEventListener('click',e=>{if(e.target===$('pwDlg'))$('pwDlg').close();});
-// مؤشر حالة مزامنة صغير في الشريط العلوي
-(function(){
-  try{
-    const el=document.createElement('span');
-    el.id='syncState';
-    el.style.cssText='font-size:11px;padding:2px 8px;border-radius:20px;background:rgba(255,255,255,.18);color:#fff;margin-inline-start:8px;white-space:nowrap';
-    const host=document.querySelector('header')||document.getElementById('hBrand');
-    if(host) host.appendChild(el);
-  }catch(e){}
-})();
-function setSync(txt,ok){const el=document.getElementById('syncState');if(el){el.textContent=txt;el.style.background=ok?'#15803d':'#b45309';}}
 $('edDlg').addEventListener('click',e=>{if(e.target===$('edDlg'))closeEd();});
 init();
 
