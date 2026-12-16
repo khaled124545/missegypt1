@@ -1,4 +1,4 @@
-// config.js - Master Project Configuration
+// config.js - Master Project Configuration (V18 - Full Suite)
 const SUPABASE_URL = 'https://eeqzzsmkpiqndxezjazp.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90';
 
