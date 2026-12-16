@@ -387,7 +387,7 @@ dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(3px)}
     <!-- العملاء -->
     <section class="page" id="pg-customers">
       <div class="card">
-        <div class="cardHead"><div class="ico">👥</div><div><h3>العملاء (CRM)</h3></div></div>
+        <div class="cardHead"><div class="ico">👥</div><div><h3>العملاء (CRM)</h3></div><button class="btn sm" onclick="customerForm()">➕ عميل جديد</button></div>
         <div id="custList2" class="g"></div>
       </div>
     </section>
@@ -1564,7 +1564,48 @@ function renderCustomers(){
   $('custList2').innerHTML=list.length?list.map(c=>`<div class="item">
     <div class="ihead"><div class="avatar">${esc(c.name.charAt(0))}</div><div class="grow"><b>${esc(c.name)}</b><div class="muted sm">آخر عملية: ${esc(c.last||'—')}</div></div></div>
     <div class="kpis"><div class="kpi">الفواتير<b>${c.count}</b></div><div class="kpi">الإجمالي<b>${money(c.total)}</b></div></div>
+    <div class="acts">
+      <button class="btn sm wa" onclick="custWA('${esc(c.name)}')">📱 واتساب</button>
+      <button class="btn sm gh" onclick="custDetails('${esc(c.name)}')">📋 التفاصيل</button>
+    </div>
   </div>`).join(''):empty('لا عملاء بعد');
+}
+function customerForm(id){
+  openForm(id?'تعديل عميل':'إضافة عميل جديد',`<div class="g">
+    ${fld('اسم العميل','👤',`<input id="custName" value="${esc(id?S.customers.find(x=>x.id===id)?.name||'':''})" placeholder="اسم العميل">`)}
+    ${fld('الهاتف','📱',`<input id="custPhone" dir="ltr" value="${esc(id?S.customers.find(x=>x.id===id)?.phone||'':')}" placeholder="رقم واتساب">`)}
+    ${fld('العنوان','📍',`<input id="custAddr" value="${esc(id?S.customers.find(x=>x.id===id)?.addr||'':')}" placeholder="العنوان">`)}
+    ${fld('ملاحظات','📝',`<input id="custNote" value="${esc(id?S.customers.find(x=>x.id===id)?.note||'':')}" placeholder="ملاحظات عن العميل">`)}
+  </div>`,async()=>{
+    const name=$('custName').value.trim();if(!name){toast('أدخل الاسم','warn');return false;}
+    const phone=$('custPhone').value.trim(),addr=$('custAddr').value.trim(),note=$('custNote').value.trim();
+    const ok=await commit(T=>{if(id){const x=T.customers.find(z=>z.id===id);if(x)Object.assign(x,{name,phone,addr,note});}else T.customers.push({id:Date.now(),name,phone,addr,note});},'customer',id?'تعديل عميل':'إضافة عميل',name);
+    if(ok)toast(id?'تم تعديل العميل ✔':'تمت إضافة العميل ✔');
+    return ok;
+  });
+}
+function custWA(name){
+  const c=S.customers.find(x=>x.name===name);
+  const num=(c&&c.phone?c.phone.replace(/\\D/g,''):'');
+  const txt=`*${S.settings.storeName}*\\nعزيزي ${esc(name)}، شكراً لتعامل معانا 🌸`;
+  window.open((num?`https://wa.me/${num}`:'https://wa.me/')+'?text='+encodeURIComponent(txt),'_blank');
+}
+function custDetails(name){
+  const c=S.customers.find(x=>x.name===name);
+  const sales=S.sales.filter(s=>s.cust===name);
+  const total=sales.reduce((a,s)=>a+s.qty*s.price*(1-(s.disc||0)/100),0);
+  const html=`
+    <div style="font-family:inherit">
+      <h3>${esc(name)}</h3>
+      <p>الهاتف: ${esc(c&&c.phone?c.phone:'—')}</p>
+      <p>العنوان: ${esc(c&&c.addr?c.addr:'—')}</p>
+      <p>ملاحظات: ${esc(c&&c.note?c.note:'—')}</p>
+      <h4 class="sub">المشتريات (${sales.length} فاتورة)</h4>
+      <div class="kpis"><div class="kpi">الإجمالي<b>${money(total)}</b></div><div class="kpi">الفواتير<b>${sales.length}</b></div></div>
+      ${sales.length?tbl(['التاريخ','الموديل','المقاس','الكمية','الإجمالي'],sales.sort(byDate).map(s=>[esc(s.date),esc(mName(s.mid)),esc(s.size||'—'),s.qty,money(s.qty*s.price*(1-(s.disc||0)/100))])):''}
+    </div>
+  `;
+  openForm('تفاصيل العميل: '+name,html,null);
 }
 
 /* ==== العروض ==== */
@@ -1664,14 +1705,13 @@ function runSearch(q){
   q=q.trim().toLowerCase();
   if(!q){$('searchResults').innerHTML='<div class="empty">اكتب للبحث...</div>';return;}
   const results=[];
-  S.models.forEach(m=>{if(m.name.toLowerCase().includes(q))results.push({t:'موديل',n:m.name,d:money(m.price),go:()=>{showPage('manufacturing');setTimeout(()=>editModel(m.id),100);}});});
+  S.models.forEach(m=>{if(m.name.toLowerCase().includes(q))results.push({t:'موديل',n:m.name,d:money(m.price),mid:m.id,go:()=>{showPage('manufacturing');editModel(m.id);}});});
   S.suppliers.forEach(s=>{if(s.name.toLowerCase().includes(q))results.push({t:'مورد',n:s.name,d:TYPES[sType(s)],go:()=>{showPage('suppliers');}});});
   S.sales.forEach(s=>{if((s.no||'').toLowerCase().includes(q)||(s.cust||'').toLowerCase().includes(q))results.push({t:'فاتورة',n:s.no||'—',d:(s.cust||'—')+' — '+mName(s.mid),go:()=>{showPage('sales');setTimeout(()=>printInvoice(s.id),200);}});});
   S.shipments.forEach(x=>{if((x.no||'').toLowerCase().includes(q)||(x.cust||'').toLowerCase().includes(q))results.push({t:'شحن',n:x.no||'—',d:x.cust,go:()=>showPage('shipping')});});
   S.fabrics.forEach(f=>{if(f.name.toLowerCase().includes(q))results.push({t:'قماش',n:f.name,d:f.meters+'م',go:()=>showPage('fabric')});});
   S.coupons.forEach(c=>{if(c.code.toLowerCase().includes(q))results.push({t:'كوبون',n:c.code,d:c.pct+'%',go:()=>showPage('offers')});});
-  $('searchResults').innerHTML=results.length?results.slice(0,30).map((r,i)=>`<div class="sr-item" onclick="(()=>{const f=window.__sr[${i}];closeSearch();f();})()"><span class="chip xs">${r.t}</span><div class="grow"><b>${esc(r.n)}</b><div class="muted sm">${esc(r.d)}</div></div></div>`).join(''):'<div class="empty">لا نتائج</div>';
-  window.__sr=results;
+  $('searchResults').innerHTML=results.length?results.slice(0,30).map((r,i)=>`<div class="sr-item" onclick="closeSearch();runResult(${JSON.stringify(r).replace(/"/g,'&quot;')})"><span class="chip xs">${r.t}</span><div class="grow"><b>${esc(r.n)}</b><div class="muted sm">${esc(r.d)}</div></div></div>`).join(''):'<div class="empty">لا نتائج</div>';
 }
 
 /* ==== نوافذ ==== */
@@ -1681,20 +1721,26 @@ async function submitForm(){if(formSave){const ok=await formSave();if(ok!==false
 
 /* ==== النسخ الاحتياطي السحابي (Supabase Storage) ==== */
 async function uploadCloudBackup(){
-  if(!sb)return toast('لا يوجد اتصال','error');
-  if(!navigator.onLine)return toast('لا إنترنت','warn');
+  if(!sb)return toast('لا يوجد اتصال بالسحابة','error');
+  if(!navigator.onLine)return toast('لا يوجد إنترنت','warn');
   try{
     setSyncBadge('syncing');
     const ts=new Date().toISOString().replace(/[:.]/g,'-');
     const path=`store-${ts}.json`;
     const blob=new Blob([JSON.stringify(S)],{type:'application/json'});
-    const {error}=await sb.storage.from('backups').upload(path,blob,{contentType:'application/json',upsert:false});
-    if(error)throw error;
+    const {data,error}=await sb.storage.from('backups').upload(path,blob,{contentType:'application/json',upsert:false});
+    if(error){
+      const msg = error.message || 'فشل غير معروف';
+      const detail = error.statusCode ? ` (${error.statusCode})` : '';
+      toast('فشل رفع النسخة للسحابة'+detail+' — '+msg,'error');
+      setSyncBadge('error');
+      return;
+    }
     toast('تم رفع النسخة للسحابة ✔');
     addLog('setting','نسخة سحابية',path);
     setSyncBadge('synced');
     loadCloudBackups();
-  }catch(e){console.error(e);toast('فشل الرفع: '+e.message,'error');setSyncBadge('error');}
+  }catch(e){console.error(e);toast('فشل رفع النسخة: '+e.message,'error');setSyncBadge('error');}
 }
 async function loadCloudBackups(){
   const box=$('cloudSnaps');if(!box)return;
