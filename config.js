@@ -7,7 +7,6 @@ if (typeof CLOUD !== 'undefined') {
   CLOUD.key = SUPABASE_KEY;
 }
 
-// عميل Supabase واحد فقط
 if (!window.sb && window.supabase && SUPABASE_URL.startsWith('https')) {
   window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
