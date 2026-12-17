@@ -70,70 +70,93 @@
     </section>
 
     <section class="page" id="pg-manufacturing">
-      <div class="card">
-        <div class="cardHead"><div class="ico">📋</div><div><h3>موديل / أمر إنتاج جديد</h3><small>المقاسات والألوان + التكاليف</small></div></div>
-        <div class="g">
-          <div class="fld"><label>اسم الموديل</label><div class="inp"><i>👗</i><input id="mName"></div></div>
-          <div class="fld"><label>هامش الربح %</label><div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div></div>
-          <div class="fld"><label>مرحلة الإنتاج</label><div class="inp"><i>🏗️</i><select id="mStage"><option value="cut">✂️ قص</option><option value="sew">🧵 خياطة</option><option value="emb">🪡 تطريز</option><option value="dye">🎨 صبغ</option><option value="fin">✅ تشطيب</option></select></div></div>
-          <div class="fld"><label>تاريخ التسليم المتوقع</label><div class="inp"><i>📅</i><input id="mDue" type="date"></div></div>
-        </div>
-        <div class="row mt">
-          <img id="mPrev" class="thumb lg" alt="" style="display:none">
-          <label class="btn gh sm">📷 صورة الموديل<input id="mImg" type="file" accept="image/*" hidden></label>
-        </div>
-        <h4 class="sub">📐 المقاسات والكميات</h4>
-        <div id="sizeRows"></div>
-        <button class="btn sm gh" onclick="addSizeRow()">➕ إضافة مقاس</button>
-        <h4 class="sub">🎨 الألوان</h4>
-        <div class="inp"><i>🎨</i><input id="mColors" placeholder="مثال: أسود، عنابي، أزرق"></div>
+      <div class="row" style="margin-bottom:10px">
+        <button class="btn sm gh" onclick="collapseAllMfg(true)">▶ طي كل الأقسام</button>
+        <button class="btn sm gh" onclick="collapseAllMfg(false)">▼ فتح كل الأقسام</button>
+        <span class="muted sm">الأقسام تُحفظ على اختيارك</span>
       </div>
 
-      <div class="card blk">
-        <div class="cardHead"><div class="ico">🧵</div><div><h3>القماش</h3><small>إجمالي القماش وسعر القطعة</small></div></div>
-        <div class="g">
-          <div class="fld"><label>الأمتار</label><div class="inp"><i>📏</i><input id="fM" type="number" step="0.1" oninput="calc()"></div></div>
-          <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fP" type="number" oninput="calc()"></div></div>
-          <div class="fld"><label>بائع القماش</label><div class="inp"><i>🏷️</i><select id="fabS" onchange="calc()"></select></div></div>
+      <div class="card" id="card_mfgMain">
+        <div class="cardHead"><div class="ico">📋</div><div><h3>موديل / أمر إنتاج جديد</h3><small>المقاسات والألوان + التكاليف</small></div><button class="btn sm gh" id="tg_mfgMain" onclick="toggleCard('mfgMain')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g">
+            <div class="fld"><label>اسم الموديل</label><div class="inp"><i>👗</i><input id="mName"></div></div>
+            <div class="fld"><label>هامش الربح %</label><div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div></div>
+            <div class="fld"><label>مرحلة الإنتاج</label><div class="inp"><i>🏗️</i><select id="mStage"><option value="cut">✂️ قص</option><option value="sew">🧵 خياطة</option><option value="emb">🪡 تطريز</option><option value="dye">🎨 صبغ</option><option value="fin">✅ تشطيب</option></select></div></div>
+            <div class="fld"><label>تاريخ التسليم المتوقع</label><div class="inp"><i>📅</i><input id="mDue" type="date"></div></div>
+          </div>
+          <div class="row mt">
+            <img id="mPrev" class="thumb lg" alt="" style="display:none">
+            <label class="btn gh sm">📷 صورة الموديل<input id="mImg" type="file" accept="image/*" hidden></label>
+          </div>
+          <h4 class="sub">📐 المقاسات والكميات</h4>
+          <div id="sizeRows"></div>
+          <button class="btn sm gh" onclick="addSizeRow()">➕ إضافة مقاس</button>
+          <h4 class="sub">🎨 الألوان</h4>
+          <div class="inp"><i>🎨</i><input id="mColors" placeholder="مثال: أسود، عنابي، أزرق"></div>
         </div>
-        <div id="fabI"></div>
       </div>
-      <div class="card blk">
-        <div class="cardHead"><div class="ico">🪡</div><div><h3>تكلفة التطريز</h3></div></div>
-        <div class="g2">
-          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div></div>
-          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div></div>
+
+      <div class="card blk" id="card_mfgFab">
+        <div class="cardHead"><div class="ico">🧵</div><div><h3>القماش</h3><small>إجمالي القماش وسعر القطعة</small></div><button class="btn sm gh" id="tg_mfgFab" onclick="toggleCard('mfgFab')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g">
+            <div class="fld"><label>الأمتار</label><div class="inp"><i>📏</i><input id="fM" type="number" step="0.1" oninput="calc()"></div></div>
+            <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fP" type="number" oninput="calc()"></div></div>
+            <div class="fld"><label>بائع القماش</label><div class="inp"><i>🏷️</i><select id="fabS" onchange="calc()"></select></div></div>
+          </div>
+          <div id="fabI"></div>
         </div>
-        <div class="pills mt"><button class="on" onclick="setBasis('emb','total')">للدفعة</button><button onclick="setBasis('emb','piece')">للقطعة</button></div>
-        <input type="hidden" id="embB" value="total"><div id="embI"></div>
       </div>
-      <div class="card blk">
-        <div class="cardHead"><div class="ico">🎨</div><div><h3>تكلفة الصبغ</h3></div></div>
-        <div class="g2">
-          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div></div>
-          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div></div>
+
+      <div class="card blk" id="card_mfgEmb">
+        <div class="cardHead"><div class="ico">🪡</div><div><h3>تكلفة التطريز</h3></div><button class="btn sm gh" id="tg_mfgEmb" onclick="toggleCard('mfgEmb')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g2">
+            <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div></div>
+            <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div></div>
+          </div>
+          <div class="pills mt"><button class="on" onclick="setBasis('emb','total')">للدفعة</button><button onclick="setBasis('emb','piece')">للقطعة</button></div>
+          <input type="hidden" id="embB" value="total"><div id="embI"></div>
         </div>
-        <div class="pills mt"><button class="on" onclick="setBasis('dye','total')">للدفعة</button><button onclick="setBasis('dye','piece')">للقطعة</button></div>
-        <input type="hidden" id="dyeB" value="total"><div id="dyeI"></div>
       </div>
-      <div class="card blk">
-        <div class="cardHead"><div class="ico">🧩</div><div><h3>كلف إضافية</h3></div></div>
-        <div class="g2">
-          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div></div>
-          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div></div>
+
+      <div class="card blk" id="card_mfgDye">
+        <div class="cardHead"><div class="ico">🎨</div><div><h3>تكلفة الصبغ</h3></div><button class="btn sm gh" id="tg_mfgDye" onclick="toggleCard('mfgDye')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g2">
+            <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div></div>
+            <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div></div>
+          </div>
+          <div class="pills mt"><button class="on" onclick="setBasis('dye','total')">للدفعة</button><button onclick="setBasis('dye','piece')">للقطعة</button></div>
+          <input type="hidden" id="dyeB" value="total"><div id="dyeI"></div>
         </div>
-        <div class="pills mt"><button class="on" onclick="setBasis('ovh','total')">للدفعة</button><button onclick="setBasis('ovh','piece')">للقطعة</button></div>
-        <input type="hidden" id="ovhB" value="total"><div id="ovhI"></div>
       </div>
-      <div class="card blk">
-        <div class="cardHead"><div class="ico">🛠️</div><div><h3>المصنعية</h3></div></div>
-        <div class="g2">
-          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div></div>
-          <div class="fld"><label>الورشة</label><div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div></div>
+
+      <div class="card blk" id="card_mfgOvh">
+        <div class="cardHead"><div class="ico">🧩</div><div><h3>كلف إضافية</h3></div><button class="btn sm gh" id="tg_mfgOvh" onclick="toggleCard('mfgOvh')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g2">
+            <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div></div>
+            <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div></div>
+          </div>
+          <div class="pills mt"><button class="on" onclick="setBasis('ovh','total')">للدفعة</button><button onclick="setBasis('ovh','piece')">للقطعة</button></div>
+          <input type="hidden" id="ovhB" value="total"><div id="ovhI"></div>
         </div>
-        <div class="pills mt"><button class="on" onclick="setBasis('lab','total')">للدفعة</button><button onclick="setBasis('lab','piece')">للقطعة</button></div>
-        <input type="hidden" id="labB" value="total"><div id="labI"></div>
       </div>
+
+      <div class="card blk" id="card_mfgLab">
+        <div class="cardHead"><div class="ico">🛠️</div><div><h3>المصنعية</h3></div><button class="btn sm gh" id="tg_mfgLab" onclick="toggleCard('mfgLab')">▼ طي</button></div>
+        <div class="cardBody">
+          <div class="g2">
+            <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div></div>
+            <div class="fld"><label>الورشة</label><div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div></div>
+          </div>
+          <div class="pills mt"><button class="on" onclick="setBasis('lab','total')">للدفعة</button><button onclick="setBasis('lab','piece')">للقطعة</button></div>
+          <input type="hidden" id="labB" value="total"><div id="labI"></div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="cardHead"><div class="ico">📊</div><div><h3>النتيجة</h3></div></div>
         <div class="kpis">
@@ -168,9 +191,9 @@
 
     <section class="page" id="pg-supply">
       <div class="card">
-        <div class="cardHead"><div class="ico">📥</div><div><h3>تسجيل توريد</h3><small>موزع على المقاسات</small></div></div>
+        <div class="cardHead"><div class="ico">📥</div><div><h3>تسجيل توريد</h3><small>موزع على المقاسات — الأرقام تبقى محفوظة أثناء الكتابة</small></div></div>
         <div class="g">
-          <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="rMod" onchange="supplyInfo()"></select></div></div>
+          <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="rMod" onchange="supplyInfo(true)"></select></div></div>
           <div class="fld"><label>التاريخ</label><div class="inp"><i>📅</i><input id="rDate" type="date"></div></div>
         </div>
         <h4 class="sub">توزيع الكميات على المقاسات</h4>
