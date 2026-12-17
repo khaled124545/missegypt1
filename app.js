@@ -1,7 +1,7 @@
 /* ==== الثوابت ==== */
 const KEY='missEgyptV20', OLD=['missEgyptV19','missEgyptV18','missEgyptV17','missEgyptV16'];
 const ATT='me_attempts', LOCK='me_lock', SESS='me_session', LOGO_KEY='me_logo', SNAP_KEY='me_snapshots';
-const PENDING_KEY='me_pending', AUTO_KEY='me_autosave';
+const PENDING_KEY='me_pending', AUTO_KEY='me_autosave', MFG_KEY='me_mfg_collapse';
 const PAGES=['dashboard','manufacturing','fabric','supply','suppliers','sales','shipping','customers','offers','reports','logs','settings'];
 const PNAME={dashboard:'📊 لوحة',manufacturing:'🏭 التصنيع',fabric:'🧵 بقايا',supply:'📦 التوريد',suppliers:'🤝 الموردين',sales:'🛒 المبيعات',shipping:'🚚 الشحن',customers:'👥 العملاء',offers:'🏷️ العروض',reports:'📈 التقارير',logs:'🧾 السجل',settings:'⚙️ الإعدادات'};
 const FEATURES={
@@ -27,9 +27,10 @@ const sb=window.sb;
 const KS=['fab','emb','ovh','lab','dye'];
 const STAGE_MAP={cut:'✂️ قص',sew:'🧵 خياطة',emb:'🪡 تطريز',dye:'🎨 صبغ',fin:'✅ تشطيب'};
 const SHIP_STATUS={new:'🆕 جديد',prep:'📦 قيد التجهيز',shipped:'🚚 تم الشحن',delivered:'✅ تم التسليم'};
+const MFG_CARDS=['mfgMain','mfgFab','mfgEmb','mfgDye','mfgOvh','mfgLab'];
 
 const freshState=()=>({
-  models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],
+  models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],archive:[],
   users:[{username:'admin',hash:'',role:'admin'}],
   roles:{admin:{name:'مدير',perms:[...PAGES]},editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings')},viewer:{name:'مشاهد',perms:['reports','logs']}},
   settings:{
@@ -43,6 +44,7 @@ let S=freshState(),me=null,editId=null,curImg='',chart=null,dashChart=null,logFi
 let syncing=false,pendingLocal=false,pushTimer=null,lastUndo=null,idleTimer=null,autoSaveTimer=null;
 let pendingQueue=[];
 let imgCache=new Map();
+let supDraft={}; // مسودة كميات التوريد لكل موديل — لا تضيع عند المزامنة
 
 /* ==== أدوات ==== */
 const $=id=>document.getElementById(id);
@@ -93,8 +95,10 @@ async function uploadImageCloud(dataUrl,key){
 
 /* ==== الحسابات ==== */
 const modelOf=id=>S.models.find(m=>m.id===id);
+const archiveOf=id=>(S.archive||[]).find(m=>m.id===id);
+const modelAny=id=>modelOf(id)||archiveOf(id);
 const supOf=id=>S.suppliers.find(s=>s.id===id);
-const mName=id=>modelOf(id)?.name||'—';
+const mName=id=>modelAny(id)?.name||'—';
 const sName=id=>supOf(id)?.name||'—';
 const mSizes=m=>m.sizes||{};
 const totalSizes=m=>Object.values(mSizes(m)).reduce((a,v)=>a+(parseInt(v)||0),0);
@@ -120,10 +124,12 @@ const sizeStock=(m,size)=>{
 const blkTot=(m,k)=>{if(k==='fab')return (m.fabM||0)*(m.fabP||0);const c=m.co?.[k];if(!c)return 0;return c.b==='piece'?c.v*(m.pcs||1):c.v;};
 const fabPiece=m=>{const pcs=Math.max(1,m.pcs||1);return ((m.fabM||0)*(m.fabP||0))/pcs;};
 const bSid=(m,k)=>k==='fab'?(m.fsid||0):(m.co?.[k]?.sid??(k==='lab'?(m.sid||0):0));
-const earned=sid=>sid?S.models.reduce((a,m)=>a+KS.filter(k=>bSid(m,k)===sid).reduce((b,k)=>b+blkTot(m,k),0),0):0;
+const allModels=()=>[...S.models,...(S.archive||[])];
+const earned=sid=>sid?allModels().reduce((a,m)=>a+KS.filter(k=>bSid(m,k)===sid).reduce((b,k)=>b+blkTot(m,k),0),0):0;
 const paidTo=sid=>S.wallet.filter(w=>w.sid===sid).reduce((a,w)=>a+(w.type==='deposit'?w.amount:-w.amount),0);
 const owed=sid=>earned(sid)-paidTo(sid);
 const modelsOfSup=sid=>S.models.filter(m=>KS.some(k=>bSid(m,k)===sid));
+const modelsOfSupAny=sid=>allModels().filter(m=>KS.some(k=>bSid(m,k)===sid));
 
 /* ==== التحقق ==== */
 function validate(){
@@ -150,6 +156,7 @@ function migrate(d){
     rec:(d.rec||[]).map(r=>({id:r.id,mid:r.mid,qty:r.qty,date:r.date||today(),sizes:r.sizes||{}})),
     sales:(d.sales||[]).filter(s=>!s.sid).map(s=>({id:s.id||Date.now()+Math.random(),mid:s.mid,qty:s.qty,price:s.price,cust:s.cust||'',date:s.date||today(),disc:s.disc||0,no:s.no||numSeq('INV'),size:s.size||''})),
     shipments:d.shipments||[],
+    archive:d.archive||[],
     wallet:d.wallet||[],fabrics:d.fabrics||[],coupons:d.coupons||[],customers:d.customers||[],
     logs:(d.logs||[]).slice(0,300),
     users:(d.users&&d.users.length)?d.users:f.users,
@@ -369,6 +376,34 @@ function applyFeatureVisibility(){
   if(sbtn)sbtn.style.display=feat('searchBar')?'':'none';
 }
 
+/* ==== طي/فتح أقسام التصنيع ==== */
+function toggleCard(key){
+  const card=document.getElementById('card_'+key);if(!card)return;
+  const collapsed=card.classList.toggle('collapsed');
+  const st=JSON.parse(localStorage.getItem(MFG_KEY)||'{}');
+  st[key]=collapsed;localStorage.setItem(MFG_KEY,JSON.stringify(st));
+  const b=document.getElementById('tg_'+key);if(b)b.textContent=collapsed?'▶ فتح':'▼ طي';
+}
+function collapseAllMfg(c){
+  const st={};
+  MFG_CARDS.forEach(k=>{
+    const card=document.getElementById('card_'+k);if(!card)return;
+    card.classList.toggle('collapsed',c);
+    const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
+    st[k]=c;
+  });
+  localStorage.setItem(MFG_KEY,JSON.stringify(st));
+}
+function applyCardStates(){
+  const st=JSON.parse(localStorage.getItem(MFG_KEY)||'{}');
+  MFG_CARDS.forEach(k=>{
+    const card=document.getElementById('card_'+k);if(!card)return;
+    const c=!!st[k];
+    card.classList.toggle('collapsed',c);
+    const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
+  });
+}
+
 /* ==== التسريع ==== */
 async function toggleCloudImg(){
   S.settings.cloudImages=$('optCloudImg').checked;
@@ -531,7 +566,7 @@ function resetModelForm(){
   ['mName','fM','fP','emb','ovh','lab','dye','mColors'].forEach(id=>$(id).value='');
   $('mMgn').value=30;$('mStage').value='cut';$('mDue').value='';
   ['emb','ovh','lab','dye'].forEach(k=>setBasis(k,'total'));
-  KS.forEach(k=>$(k+'S').innerHTML=sellerOpts(k,0));
+  KS.forEach(k=>{const el=$(k+'S');if(el)el.innerHTML=sellerOpts(k,0);});
   $('mPrev').style.display='none';$('mImg').value='';
   $('saveModelBtn').textContent='💾 حفظ الموديل';
   renderSizeRows({'S':5,'M':10,'L':5});
@@ -580,12 +615,35 @@ function editModel(id){
   renderSizeRows(m.sizes||{'ONE':m.pcs});
   calc();showPage('manufacturing');window.scrollTo(0,0);
 }
+function duplicateModel(id){
+  const m=modelOf(id);if(!m)return;
+  const copy=JSON.parse(JSON.stringify(m));
+  copy.id=Date.now();copy.name=m.name+' (نسخة)';copy.po='';copy.date=today();
+  commit(T=>{T.models.push(copy);},'model','تكرار موديل',copy.name);
+  toast('تم تكرار الموديل ✔ — عدّل النسخة الجديدة');
+  editModel(copy.id);
+}
 async function delModel(id){
   if(!can('manufacturing'))return;const m=modelOf(id);if(!m)return;
-  if(!confirm(`حذف ${m.name}؟`))return;
+  const hasFin=KS.some(k=>bSid(m,k)>0);
+  let msg=`حذف الموديل ${m.name}؟`;
+  if(hasFin)msg+='\n\n⚠️ هذا الموديل له حسابات عند موردين.\nبنوده المالية ستبقى في كشوفاتهم بعلامة (محذوف) حفاظاً على الحسابات.';
+  if(!confirm(msg))return;
+  let keepFin=true;
+  if(hasFin){
+    keepFin=confirm('هل تريد الإبقاء على بنوده المالية في كشف حساب المورد؟\n\nموافق = إبقاء (مُستحسن)\nإلغاء = حذف الأثر المالي نهائياً باختيارك');
+  }
   const snapshot=JSON.stringify(S);
-  const ok=await commit(T=>{T.models=T.models.filter(x=>x.id!==id);T.rec=T.rec.filter(r=>r.mid!==id);T.sales=T.sales.filter(s=>s.mid!==id);},'model','حذف موديل',m.name);
-  if(ok){toast('تم الحذف ✔');showUndoBar('تم حذف '+m.name,async()=>{S=JSON.parse(snapshot);saveLocal();refresh();await pushToCloud();toast('تم التراجع ✔');});}
+  const ok=await commit(T=>{
+    T.models=T.models.filter(x=>x.id!==id);
+    if(keepFin&&hasFin){T.archive=T.archive||[];T.archive.push({...m,deletedAt:today()});}
+    T.rec=T.rec.filter(r=>r.mid!==id);
+    T.sales=T.sales.filter(s=>s.mid!==id);
+  },'model','حذف موديل',m.name+(keepFin&&hasFin?' (الأثر المالي محفوظ)':' (حذف كامل)'));
+  if(ok){
+    toast('تم حذف الموديل ✔'+(keepFin&&hasFin?' — بنوده المالية باقية في كشف المورد':''));
+    showUndoBar('تم حذف '+m.name,async()=>{S=JSON.parse(snapshot);saveLocal();refresh();await pushToCloud();toast('تم التراجع ✔');});
+  }
 }
 function productionOrder(id){
   const m=modelOf(id);if(!m)return;
@@ -681,6 +739,7 @@ function renderModels(){
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="acts">
         <button class="btn sm gh" onclick="editModel(${m.id})">✏️ تعديل</button>
+        <button class="btn sm gh" onclick="duplicateModel(${m.id})">📑 تكرار</button>
         <button class="btn sm gh" onclick="printModel(${m.id})">🖨️</button>
         <button class="btn sm wa" onclick="waModel(${m.id})">واتساب</button>
         ${feat('productionOrder')?`<button class="btn sm gh" data-feat-btn="productionOrder" onclick="productionOrder(${m.id})">📋 أمر إنتاج</button>`:''}
@@ -727,17 +786,32 @@ function renderFabrics(){
   $('fcSup').innerHTML='<option value="0">— بدون مورد —</option>'+S.suppliers.filter(s=>['fabric','other'].includes(sType(s))).map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
 }
 
-/* ==== التوريد ==== */
-function supplyInfo(){
-  const m=modelOf(Number($('rMod').value));
+/* ==== التوريد (مع حماية الأرقام المكتوبة) ==== */
+function supplyInfo(reset=false){
+  const mid=Number($('rMod').value);
+  const m=modelOf(mid);
   const box=$('supSizes');
   if(!m){box.innerHTML='<div class="muted sm">اختر موديل أولاً لعرض مقاساته</div>';$('rInfo').innerHTML='';return;}
+  if(reset){
+    supDraft[mid]={};
+  } else {
+    const d=supDraft[mid]||{};
+    box.querySelectorAll('input[data-sz]').forEach(i=>{d[i.dataset.sz]=i.value;});
+    supDraft[mid]=d;
+  }
+  const d=supDraft[mid]||{};
   const sizes=mSizes(m);
   box.innerHTML=Object.keys(sizes).map(sz=>`<div class="size-row">
     <span style="flex:0 0 40px;font-weight:800">${esc(sz)}</span>
-    <input class="sz-qty" type="number" min="0" data-sz="${esc(sz)}" value="0" oninput="updateSupplyTotals()" placeholder="الكمية">
+    <input class="sz-qty" type="number" min="0" data-sz="${esc(sz)}" value="${esc(d[sz]||0)}" oninput="onSupInput(this)" placeholder="الكمية">
     <span class="muted sm">المطلوب: ${sizes[sz]}</span>
   </div>`).join('')||'<div class="muted sm">لا مقاسات لهذا الموديل</div>';
+  updateSupplyTotals();
+}
+function onSupInput(el){
+  const mid=Number($('rMod').value);
+  supDraft[mid]=supDraft[mid]||{};
+  supDraft[mid][el.dataset.sz]=el.value;
   updateSupplyTotals();
 }
 function updateSupplyTotals(){
@@ -772,7 +846,7 @@ async function addSupply(){
   if(total<=0)return toast('أدخل كمية في مقاس واحد على الأقل','warn');
   if(m.sid&&total>atSup(m))return toast(`عند المورد ${atSup(m)} قطعة فقط`,'error');
   const ok=await commit(T=>{T.rec.push({id:Date.now(),mid,qty:total,date,sizes});},'supply','توريد',`${m.name} × ${total}`);
-  if(ok){supplyInfo();toast('تم التسجيل ✔');}
+  if(ok){supDraft[mid]={};supplyInfo(true);toast('تم التسجيل ✔');}
 }
 async function delRec(id){if(!can('supply'))return;const r=S.rec.find(x=>x.id===id);if(!r||!confirm('حذف؟'))return;const ok=await commit(T=>{T.rec=T.rec.filter(x=>x.id!==id);},'supply','حذف توريد',mName(r.mid));if(ok)toast('تم الحذف ✔');}
 function renderSupRecs(){
@@ -839,6 +913,10 @@ async function delSupplier(id){
       if(m.sid===id)m.sid=0;if(m.fsid===id)m.fsid=0;
       if(m.co){['emb','ovh','lab','dye'].forEach(k=>{if(m.co[k]&&m.co[k].sid===id)m.co[k].sid=0;});}
     });
+    (T.archive||[]).forEach(m=>{
+      if(m.sid===id)m.sid=0;if(m.fsid===id)m.fsid=0;
+      if(m.co){['emb','ovh','lab','dye'].forEach(k=>{if(m.co[k]&&m.co[k].sid===id)m.co[k].sid=0;});}
+    });
     T.wallet=T.wallet.filter(w=>w.sid!==id);
     T.fabrics=(T.fabrics||[]).map(f=>f.sid===id?{...f,sid:0}:f);
   },'supplier','حذف مورد',s.name);
@@ -846,13 +924,13 @@ async function delSupplier(id){
 }
 function supplierStatement(sid){
   const s=supOf(sid);if(!s)return;
-  const models=modelsOfSup(sid);
-  const lines=models.flatMap(m=>KS.filter(k=>bSid(m,k)===sid).map(k=>[esc(m.name),BLK[k].label,money(blkTot(m,k))]));
+  const models=modelsOfSupAny(sid);
+  const lines=models.flatMap(m=>KS.filter(k=>bSid(m,k)===sid).map(k=>[esc(m.name)+(m.deletedAt?' (محذوف)':''),BLK[k].label,money(blkTot(m,k))]));
   const wallets=S.wallet.filter(w=>w.sid===sid);
   const html=`
     <h3>${esc(s.name)} — ${TYPES[sType(s)]}</h3>
     <div class="kpis"><div class="kpi">المستحق<b>${money(earned(sid))}</b></div><div class="kpi">المدفوع<b>${money(paidTo(sid))}</b></div><div class="kpi">المتبقي<b>${money(owed(sid))}</b></div></div>
-    ${lines.length?`<h4 class="sub">البنود</h4>`+tbl(['الموديل','البند','المبلغ'],lines):''}
+    ${lines.length?`<h4 class="sub">البنود (تشمل الموديلات المحذوفة保留)</h4>`+tbl(['الموديل','البند','المبلغ'],lines):''}
     ${wallets.length?`<h4 class="sub">الدفعات</h4>`+tbl(['التاريخ','النوع','المبلغ','ملاحظة'],wallets.sort(byDate).map(w=>[esc(w.date),w.type==='deposit'?'دفعة':'استرداد',money(w.amount),esc(w.note||'')])):''}
   `;
   openForm('كشف حساب: '+s.name,html,null);
@@ -1290,7 +1368,7 @@ async function importBackup(e){
 }
 function resetAll(){if(!confirm('مسح الكل؟')||!confirm('تأكيد أخير؟'))return;localStorage.removeItem(KEY);localStorage.removeItem(LOGO_KEY);localStorage.removeItem(SNAP_KEY);localStorage.removeItem(PENDING_KEY);sessionStorage.clear();location.reload();}
 
-/* ==== منطقة الخطر: حذف كل البيانات مع استرجاع ==== */
+/* ==== منطقة الخطر ==== */
 function renderSnaps(){
   const box=$('localSnaps');if(!box)return;
   const s=getSnaps();
@@ -1362,6 +1440,7 @@ function showPage(p){
   if(p==='suppliers')renderSuppliers();
   if(p==='shipping')renderShipments();
   if(p==='supply')supplyInfo();
+  if(p==='manufacturing')applyCardStates();
   applyFeatureVisibility();
 }
 
@@ -1394,10 +1473,13 @@ function renderDashboard(){
   $('dashActivity').innerHTML=S.logs.slice(0,6).map(l=>`<div class="ev"><div class="evi">${ICON[l.type]||'📝'}</div><div class="grow"><b>${esc(l.action)}</b><div class="muted sm">${esc(l.details)}</div><div class="muted sm">${esc(l.user)} · ${esc(l.t)}</div></div></div>`).join('')||empty('لا نشاط');
 }
 
-/* ==== تحديث ==== */
+/* ==== تحديث (مع حماية اختيارات المستخدم) ==== */
 function refresh(){
+  const keepR=$('rMod').value, keepS=$('sMod').value;
   $('sMod').innerHTML=S.models.map(m=>`<option value="${m.id}">${esc(m.name)} (${inWh(m)})</option>`).join('')||'<option value="">— لا يوجد —</option>';
   $('rMod').innerHTML=S.models.length?S.models.map(m=>`<option value="${m.id}">${esc(m.name)} — ${m.sid?esc(sName(m.sid)):'ورشتي'} (${m.sid?atSup(m):inWh(m)})</option>`).join(''):'<option value="">— لا يوجد —</option>';
+  if(keepS)$('sMod').value=keepS;
+  if(keepR)$('rMod').value=keepR;
   fillSellers();fillPrice();fillSizeOptions();supplyInfo();calc();
   $('stockTbl').innerHTML=stockTable();
   renderModels();renderSupRecs();renderSuppliers();renderSales();
@@ -1434,6 +1516,7 @@ async function init(){
   if(u)enter(u);else $('login').classList.remove('hidden');
   setupAutoSave();
   updateOfflineBanner();
+  applyCardStates();
   setInterval(async()=>{if(syncing||pendingLocal)return;if(!navigator.onLine)return;await pullFromCloud(false);},15000);
   window.addEventListener('focus',()=>{if(!syncing&&!pendingLocal&&navigator.onLine)pullFromCloud(false);});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!syncing&&!pendingLocal&&navigator.onLine)pullFromCloud(false);});
