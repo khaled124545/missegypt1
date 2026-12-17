@@ -75,7 +75,7 @@
         <div class="g">
           <div class="fld"><label>اسم الموديل</label><div class="inp"><i>👗</i><input id="mName"></div></div>
           <div class="fld"><label>هامش الربح %</label><div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div></div>
-          <div class="fld"><label>مرحلة الإنتاج</label><div class="inp"><i>🏗️</i><select id="mStage"><option value="cut">✂️ قص</option><option value="sew">🧵 خياطة</option><option value="emb">🪡 تطريز</option><option value="fin">✅ تشطيب</option></select></div></div>
+          <div class="fld"><label>مرحلة الإنتاج</label><div class="inp"><i>🏗️</i><select id="mStage"><option value="cut">✂️ قص</option><option value="sew">🧵 خياطة</option><option value="emb">🪡 تطريز</option><option value="dye">🎨 صبغ</option><option value="fin">✅ تشطيب</option></select></div></div>
           <div class="fld"><label>تاريخ التسليم المتوقع</label><div class="inp"><i>📅</i><input id="mDue" type="date"></div></div>
         </div>
         <div class="row mt">
@@ -106,6 +106,15 @@
         </div>
         <div class="pills mt"><button class="on" onclick="setBasis('emb','total')">للدفعة</button><button onclick="setBasis('emb','piece')">للقطعة</button></div>
         <input type="hidden" id="embB" value="total"><div id="embI"></div>
+      </div>
+      <div class="card blk">
+        <div class="cardHead"><div class="ico">🎨</div><div><h3>تكلفة الصبغ</h3></div></div>
+        <div class="g2">
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div></div>
+        </div>
+        <div class="pills mt"><button class="on" onclick="setBasis('dye','total')">للدفعة</button><button onclick="setBasis('dye','piece')">للقطعة</button></div>
+        <input type="hidden" id="dyeB" value="total"><div id="dyeI"></div>
       </div>
       <div class="card blk">
         <div class="cardHead"><div class="ico">🧩</div><div><h3>كلف إضافية</h3></div></div>
@@ -201,7 +210,7 @@
       <div class="card">
         <div class="cardHead"><div class="ico">🚚</div><div><h3>طلب شحن / تغليف جديد</h3></div></div>
         <div class="g">
-          <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="shCust"></div></div>
+          <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="shCust" list="custList"></div></div>
           <div class="fld"><label>الهاتف</label><div class="inp"><i>📱</i><input id="shPhone" dir="ltr"></div></div>
           <div class="fld"><label>العنوان</label><div class="inp"><i>📍</i><input id="shAddr"></div></div>
           <div class="fld"><label>شركة الشحن</label><div class="inp"><i>🚛</i><input id="shCarrier" placeholder="أرامكس، بوسطة..."></div></div>
@@ -215,6 +224,15 @@
     </section>
 
     <section class="page" id="pg-customers">
+      <div class="card">
+        <div class="cardHead"><div class="ico">👥</div><div><h3>إضافة عميل</h3><small>يظهر تلقائياً في الفواتير والشحن والبحث</small></div></div>
+        <div class="g">
+          <div class="fld"><label>الاسم</label><div class="inp"><i>👤</i><input id="qcName"></div></div>
+          <div class="fld"><label>الهاتف / واتساب</label><div class="inp"><i>📱</i><input id="qcPhone" dir="ltr"></div></div>
+          <div class="fld"><label>ملاحظات</label><div class="inp"><i>📝</i><input id="qcNotes"></div></div>
+        </div>
+        <button class="btn full mt" onclick="quickAddCustomer()">➕ إضافة عميل</button>
+      </div>
       <div class="card">
         <div class="cardHead"><div class="ico">👥</div><div><h3>العملاء (CRM)</h3></div></div>
         <div id="custList2" class="g"></div>
@@ -335,6 +353,17 @@
           <button class="btn" onclick="saveSecurity()">حفظ</button>
           <button class="btn gh" onclick="openIdleLock()">🔒 قفل الآن</button>
         </div>
+      </div>
+
+      <div class="card" style="border-color:var(--err)">
+        <div class="cardHead"><div class="ico" style="background:linear-gradient(135deg,#991b1b,#ef4444)">⚠️</div><div><h3 style="color:var(--err)">منطقة الخطر — حذف كل البيانات</h3><small>يُحفظ ملف استرداد ونسخة محلية تلقائياً قبل الحذف</small></div></div>
+        <div class="row">
+          <button class="btn del" onclick="dangerReset()">🗑️ حذف كل البيانات</button>
+          <button class="btn gh" onclick="exportBackup()">💾 تنزيل نسخة يدوية</button>
+        </div>
+        <h4 class="sub">💾 نسخ الاسترجاع المحلية</h4>
+        <div id="localSnaps"></div>
+        <div class="muted sm mt">للاسترجاع لاحقاً: الإعدادات ← 📥 استيراد ملف النسخة، أو اختر نسخة من القائمة بالأعلى.</div>
       </div>
 
       <div id="adminBox" class="hidden">
