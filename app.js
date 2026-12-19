@@ -56,7 +56,7 @@ function normalizeRoles(){
     Object.keys(CAP_DEFS).forEach(c=>{caps[c]=(cur.caps&&c in cur.caps)?!!cur.caps[c]:!!CAP_DEFS[c].def[k];});
     S.roles[k]={
       name:cur.name||def[k].name,
-      perms:(Array.isArray(cur.perms)&&cur.perms.length)?cur.perms:def[k].perms,
+      perms:(Array.isArray(cur.perms))?cur.perms:def[k].perms,
       caps:caps
     };
   });
