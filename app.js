@@ -28,7 +28,24 @@ const KS=['fab','emb','ovh','lab','dye'];
 const STAGE_MAP={cut:'✂️ قص',sew:'🧵 خياطة',emb:'🪡 تطريز',dye:'🎨 صبغ',fin:'✅ تشطيب'};
 const SHIP_STATUS={new:'🆕 جديد',prep:'📦 قيد التجهيز',shipped:'🚚 تم الشحن',delivered:'✅ تم التسليم'};
 const MFG_CARDS=['mfgMain','mfgFab','mfgEmb','mfgDye','mfgOvh','mfgLab'];
-
+/* ==== إصلاح أدوار المستخدمين ==== */
+const DEFAULT_ROLES=()=>({
+  admin:{name:'مدير',perms:PAGES.slice(),fields:{}},
+  editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings'),fields:{}},
+  viewer:{name:'مشاهد',perms:['reports','logs'],fields:{}}
+});
+function normalizeRoles(){
+  const def=DEFAULT_ROLES();
+  if(!S.roles||typeof S.roles!=='object')S.roles={};
+  Object.keys(def).forEach(k=>{
+    const cur=S.roles[k]||{};
+    S.roles[k]={
+      name:cur.name||def[k].name,
+      perms:(Array.isArray(cur.perms)&&cur.perms.length)?cur.perms:def[k].perms,
+      fields:(cur.fields&&typeof cur.fields==='object')?cur.fields:{}
+    };
+  });
+}
 const freshState=()=>({
   models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],archive:[],
   users:[{username:'admin',hash:'',role:'admin'}],
@@ -82,7 +99,13 @@ const money=v=>(Math.round(v*100)/100).toLocaleString('en-US')+' '+S.settings.cu
 const today=()=>new Date().toLocaleDateString('en-CA');
 const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
-const can=p=>!!me&&(me.role==='admin'||(S.roles[me.role]?.perms||[]).includes(p));
+const can=p=>{
+  if(!me)return false;
+  if(me.role==='admin')return true;
+  const r=S.roles&&S.roles[me.role];
+  const perms=(r&&Array.isArray(r.perms)&&r.perms.length)?r.perms:(DEFAULT_ROLES()[me.role]?DEFAULT_ROLES()[me.role].perms:[]);
+  return perms.includes(p);
+};
 const canField=(page,field)=>{const r=me?S.roles[me.role]?.fields?.[page]||[]:[];return me.role==='admin'||!r.length||r.includes(field);};
 const byDate=(a,b)=>(b.date>a.date?1:b.date<a.date?-1:0)||(b.id>a.id?1:-1);
 const fld=(label,icon,inner)=>`<div class="fld"><label>${label}</label><div class="inp"><i>${icon}</i>${inner}</div></div>`;
@@ -94,8 +117,11 @@ const shipSeq=()=>{const yr=new Date().getFullYear();const all=S.shipments.filte
 
 function feat(k){const v=S.settings.ui?.features?.[k];return v===undefined?(FEATURES[k]?.def!==false):!!v;}
 function pageHidden(p){return S.settings.ui?.pages?.[p]===false;}
-function visiblePages(){return PAGES.filter(p=>can(p)&&!pageHidden(p));}
-
+function visiblePages(){
+  let list=PAGES.filter(p=>can(p)&&!pageHidden(p));
+  if(!list.length&&me&&me.role!=='admin'){normalizeRoles();list=PAGES.filter(p=>can(p)&&!pageHidden(p));}
+  return list;
+}
 function setSyncBadge(st){const el=$('syncState');if(!el)return;const m={synced:['✅ متزامن','synced'],syncing:['⏳ جاري...','syncing'],error:['⚠️ خطأ','error'],offline:['📴 غير متصل','offline'],pending:['📤 معلق...','syncing']};const [t,c]=m[st]||m.offline;el.textContent=t;el.className='sync-badge '+c;}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
 function showErr(t){const e=$('lgErr');e.textContent=t;e.classList.remove('hidden');}
@@ -1489,6 +1515,7 @@ $('loginForm').onsubmit=async e=>{
 };
 function enter(u){
   me=u;
+  normalizeRoles();
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('who').textContent='👤 '+u.username+' · '+(S.roles[u.role]?.name||u.role);
   buildNav();
@@ -1577,6 +1604,7 @@ async function init(){
   if(!adm.hash)adm.hash=hash;
   saveLocal();
   await pullFromCloud(true);
+  normalizeRoles();saveLocal();
   if(sb){
     try{
       const {data}=await sb.from('store_data').select('data').eq('store_id','default').single();
