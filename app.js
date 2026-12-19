@@ -1890,111 +1890,87 @@ async function importBackup(file) {
 document.addEventListener('DOMContentLoaded', () => {
   // زر الاستيراد
   const importBtn = document.querySelector('button[onclick*="importBackup"]') 
-                 || Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('استيراد'));
-  if (importBtn) {
-    importBtn.onclick = () => {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.accept = '.json';
-      inp.onchange = (e) => importBackup(e.target.files[0]);
-      inp.click();
+/* ==== النسخ الاحتياطي والاستيراد ==== */
+function exportBackup() {
+  try {
+    const backup = {
+      version: '20.2',
+      timestamp: new Date().toISOString(),
+      data: S
     };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `miss-egypt-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('تم تنزيل النسخة الاحتياطية ✔', 'success');
+  } catch (e) {
+    console.error(e);
+    toast('فشل إنشاء النسخة الاحتياطية', 'error');
   }
-  
-  // زر النسخة المحلية (تصدير)
-  const exportBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('نسخة محلية'));
-  if (exportBtn) {
-    exportBtn.onclick = exportBackup;
-  }
-});
-/* ==== استيراد نسخة احتياطية (نسخة محسّنة) ==== */
+}
+
 async function importBackup(file) {
   if (!file) return;
-  
   try {
     const text = await file.text();
-    console.log('📄 محتوى الملف (أول 200 حرف):', text.slice(0, 200));
-    
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (e) {
-      console.error('❌ فشل تحليل JSON:', e.message);
-      toast('الملف ليس JSON صالحاً - ' + e.message, 'error');
+    const parsed = JSON.parse(text);
+    const data = parsed.data || parsed; // يدعم الهيكل الجديد والقديم
+
+    if (!data || typeof data !== 'object' || !Array.isArray(data.users)) {
+      toast('ملف النسخة الاحتياطية غير صالح', 'error');
       return;
     }
-    
-    console.log('📦 هيكل الملف:', Object.keys(parsed));
-    
-    // استخراج البيانات: قد تكون مباشرة أو داخل خاصية data
-    const data = parsed.data || parsed;
-    
-    if (!data || typeof data !== 'object') {
-      console.error('❌ البيانات غير صالحة:', data);
-      toast('البيانات داخل الملف غير صالحة', 'error');
-      return;
-    }
-    
-    // التحقق من وجود مصفوفة المستخدمين (أساسية لاستعادة النسخة)
-    if (!Array.isArray(data.users)) {
-      console.error('❌ لا توجد مصفوفة users في البيانات:', data);
-      toast('الملف لا يحتوي على بيانات مستخدمين صالحة', 'error');
-      return;
-    }
-    
-    console.log('✅ تم العثور على', data.users.length, 'مستخدم');
-    
+
     if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكد؟')) return;
-    
+
     // إصلاح هاش المدير إن كان فارغاً
     data.users.forEach(u => {
       if (u.username === 'admin' && !u.hash) {
         u.hash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
       }
     });
-    
-    // دمج البيانات مع الحالة الحالية لضمان عدم فقدان أي حقول جديدة
+
     S = migrate(data);
     normalizeRoles();
     saveLocal();
-    
-    // رفع إلى السحابة إن أمكن
+
     if (navigator.onLine && window.sb) {
-      try {
-        await pushToCloud();
-        console.log('☁️ تم رفع البيانات المستوردة إلى السحابة');
-      } catch (e) {
-        console.warn('⚠️ فشل الرفع السحابي:', e);
-      }
+      try { await pushToCloud(); } catch (e) { console.warn('فشل الرفع السحابي', e); }
     }
-    
+
     toast('تم استيراد النسخة الاحتياطية بنجاح ✔', 'success');
     setTimeout(() => location.reload(), 800);
-    
   } catch (err) {
-    console.error('❌ خطأ عام في الاستيراد:', err);
-    toast('فشل الاستيراد: ' + err.message, 'error');
+    console.error('خطأ في الاستيراد:', err);
+    toast('فشل الاستيراد: تأكد من صحة الملف', 'error');
   }
 }
 
-// ربط زر الاستيراد تلقائياً
+// ربط الأزرار تلقائياً عند تحميل الصفحة
 document.addEventListener('DOMContentLoaded', () => {
-  const importBtn = Array.from(document.querySelectorAll('button')).find(b => 
-    b.textContent.includes('استيراد') || b.textContent.includes('Import')
+  const importBtn = Array.from(document.querySelectorAll('button')).find(b =>
+    b.textContent.includes('استيراد')
   );
   if (importBtn) {
     importBtn.onclick = () => {
       const inp = document.createElement('input');
       inp.type = 'file';
       inp.accept = '.json,application/json';
-      inp.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) importBackup(file);
-      };
+      inp.onchange = (e) => importBackup(e.target.files[0]);
       inp.click();
     };
-    console.log('✅ تم ربط زر الاستيراد');
-  } else {
-    console.warn('⚠️ لم يتم العثور على زر الاستيراد');
+  }
+
+  const exportBtn = Array.from(document.querySelectorAll('button')).find(b =>
+    b.textContent.includes('نسخة محلية')
+  );
+  if (exportBtn) {
+    exportBtn.onclick = exportBackup;
   }
 });
+
+// دالة مؤقتة لمنع الخطأ إذا كانت غير معرفة
+function loadCloudBackups() {}
