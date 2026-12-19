@@ -343,7 +343,6 @@ renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
 loadCloudBackups();
 setTimeout(restoreAccordionStates,100);
 }
-}
 async function saveStore(){
   S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
   S.settings.currency=$('stCur').value.trim()||'ج';
