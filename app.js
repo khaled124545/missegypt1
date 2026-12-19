@@ -49,29 +49,31 @@ let syncing=false,pendingLocal=false,pushTimer=null,lastUndo=null,idleTimer=null
 let pendingQueue=[];
 let imgCache=new Map();
 let supDraft={}; // مسودة كميات التوريد لكل موديل — لا تضيع عند المزامنة
+
 /* ==== أكورديون الإعدادات ==== */
 function toggleSettingsGroup(header){
-var group=header.parentElement;
-if(group)group.classList.toggle('open');
-saveAccordionState();
+  var group=header.parentElement;
+  if(group)group.classList.toggle('open');
+  saveAccordionState();
 }
 function toggleAllSettings(open){
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g){g.classList.toggle('open',open);});
-saveAccordionState();
+  document.querySelectorAll('#pg-settings .settings-group').forEach(function(g){g.classList.toggle('open',open);});
+  saveAccordionState();
 }
 function saveAccordionState(){
-try{
-var states={};
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){states['sg'+i]=g.classList.contains('open');});
-localStorage.setItem('settingsAccordionState',JSON.stringify(states));
-}catch(e){}
+  try{
+    var states={};
+    document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){states['sg'+i]=g.classList.contains('open');});
+    localStorage.setItem('settingsAccordionState',JSON.stringify(states));
+  }catch(e){}
 }
 function restoreAccordionStates(){
-try{
-var states=JSON.parse(localStorage.getItem('settingsAccordionState')||'{}');
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){if(states['sg'+i]!==undefined)g.classList.toggle('open',states['sg'+i]);});
-}catch(e){}
+  try{
+    var states=JSON.parse(localStorage.getItem('settingsAccordionState')||'{}');
+    document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){if(states['sg'+i]!==undefined)g.classList.toggle('open',states['sg'+i]);});
+  }catch(e){}
 }
+
 /* ==== أدوات ==== */
 const $=id=>document.getElementById(id);
 const n=v=>parseFloat(v)||0;
@@ -327,15 +329,15 @@ function setS(k,v){
   pendingLocal=true;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushToCloud(),200);
 }
 function renderSettings(){
-const s=S.settings;
-$('stName').value=s.storeName;$('stCur').value=s.currency;
-document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
-$('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
-$('optCloudImg').checked=!!s.cloudImages;
-$('optAutoSave').checked=s.autoSave!==false;
-renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
-loadCloudBackups();
-setTimeout(restoreAccordionStates,100);
+  const s=S.settings;
+  $('stName').value=s.storeName;$('stCur').value=s.currency;
+  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
+  $('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
+  $('optCloudImg').checked=!!s.cloudImages;
+  $('optAutoSave').checked=s.autoSave!==false;
+  renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
+  loadCloudBackups();
+  setTimeout(restoreAccordionStates,100);
 }
 async function saveStore(){
   S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
@@ -463,7 +465,7 @@ function toggleCard(key){
 function collapseAllMfg(c){
   const st={};
   MFG_CARDS.forEach(k=>{
-    const card=document.getElementById('card_'+k);if(!card)return;
+    const card=document.getElementById('card_'+key);if(!card)return;
     card.classList.toggle('collapsed',c);
     const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
     st[k]=c;
@@ -543,7 +545,7 @@ async function changeMyPass(){
   toast(ok?'تم التغيير ✔':'محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== أدمن ==== */
+/* ==== أدمن: المستخدمون والصلاحيات ==== */
 function renderAdmin(){
   if(me&&me.role!=='admin')return;
   $('usersTbl').innerHTML=tbl(['المستخدم','الصلاحية','إجراءات'],S.users.map((u,i)=>[
@@ -591,9 +593,7 @@ function addSizeRow(size,qty){
   const container=$('sizeRows');if(!container)return;
   const div=document.createElement('div');
   div.className='size-row';
-  div.innerHTML=`<input class="sz-name" placeholder="المقاس (S)" value="${esc(size||'')}">
-    <input class="sz-qty" type="number" min="0" placeholder="الكمية" value="${qty||0}" oninput="calc()">
-    <button class="ib del" onclick="this.parentElement.remove();calc()">🗑️</button>`;
+  div.innerHTML=`<input class="sz-name" placeholder="المقاس (S)" value="${esc(size||'')}"> <input class="sz-qty" type="number" min="0" placeholder="الكمية" value="${qty||0}" oninput="calc()"> <button class="ib del" onclick="this.parentElement.remove();calc()">🗑️</button>`;
   container.appendChild(div);
 }
 function collectSizes(){
@@ -608,7 +608,6 @@ function collectSizes(){
   return {sizes,total};
 }
 function totalPcs(){const {total}=collectSizes();return Math.max(1,total);}
-
 function costs(){
   const pcs=totalPcs();
   const parts={fab:n($('fM').value)*n($('fP').value)};
@@ -1006,7 +1005,7 @@ function supplierStatement(sid){
   const html=`
     <h3>${esc(s.name)} — ${TYPES[sType(s)]}</h3>
     <div class="kpis"><div class="kpi">المستحق<b>${money(earned(sid))}</b></div><div class="kpi">المدفوع<b>${money(paidTo(sid))}</b></div><div class="kpi">المتبقي<b>${money(owed(sid))}</b></div></div>
-    ${lines.length?`<h4 class="sub">البنود (تشمل الموديلات المحذوفة保留)</h4>`+tbl(['الموديل','البند','المبلغ'],lines):''}
+    ${lines.length?`<h4 class="sub">البنود (تشمل الموديلات المحذوفة)</h4>`+tbl(['الموديل','البند','المبلغ'],lines):''}
     ${wallets.length?`<h4 class="sub">الدفعات</h4>`+tbl(['التاريخ','النوع','المبلغ','ملاحظة'],wallets.sort(byDate).map(w=>[esc(w.date),w.type==='deposit'?'دفعة':'استرداد',money(w.amount),esc(w.note||'')])):''}
   `;
   openForm('كشف حساب: '+s.name,html,null);
@@ -1176,7 +1175,7 @@ function renderShipments(){
     <div class="grow">
       <b>${esc(s.no)} — ${esc(s.cust)}</b>
       <div class="muted sm">${esc(s.phone||'—')} · ${esc(s.addr||'—')}</div>
-      <div class="muted sm">${esc(s.carrier||'—')} ${s.track?'· #'+esc(s.track):''} · ${money(s.cost||0)}</div>
+      <div class="muted sm">${esc(s.carrier||'—')}${s.track?' · #'+esc(s.track):''} · ${money(s.cost||0)}</div>
     </div>
     <span class="chip ${s.status==='delivered'?'ok':s.status==='shipped'?'warn':''}">${SHIP_STATUS[s.status]}</span>
     <div class="acts">
@@ -1493,7 +1492,8 @@ function enter(u){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('who').textContent='👤 '+u.username+' · '+(S.roles[u.role]?.name||u.role);
   buildNav();
-const adminGrp=$('adminGroup');if(adminGrp)adminGrp.style.display=(u.role!=='admin')?'none':'';  resetIdleTimer();
+  $('adminBox').classList.toggle('hidden',u.role!=='admin');
+  resetIdleTimer();
   refresh();
   showPage(visiblePages()[0]||'dashboard');
 }
