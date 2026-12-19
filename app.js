@@ -1974,3 +1974,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // دالة مؤقتة لمنع الخطأ إذا كانت غير معرفة
 function loadCloudBackups() {}
+/* ==== دالة استيراد النسخة الاحتياطية ==== */
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      toast('الملف ليس JSON صالحاً - ' + e.message, 'error');
+      return;
+    }
+    const data = parsed.data || parsed;
+
+    if (!data || typeof data !== 'object' || !Array.isArray(data.users)) {
+      toast('الملف لا يحتوي على بيانات صالحة (مصفوفة users مفقودة)', 'error');
+      return;
+    }
+
+    if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكد؟')) return;
+
+    data.users.forEach(u => {
+      if (u.username === 'admin' && !u.hash) {
+        u.hash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+      }
+    });
+
+    S = migrate(data);
+    normalizeRoles();
+    saveLocal();
+
+    if (navigator.onLine && window.sb) {
+      try { await pushToCloud(); } catch (e) { console.warn('فشل الرفع السحابي', e); }
+    }
+
+    toast('تم استيراد النسخة الاحتياطية بنجاح ✔', 'success');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) {
+    console.error('خطأ في الاستيراد:', err);
+    toast('فشل الاستيراد: ' + err.message, 'error');
+  }
+}
+
+/* ==== ربط زر الاستيراد تلقائياً ==== */
+document.addEventListener('DOMContentLoaded', () => {
+  const importBtn = Array.from(document.querySelectorAll('button')).find(b =>
+    b.textContent.includes('استيراد')
+  );
+  if (importBtn) {
+    importBtn.onclick = () => {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json,application/json';
+      inp.onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) importBackup(file);
+      };
+      inp.click();
+    };
+  }
+});
