@@ -318,8 +318,10 @@ async function commit(mut,type,action,details=''){
 /* ==== المزامنة ==== */
 async function pushToCloud(){
   if(!sb){setSyncBadge('offline');return false;}
-  if(syncing)return false;
   if(!navigator.onLine){setSyncBadge('offline');return false;}
+  let tries=0;
+  while(syncing&&tries<10){await new Promise(r=>setTimeout(r,300));tries++;}
+  if(syncing)return false;
   syncing=true;setSyncBadge('syncing');
   try{
     const payload={store_id:'default',data:S,updated_at:new Date().toISOString()};
