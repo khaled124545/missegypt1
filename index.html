@@ -348,8 +348,6 @@
           <h4 class="sub">مزايا</h4>
           <div id="featuresToggles"></div>
           <button class="btn full mt" onclick="saveUiConfig()">💾 حفظ إعدادات العرض</button>
-          <button class="btn full mt" onclick="renderFieldPermissions()">🔐 إدارة صلاحيات الحقول</button>
-          <div id="fieldPermsBox" class="mt" style="padding:10px"></div>
         </div>
       </div>
 
@@ -360,6 +358,7 @@
             <span class="settings-arrow">▼</span>
           </div>
           <div class="settings-body">
+            <h4 class="sub">👥 المستخدمون</h4>
             <div id="usersTbl" class="tw"></div>
             <div class="g mt">
               <div class="fld"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="nuName"></div></div>
@@ -367,6 +366,9 @@
               <div class="fld"><label>الصلاحية</label><div class="inp"><i>🛡️</i><select id="nuRole"><option value="editor">محرر</option><option value="viewer">مشاهد</option></select></div></div>
             </div>
             <button class="btn mt" onclick="addUser()">➕ إضافة مستخدم</button>
+            <h4 class="sub mt">🔐 صلاحيات الحقول لكل دور</h4>
+            <button class="btn full" onclick="renderFieldPermissions()">🔐 إدارة صلاحيات الحقول</button>
+            <div id="fieldPermsBox" class="mt" style="padding:10px"></div>
           </div>
         </div>
       </div>
