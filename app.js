@@ -29,7 +29,7 @@ const STAGE_MAP={cut:'✂️ قص',sew:'🧵 خياطة',emb:'🪡 تطريز',d
 const SHIP_STATUS={new:'🆕 جديد',prep:'📦 قيد التجهيز',shipped:'🚚 تم الشحن',delivered:'✅ تم التسليم'};
 const MFG_CARDS=['mfgMain','mfgFab','mfgEmb','mfgDye','mfgOvh','mfgLab'];
 
-/* ==== الأدوار والصلاحيات (تعريفات + إصلاح تلقائي) ==== */
+/* ==== الأدوار والصلاحيات ==== */
 const DEFAULT_ROLES=()=>({
   admin:{name:'مدير',perms:PAGES.slice(),caps:{}},
   editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings'),caps:{}},
@@ -454,7 +454,7 @@ async function saveUiConfig(){
   toast(ok?'تم حفظ إعدادات العرض ✔':'محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== صلاحيات الأدوار (صفحات + صلاحيات تنفيذ) ==== */
+/* ==== صلاحيات الأدوار ==== */
 function renderRolePerms(){
   const box=$('rolePermsBox');if(!box)return;
   box.innerHTML=['editor','viewer'].map(role=>{
