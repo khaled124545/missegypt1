@@ -50,36 +50,33 @@ let pendingQueue=[];
 let imgCache=new Map();
 let supDraft={}; // مسودة كميات التوريد لكل موديل — لا تضيع عند المزامنة
 /* ==== أكواديون الإعدادات ==== */
-function toggleSettingsGroup(header) {
-  const group = header.closest('.settings-group');
-  group.classList.toggle('open');
-  const states = {};
-  document.querySelectorAll('.settings-group').forEach(g => {
-    if (g.id) states[g.id] = g.classList.contains('open');
-  });
-  localStorage.setItem('settingsAccordionState', JSON.stringify(states));
+function toggleSettingsGroup(header){
+var group=header.parentElement;
+group.classList.toggle('open');
+saveAccordionState();
 }
-
-function toggleAllSettings(open) {
-  document.querySelectorAll('.settings-group').forEach(g => {
-    if (g.id === 'adminGroup' && g.style.display === 'none') return;
-    g.classList.toggle('open', open);
-  });
-  const states = {};
-  document.querySelectorAll('.settings-group').forEach(g => {
-    if (g.id) states[g.id] = g.classList.contains('open');
-  });
-  localStorage.setItem('settingsAccordionState', JSON.stringify(states));
+function toggleAllSettings(open){
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g){
+g.classList.toggle('open',open);
+});
+saveAccordionState();
 }
-
-function restoreAccordionStates() {
-  try {
-    const states = JSON.parse(localStorage.getItem('settingsAccordionState') || '{}');
-    Object.keys(states).forEach(id => {
-      const el = document.getElementById(id);
-      if (el && states[id]) el.classList.add('open');
-    });
-  } catch (e) {}
+function saveAccordionState(){
+try{
+var states={};
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){
+states['sg'+i]=g.classList.contains('open');
+});
+localStorage.setItem('settingsAccordionState',JSON.stringify(states));
+}catch(e){}
+}
+function restoreAccordionStates(){
+try{
+var states=JSON.parse(localStorage.getItem('settingsAccordionState')||'{}');
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){
+if(states['sg'+i]!==undefined)g.classList.toggle('open',states['sg'+i]);
+});
+}catch(e){}
 }
 /* ==== أدوات ==== */
 const $=id=>document.getElementById(id);
