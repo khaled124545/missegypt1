@@ -1708,3 +1708,39 @@ init();
     }
   };
 })();
+async function deleteAllData() {
+  if (!confirm('⚠️ هل أنت متأكد من حذف كل البيانات؟\nلا يمكن التراجع عن هذا الإجراء.')) return;
+  if (!confirm('تأكيد أخير: سيتم حذف الموديلات، الموردين، المبيعات، التوريد، وكل شيء.')) return;
+
+  // 1. إنشاء نسخة احتياطية سريعة قبل الحذف (اختياري لكن مستحسن)
+  try {
+    const backup = JSON.stringify(S);
+    const blob = new Blob([backup], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `miss-egypt-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch (e) { console.warn('تعذر إنشاء نسخة احتياطية', e); }
+
+  // 2. إعادة تعيين الحالة إلى حالة جديدة فارغة
+  S = freshState();
+
+  // 3. مسح مفاتيح التخزين المحلي المرتبطة بالبيانات
+  const keysToClear = [KEY, ...OLD, LOGO_KEY, SNAP_KEY, PENDING_KEY, AUTO_KEY, MFG_KEY];
+  keysToClear.forEach(k => localStorage.removeItem(k));
+
+  // 4. حفظ الحالة الفارغة محلياً
+  saveLocal();
+  pendingLocal = true;
+
+  // 5. رفع الحالة الفارغة إلى السحابة (إن وجد اتصال)
+  if (navigator.onLine && window.sb) {
+    try { await pushToCloud(); } catch (e) { console.warn('فشل الرفع السحابي', e); }
+  }
+
+  // 6. إشعار وإعادة تحميل الصفحة لتطبيق التغييرات
+  toast('تم حذف كل البيانات بنجاح', 'success');
+  setTimeout(() => location.reload(), 800);
+}
