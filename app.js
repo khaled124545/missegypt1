@@ -49,33 +49,27 @@ let syncing=false,pendingLocal=false,pushTimer=null,lastUndo=null,idleTimer=null
 let pendingQueue=[];
 let imgCache=new Map();
 let supDraft={}; // مسودة كميات التوريد لكل موديل — لا تضيع عند المزامنة
-/* ==== أكواديون الإعدادات ==== */
+/* ==== أكورديون الإعدادات ==== */
 function toggleSettingsGroup(header){
 var group=header.parentElement;
-group.classList.toggle('open');
+if(group)group.classList.toggle('open');
 saveAccordionState();
 }
 function toggleAllSettings(open){
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g){
-g.classList.toggle('open',open);
-});
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g){g.classList.toggle('open',open);});
 saveAccordionState();
 }
 function saveAccordionState(){
 try{
 var states={};
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){
-states['sg'+i]=g.classList.contains('open');
-});
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){states['sg'+i]=g.classList.contains('open');});
 localStorage.setItem('settingsAccordionState',JSON.stringify(states));
 }catch(e){}
 }
 function restoreAccordionStates(){
 try{
 var states=JSON.parse(localStorage.getItem('settingsAccordionState')||'{}');
-document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){
-if(states['sg'+i]!==undefined)g.classList.toggle('open',states['sg'+i]);
-});
+document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){if(states['sg'+i]!==undefined)g.classList.toggle('open',states['sg'+i]);});
 }catch(e){}
 }
 /* ==== أدوات ==== */
@@ -342,7 +336,7 @@ $('optAutoSave').checked=s.autoSave!==false;
 renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
 loadCloudBackups();
 setTimeout(restoreAccordionStates,100);
-} 
+}
 async function saveStore(){
   S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
   S.settings.currency=$('stCur').value.trim()||'ج';
