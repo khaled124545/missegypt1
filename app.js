@@ -1744,3 +1744,44 @@ async function deleteAllData() {
   toast('تم حذف كل البيانات بنجاح', 'success');
   setTimeout(() => location.reload(), 800);
 }
+async function importBackup(file) {
+  if (!file) return;
+  
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    
+    // تحقق من أن الملف يحتوي على بيانات صالحة
+    if (!data || typeof data !== 'object') {
+      toast('ملف النسخة الاحتياطية غير صالح', 'error');
+      return;
+    }
+    
+    // تأكيد من المستخدم قبل استبدال البيانات الحالية
+    if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات الموجودة في النسخة الاحتياطية. هل أنت متأكد؟')) {
+      return;
+    }
+    
+    // استبدال الحالة الحالية بالبيانات المستوردة
+    S = data;
+    
+    // حفظ البيانات محلياً
+    saveLocal();
+    
+    // رفع البيانات إلى السحابة إذا كان الاتصال متاحاً
+    if (navigator.onLine && window.sb) {
+      try {
+        await pushToCloud();
+      } catch (e) {
+        console.warn('فشل رفع البيانات المستوردة إلى السحابة', e);
+      }
+    }
+    
+    toast('تم استيراد النسخة الاحتياطية بنجاح ✔', 'success');
+    setTimeout(() => location.reload(), 800);
+    
+  } catch (err) {
+    console.error('خطأ في استيراد النسخة الاحتياطية:', err);
+    toast('فشل استيراد النسخة الاحتياطية. تأكد من صحة الملف.', 'error');
+  }
+}
