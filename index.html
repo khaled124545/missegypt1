@@ -407,9 +407,8 @@
                 <div class="fld"><label>الصلاحية</label><div class="inp"><i>🛡️</i><select id="nuRole"><option value="editor">محرر</option><option value="viewer">مشاهد</option></select></div></div>
               </div>
               <button class="btn mt" onclick="addUser()">➕ إضافة مستخدم</button>
-              <h4 class="sub mt">🔐 صلاحيات الحقول لكل دور</h4>
-              <button class="btn full" onclick="renderFieldPermissions()">🔐 إدارة صلاحيات الحقول</button>
-              <div id="fieldPermsBox" class="mt" style="padding:10px"></div>
+                         <h4 class="sub mt">🛡️ صلاحيات الأدوار (صفحات + صلاحيات تنفيذ)</h4>
+              <div id="rolePermsBox" class="mt"></div>
             </div>
           </div>
         </div>
@@ -433,9 +432,9 @@
         </div>
 
         <!-- النسخ الاحتياطي -->
-        <div class="settings-group">
-          <div class="settings-header" onclick="toggleSettingsGroup(this)">
-            <div class="settings-title"><span class="settings-icon">☁️</span><span>النسخ الاحتياطي</span><span class="settings-sub">آخر 30 نسخة</span></div>
+      <div class="settings-group" id="secBackup">
+        <div class="settings-header" onclick="toggleSettingsGroup(this)">
+           <div class="settings-title"><span class="settings-icon">☁️</span><span>النسخ الاحتياطي</span><span class="settings-sub">آخر 30 نسخة</span></div>
             <span class="settings-arrow">▼</span>
           </div>
           <div class="settings-body">
@@ -468,8 +467,8 @@
         </div>
 
         <!-- منطقة الخطر -->
-        <div class="settings-group danger-group">
-          <div class="settings-header" onclick="toggleSettingsGroup(this)">
+      <div class="settings-group danger-group" id="secDanger">
+        <div class="settings-header" onclick="toggleSettingsGroup(this)">
             <div class="settings-title"><span class="settings-icon" style="background:linear-gradient(135deg,#991b1b,#ef4444)">⚠️</span><span style="color:var(--err)">منطقة الخطر</span></div>
             <span class="settings-arrow">▼</span>
           </div>
