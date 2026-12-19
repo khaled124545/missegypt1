@@ -76,7 +76,7 @@ const capFor=(role,k)=>{
 
 const freshState=()=>({
   models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],archive:[],
-  users:[{username:'admin',hash:'',role:'admin'}],
+  users:[{username:'admin',hash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',role:'admin'}],
   roles:{
     admin:{name:'مدير',perms:[...PAGES],caps:{}},
     editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings'),caps:{}},
@@ -131,7 +131,7 @@ const can=p=>{
   if(!me)return false;
   if(me.role==='admin')return true;
   const r=S.roles&&S.roles[me.role];
-  const perms=(r&&Array.isArray(r.perms)&&r.perms.length)?r.perms:(DEFAULT_ROLES()[me.role]?DEFAULT_ROLES()[me.role].perms:[]);
+  const perms=(r&&Array.isArray(r.perms))?r.perms:(DEFAULT_ROLES()[me.role]?DEFAULT_ROLES()[me.role].perms:[]);
   return perms.includes(p);
 };
 const byDate=(a,b)=>(b.date>a.date?1:b.date<a.date?-1:0)||(b.id>a.id?1:-1);
@@ -242,7 +242,7 @@ function migrate(d){
     archive:d.archive||[],
     wallet:d.wallet||[],fabrics:d.fabrics||[],coupons:d.coupons||[],customers:d.customers||[],
     logs:(d.logs||[]).slice(0,300),
-    users:(d.users&&d.users.length)?d.users:f.users,
+    users:(()=>{const u=(d.users&&d.users.length)?d.users:f.users;u.forEach(x=>{if(x&&x.username==='admin'&&!x.hash)x.hash='8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';});return u;})(),
     settings:{...f.settings,...(d.settings||{}),logo,ui:{pages:{...ui.pages},features:{...ui.features}}},
     roles:{...f.roles,...(d.roles||{})}
   };
