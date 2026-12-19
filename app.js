@@ -1825,3 +1825,85 @@ async function importBackup(file) {
     toast('فشل استيراد النسخة الاحتياطية. تأكد من صحة الملف.', 'error');
   }
 }
+/* ==== النسخ الاحتياطي والاستيراد (إضافة جديدة) ==== */
+function exportBackup() {
+  try {
+    const backup = {
+      version: '20.1',
+      timestamp: new Date().toISOString(),
+      data: S
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `miss-egypt-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('تم تنزيل النسخة الاحتياطية ✔', 'success');
+  } catch (e) {
+    console.error(e);
+    toast('فشل إنشاء النسخة الاحتياطية', 'error');
+  }
+}
+
+async function importBackup(file) {
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    
+    // استخراج البيانات سواء كان الملف بالهيكل الجديد أو القديم
+    const data = parsed.data || parsed;
+    
+    if (!data || typeof data !== 'object' || !Array.isArray(data.users)) {
+      toast('ملف النسخة الاحتياطية غير صالح', 'error');
+      return;
+    }
+    
+    if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكد؟')) return;
+    
+    // إصلاح هاش المدير إن كان فارغاً
+    data.users.forEach(u => {
+      if (u.username === 'admin' && !u.hash) {
+        u.hash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+      }
+    });
+    
+    S = migrate(data);
+    normalizeRoles();
+    saveLocal();
+    
+    if (navigator.onLine && window.sb) {
+      try { await pushToCloud(); } catch (e) { console.warn('فشل الرفع السحابي', e); }
+    }
+    
+    toast('تم استيراد النسخة الاحتياطية بنجاح ✔', 'success');
+    setTimeout(() => location.reload(), 800);
+  } catch (err) {
+    console.error('خطأ في الاستيراد:', err);
+    toast('فشل الاستيراد: تأكد من صحة الملف', 'error');
+  }
+}
+
+// ربط الأزرار تلقائياً عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', () => {
+  // زر الاستيراد
+  const importBtn = document.querySelector('button[onclick*="importBackup"]') 
+                 || Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('استيراد'));
+  if (importBtn) {
+    importBtn.onclick = () => {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = '.json';
+      inp.onchange = (e) => importBackup(e.target.files[0]);
+      inp.click();
+    };
+  }
+  
+  // زر النسخة المحلية (تصدير)
+  const exportBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('نسخة محلية'));
+  if (exportBtn) {
+    exportBtn.onclick = exportBackup;
+  }
+});
