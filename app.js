@@ -49,7 +49,38 @@ let syncing=false,pendingLocal=false,pushTimer=null,lastUndo=null,idleTimer=null
 let pendingQueue=[];
 let imgCache=new Map();
 let supDraft={}; // مسودة كميات التوريد لكل موديل — لا تضيع عند المزامنة
+/* ==== أكواديون الإعدادات ==== */
+function toggleSettingsGroup(header) {
+  const group = header.closest('.settings-group');
+  group.classList.toggle('open');
+  const states = {};
+  document.querySelectorAll('.settings-group').forEach(g => {
+    if (g.id) states[g.id] = g.classList.contains('open');
+  });
+  localStorage.setItem('settingsAccordionState', JSON.stringify(states));
+}
 
+function toggleAllSettings(open) {
+  document.querySelectorAll('.settings-group').forEach(g => {
+    if (g.id === 'adminGroup' && g.style.display === 'none') return;
+    g.classList.toggle('open', open);
+  });
+  const states = {};
+  document.querySelectorAll('.settings-group').forEach(g => {
+    if (g.id) states[g.id] = g.classList.contains('open');
+  });
+  localStorage.setItem('settingsAccordionState', JSON.stringify(states));
+}
+
+function restoreAccordionStates() {
+  try {
+    const states = JSON.parse(localStorage.getItem('settingsAccordionState') || '{}');
+    Object.keys(states).forEach(id => {
+      const el = document.getElementById(id);
+      if (el && states[id]) el.classList.add('open');
+    });
+  } catch (e) {}
+}
 /* ==== أدوات ==== */
 const $=id=>document.getElementById(id);
 const n=v=>parseFloat(v)||0;
@@ -305,14 +336,16 @@ function setS(k,v){
   pendingLocal=true;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushToCloud(),200);
 }
 function renderSettings(){
-  const s=S.settings;
-  $('stName').value=s.storeName;$('stCur').value=s.currency;
-  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
-  $('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
-  $('optCloudImg').checked=!!s.cloudImages;
-  $('optAutoSave').checked=s.autoSave!==false;
-  renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
-  loadCloudBackups();
+const s=S.settings;
+$('stName').value=s.storeName;$('stCur').value=s.currency;
+document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
+$('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
+$('optCloudImg').checked=!!s.cloudImages;
+$('optAutoSave').checked=s.autoSave!==false;
+renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
+loadCloudBackups();
+setTimeout(restoreAccordionStates,100);
+}
 }
 async function saveStore(){
   S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
@@ -1470,8 +1503,7 @@ function enter(u){
   $('login').classList.add('hidden');$('app').classList.remove('hidden');
   $('who').textContent='👤 '+u.username+' · '+(S.roles[u.role]?.name||u.role);
   buildNav();
-  $('adminBox').classList.toggle('hidden',u.role!=='admin');
-  resetIdleTimer();
+const adminGrp=$('adminGroup');if(adminGrp)adminGrp.style.display=(u.role!=='admin')?'none':'';  resetIdleTimer();
   refresh();
   showPage(visiblePages()[0]||'dashboard');
 }
