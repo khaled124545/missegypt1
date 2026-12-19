@@ -1,14 +1,15 @@
 {
-  "name": "Miss Egypt — نظام إدارة الإنتاج",
+  "name": "Miss Egypt",
   "short_name": "Miss Egypt",
-  "description": "نظام ملكي لإدارة الموديلات ومراحل الإنتاج والأرشيف",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#05060a",
-  "theme_color": "#07080d",
+  "description": "Fashion Home Wear by K.M - نظام إدارة الملابس الجاهزة",
   "lang": "ar",
   "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2f4",
+  "theme_color": "#7a1f3d",
   "icons": [
     {
       "src": "assets/icon-192.png",

@@ -32,11 +32,15 @@ const MFG_CARDS=['mfgMain','mfgFab','mfgEmb','mfgDye','mfgOvh','mfgLab'];
 const freshState=()=>({
   models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],archive:[],
   users:[{username:'admin',hash:'',role:'admin'}],
-  roles:{admin:{name:'مدير',perms:[...PAGES]},editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings')},viewer:{name:'مشاهد',perms:['reports','logs']}},
+  roles:{
+    admin:{name:'مدير',perms:[...PAGES],fields:{}},
+    editor:{name:'محرر',perms:PAGES.filter(p=>p!=='settings'),fields:{}},
+    viewer:{name:'مشاهد',perms:['reports','logs'],fields:{}}
+  },
   settings:{
     storeName:'Miss Egypt',currency:'ج',theme:'auto',font:'Cairo',
     maxAttempts:5,lockDuration:30,logo:'',pin:'',idleMin:10,
-    ui:{pages:{},features:{}},
+    ui:{pages:{},features:{},pagesCollapsed:{}},
     cloudImages:false,autoSave:true
   }
 });
@@ -55,6 +59,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 const tbl=(h,rows)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
 const empty=msg=>`<div class="empty">${msg}</div>`;
 const can=p=>!!me&&(me.role==='admin'||(S.roles[me.role]?.perms||[]).includes(p));
+const canField=(page,field)=>{const r=me?S.roles[me.role]?.fields?.[page]||[]:[];return me.role==='admin'||!r.length||r.includes(field);};
 const byDate=(a,b)=>(b.date>a.date?1:b.date<a.date?-1:0)||(b.id>a.id?1:-1);
 const fld=(label,icon,inner)=>`<div class="fld"><label>${label}</label><div class="inp"><i>${icon}</i>${inner}</div></div>`;
 const imgTag=(m,cls)=>{const src=resolveImg(m.img);return src?`<img class="${cls}" src="${src}" loading="lazy">`:`<div class="${cls} ph">👗</div>`;};
@@ -306,7 +311,7 @@ function renderSettings(){
   $('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
   $('optCloudImg').checked=!!s.cloudImages;
   $('optAutoSave').checked=s.autoSave!==false;
-  renderUiConfig();renderAdmin();renderSnaps();
+  renderUiConfig();renderAdmin();renderSnaps();renderFieldPermissions();
   loadCloudBackups();
 }
 async function saveStore(){
@@ -366,6 +371,54 @@ async function saveUiConfig(){
   pendingLocal=true;
   const ok=await pushToCloud();
   toast(ok?'تم حفظ إعدادات العرض ✔':'محلياً فقط',ok?'success':'warn');
+}
+
+/* ==== صلاحيات الحقول لكل دور ==== */
+const FIELD_GROUPS={
+  manufacturing:['اسم الموديل','هامش الربح','مرحلة الإنتاج','تاريخ التسليم','المقاسات والكميات','الألوان','صورة الموديل','القماش','تكلفة التطريز','تكلفة الصبغ','كلف إضافية','المصنعية','النتيجة'],
+  supply:['اختيار الموديل','التاريخ','توزيع الكميات','تسجيل التوريد','حالة الموديلات','سجل التوريد'],
+  sales:['اختيار الموديل','المقاس','العميل','الكمية','سعر القطعة','خصم %','التاريخ','حفظ الفاتورة','سجل المبيعات'],
+  dashboard:['مبيعات آخر 7 أيام','تنبيهات المخزون','نشاط حديث','مؤشرات الأداء'],
+  suppliers:['قائمة الموردين','إضافة مورد','تعديل مورد','حذف مورد'],
+  customers:['إضافة عميل','قائمة العملاء','حذف عميل'],
+  shipping:['طلب شحن','طلبات الشحن','تحديث الحالة'],
+  offers:['العروض والكوبونات','الكتالوج','مشاركة واتساب'],
+  reports:['التقارير','تصدير Excel','طباعة التقرير'],
+  logs:['سجل المراجعة','البحث في السجل'],
+  fabric:['مخزون وبقايا القماش','إضافة قماش','تعديل قماش','حذف قماش']
+};
+function renderFieldPermissions(){
+  const box=document.createElement('div');
+  const rolesList=['editor','viewer'];
+  box.innerHTML='<h4 class="sub">🔐 صلاحيات الحقول لكل دور</h4>'+rolesList.map(role=>`
+    <div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--f)">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <div style="font-weight:800;color:var(--b)">${S.roles[role].name||role}</div>
+        <span class="chip xs muted" style="font-size:10px">الحقول التي تظهر فقط</span>
+      </div>
+      ${Object.entries(FIELD_GROUPS).map(([page,fields])=>{
+        const current=S.roles[role].fields?.[page]||[];
+        return `<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px">${PNAME[page]||page}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px">
+            ${fields.map(f=>`<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-role="${role}" data-page="${page}" data-field="${f}" ${current.includes(f)?'checked':''} onchange="toggleFieldPerm('${role}','${page}','${f}',this)"> ${esc(f)}</label>`).join('')
+          }</div></div>`;
+      }).join('')}
+    </div>
+  `).join('')+'<div class="row mt"><button class="btn full" onclick="saveFieldPerms()">💾 حفظ صلاحيات الحقول</button></div>';
+  document.getElementById('fieldPermsBox').innerHTML=box.innerHTML;
+}
+function toggleFieldPerm(role,page,field,el){
+  S.roles[role].fields=S.roles[role].fields||{};
+  S.roles[role].fields[page]=S.roles[role].fields[page]||[];
+  const idx=S.roles[role].fields[page].indexOf(field);
+  if(el.checked){if(idx<0)S.roles[role].fields[page].push(field);}
+  else if(idx>=0)S.roles[role].fields[page].splice(idx,1);
+}
+async function saveFieldPerms(){
+  addLog('setting','تعديل صلاحيات الحقول');
+  saveLocal();renderFieldPermissions();if(me)refresh();buildNav();
+  pendingLocal=true;const ok=await pushToCloud();
+  toast(ok?'تم حفظ صلاحيات الحقول ✔':'محلياً فقط',ok?'success':'warn');
 }
 function applyFeatureVisibility(){
   document.querySelectorAll('[data-feat-btn]').forEach(el=>{
