@@ -1,0 +1,116 @@
+/* ============================================
+   themes-extra.css — ثيمات إضافية لـ Miss Egypt
+   يُحمّل بعد style.css — لا يعدّل الأنماط الأصلية
+   ============================================ */
+
+/* 🅰️ Glass ناعم — أزرق فاتح + زجاجي */
+body.theme-glass {
+  --b: #2f7fd6;
+  --bd: #1f5fa8;
+  --bl: #5aa0e8;
+  --bg: #eef4fb;
+  --ink: #1b2735;
+  --mut: #64748b;
+  --line: #d6e4f5;
+  --w: rgba(255,255,255,.72);
+  --f: rgba(255,255,255,.55);
+  --ok: #15803d;
+  --okbg: #dcfce7;
+  --err: #b91c1c;
+  --errbg: #fee2e2;
+  --warn: #b45309;
+  --warnbg: #fef3c7;
+  --ff: 'Cairo', system-ui, sans-serif;
+}
+body.theme-glass {
+  background-image:
+    radial-gradient(900px 600px at 90% -10%, #d6e8fb 0%, transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, #dbeafe 0%, transparent 55%);
+}
+body.theme-glass header {
+  background: linear-gradient(135deg, var(--bd), var(--b));
+}
+body.theme-glass .card,
+body.theme-glass .item,
+body.theme-glass .kpi,
+body.theme-glass .catalog-card {
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+body.theme-glass .btn {
+  box-shadow: 0 10px 22px -10px rgba(47,127,214,.55);
+}
+
+/* 🅱️ Dark Luxury — أسود + ذهبي */
+body.theme-luxury {
+  --b: #d4af37;
+  --bd: #b08d1f;
+  --bl: #f0d16a;
+  --bg: #0b0b0e;
+  --ink: #f3f1ea;
+  --mut: #9a978d;
+  --line: #2a2a30;
+  --w: #16161b;
+  --f: #121216;
+  --ok: #4ade80;
+  --okbg: #14532d;
+  --err: #f87171;
+  --errbg: #7f1d1d;
+  --warn: #fbbf24;
+  --warnbg: #78350f;
+  --ff: 'Cairo', system-ui, sans-serif;
+}
+body.theme-luxury {
+  background-image:
+    radial-gradient(900px 600px at 90% -10%, rgba(212,175,55,.10) 0%, transparent 60%),
+    radial-gradient(800px 500px at -10% 110%, rgba(212,175,55,.06) 0%, transparent 55%);
+}
+body.theme-luxury header {
+  background: linear-gradient(135deg, #1a1408, #2a2010);
+  color: #f0d16a;
+}
+body.theme-luxury h3,
+body.theme-luxury .cardHead h3 {
+  color: var(--b);
+}
+body.theme-luxury .btn {
+  color: #1a1408;
+  box-shadow: 0 0 22px -6px rgba(212,175,55,.55);
+}
+body.theme-luxury .btn.gh {
+  color: var(--b);
+  background: transparent;
+  border-color: var(--line);
+}
+
+/* 🅲 Minimal Clean — أبيض + رمادي + أزرق */
+body.theme-minimal {
+  --b: #2563eb;
+  --bd: #1d4ed8;
+  --bl: #60a5fa;
+  --bg: #f6f7f9;
+  --ink: #111827;
+  --mut: #6b7280;
+  --line: #e6e8ec;
+  --w: #ffffff;
+  --f: #f9fafb;
+  --ok: #15803d;
+  --okbg: #dcfce7;
+  --err: #b91c1c;
+  --errbg: #fee2e2;
+  --warn: #b45309;
+  --warnbg: #fef3c7;
+  --ff: 'Cairo', system-ui, sans-serif;
+}
+body.theme-minimal {
+  background-image: none;
+}
+body.theme-minimal header {
+  background: linear-gradient(135deg, #111827, #1f2937);
+}
+body.theme-minimal .card {
+  box-shadow: 0 4px 18px -10px rgba(17,24,39,.10);
+}
+body.theme-minimal .card::before {
+  background: linear-gradient(90deg, var(--bd), var(--b));
+}
