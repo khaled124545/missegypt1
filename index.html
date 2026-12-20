@@ -461,14 +461,17 @@ input:checked+.slider:before{transform:translateX(20px);}
           <div class="content">
             <div class="fld"><label>اسم المتجر 🏪</label><div class="inp"><i>🏪</i><input id="stName"></div></div>
             <div class="fld"><label>العملة 💱</label><div class="inp"><i>💱</i><input id="stCur"></div></div>
-            <div class="fld">
-              <label>الثيم</label>
-              <div id="themeSeg" class="row">
-                <button class="btn sm" data-t="auto" onclick="setS('theme','auto')">تلقائي</button>
-                <button class="btn sm" data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
-                <button class="btn sm" data-t="dark" onclick="setS('theme','dark')">أسود</button>
-              </div>
-            </div>
+        <div class="fld">
+  <label>الثيم</label>
+  <div id="themeSeg" class="row">
+    <button class="btn sm" data-t="auto" onclick="setS('theme','auto')">تلقائي</button>
+    <button class="btn sm" data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
+    <button class="btn sm" data-t="dark" onclick="setS('theme','dark')">أسود</button>
+    <button class="btn sm" data-t="glass" onclick="setS('theme','glass')">🪟 Glass</button>
+    <button class="btn sm" data-t="luxury" onclick="setS('theme','luxury')">👑 Luxury</button>
+    <button class="btn sm" data-t="minimal" onclick="setS('theme','minimal')">⚪ Minimal</button>
+  </div>
+</div>
             <div class="fld">
               <label>🖼️ شعار</label>
               <input type="file" id="stLogo" accept="image/*" style="padding:8px;border:2px solid var(--line);border-radius:8px;width:100%;">
