@@ -16,7 +16,6 @@
 <script src="config.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes-extra.css">
-
 </head>
 <body>
 
@@ -24,21 +23,37 @@
 
 <!-- ========== شاشة تسجيل الدخول ========== -->
 <div id="login" class="hidden">
+  <div class="login-bg" aria-hidden="true">
+    <div class="login-orb orb-1"></div>
+    <div class="login-orb orb-2"></div>
+    <div class="login-orb orb-3"></div>
+    <div class="login-grid"></div>
+    <div class="login-particles">
+      <span style="--i:0"></span><span style="--i:1"></span><span style="--i:2"></span>
+      <span style="--i:3"></span><span style="--i:4"></span><span style="--i:5"></span>
+      <span style="--i:6"></span><span style="--i:7"></span><span style="--i:8"></span>
+      <span style="--i:9"></span><span style="--i:10"></span><span style="--i:11"></span>
+    </div>
+  </div>
   <div class="login-card">
-    <h2>🔐 Miss Egypt</h2>
+    <div class="login-logo">
+      <div class="login-logo-icon">🌸</div>
+      <h2>Miss Egypt</h2>
+      <p class="login-sub">نظام إدارة التصنيع والمبيعات</p>
+    </div>
     <form id="loginForm" autocomplete="off">
       <div id="lgErr" class="hidden"></div>
-      <div class="fld">
+      <div class="fld login-fld">
         <label>اسم المستخدم</label>
         <div class="inp"><i>👤</i><input type="text" id="lu" required autocomplete="username" placeholder="admin"></div>
       </div>
-      <div class="fld">
+      <div class="fld login-fld">
         <label>كلمة المرور</label>
         <div class="inp"><i>🔑</i><input type="password" id="lp" required autocomplete="current-password" placeholder="••••••"></div>
       </div>
-      <button type="submit" class="btn full">دخول</button>
+      <button type="submit" class="btn full login-btn">دخول</button>
     </form>
-    <p style="text-align:center;margin-top:15px;font-size:12px;color:#6b7280;">
+    <p class="login-hint">
       المستخدم الافتراضي: <b>admin</b> / كلمة المرور: <b>123456</b>
     </p>
   </div>
@@ -77,13 +92,11 @@
     <div class="page" id="pg-manufacturing">
       <h2>🏭 التصنيع</h2>
       
-      <!-- شريط معلومات -->
       <div class="mfg-info-bar">
         <span class="icon">💡</span>
         <span>اضغط على عنوان أي قسم لطيّه/فتحه. استخدم زر 👁️ لإخفاء الحقول غير الضرورية (القيم تبقى محفوظة).</span>
       </div>
       
-      <!-- أزرار التحكم -->
       <div class="mfg-controls">
         <button class="btn gh" onclick="collapseAllMfg(true)">▼ طي كل الأقسام</button>
         <button class="btn gh" onclick="collapseAllMfg(false)">▶ فتح كل الأقسام</button>
@@ -102,7 +115,6 @@
             <div class="inp"><i>👗</i><input id="mName" placeholder="اسم الموديل"></div>
           </div>
           
-          <!-- حقل قابل للإخفاء: هامش الربح -->
           <div class="fld field-wrapper" id="wrap_mMgn">
             <div class="field-header">
               <label>هامش الربح %</label>
@@ -111,7 +123,6 @@
             <div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div>
           </div>
           
-          <!-- حقل قابل للإخفاء: مرحلة الإنتاج -->
           <div class="fld field-wrapper" id="wrap_mStage">
             <div class="field-header">
               <label>مرحلة الإنتاج</label>
@@ -128,7 +139,6 @@
             </div>
           </div>
           
-          <!-- حقل قابل للإخفاء: تاريخ التسليم -->
           <div class="fld field-wrapper" id="wrap_mDue">
             <div class="field-header">
               <label>تاريخ التسليم المتوقع</label>
@@ -137,7 +147,6 @@
             <div class="inp"><i>📅</i><input id="mDue" type="date"></div>
           </div>
           
-          <!-- حقل قابل للإخفاء: الألوان -->
           <div class="fld field-wrapper" id="wrap_mColors">
             <div class="field-header">
               <label>الألوان</label>
@@ -147,7 +156,6 @@
           </div>
         </div>
         
-        <!-- حقل قابل للإخفاء: صورة الموديل -->
         <div class="fld field-wrapper" id="wrap_mImg">
           <div class="field-header">
             <label>📷 صورة الموديل</label>
@@ -158,9 +166,9 @@
         </div>
         
         <!-- المقاسات -->
-        <div style="margin-top:16px;">
+        <div class="sizes-container">
           <h4>📐 المقاسات والكميات</h4>
-          <div id="sizeRows"></div>
+          <div id="sizeRows" class="size-rows-container"></div>
           <button class="btn sm gh" onclick="addSizeRow('',0)">➕ إضافة مقاس</button>
         </div>
       </div>
@@ -177,7 +185,6 @@
             <div class="inp"><i>📏</i><input id="fM" type="number" step="0.01" oninput="calc()"></div>
           </div>
           
-          <!-- حقل قابل للإخفاء: سعر المتر -->
           <div class="fld field-wrapper" id="wrap_fP">
             <div class="field-header">
               <label>سعر المتر</label>
@@ -186,7 +193,6 @@
             <div class="inp"><i>💵</i><input id="fP" type="number" step="0.01" oninput="calc()"></div>
           </div>
           
-          <!-- حقل قابل للإخفاء: بائع القماش -->
           <div class="fld field-wrapper" id="wrap_fabS">
             <div class="field-header">
               <label>بائع القماش</label>
@@ -307,18 +313,17 @@
       </div>
       
       <!-- النتيجة -->
-      <div class="card" style="background:linear-gradient(135deg,var(--b),var(--bd));color:#fff;">
-        <h3 style="color:#fff;background:transparent;margin:0;padding:0;">📊 النتيجة</h3>
+      <div class="card result-card">
+        <h3 class="result-title">📊 النتيجة</h3>
         <div class="kpis">
-          <div class="kpi" style="background:rgba(255,255,255,.15);">إجمالي الدفعة<b id="rTot">0</b></div>
-          <div class="kpi" style="background:rgba(255,255,255,.15);">تكلفة القطعة<b id="rPer">0</b></div>
-          <div class="kpi" style="background:rgba(255,255,255,.15);">سعر البيع المقترح<b id="rPrice">0</b></div>
+          <div class="kpi result-kpi">إجمالي الدفعة<b id="rTot">0</b></div>
+          <div class="kpi result-kpi">تكلفة القطعة<b id="rPer">0</b></div>
+          <div class="kpi result-kpi">سعر البيع المقترح<b id="rPrice">0</b></div>
         </div>
       </div>
       
-      <button class="btn full" id="saveModelBtn" onclick="saveModel()">💾 حفظ الموديل</button>
+      <button class="btn full btn-lg" id="saveModelBtn" onclick="saveModel()">💾 حفظ الموديل</button>
       
-      <!-- قائمة الموديلات -->
       <h3 style="margin-top:24px;">🗂️ الموديلات</h3>
       <div id="modelList"></div>
     </div>
@@ -350,7 +355,7 @@
           </div>
         </div>
         <h4>توزيع الكميات على المقاسات</h4>
-        <div id="supSizes"></div>
+        <div id="supSizes" class="size-rows-container"></div>
         <div id="rInfo" class="kpis"></div>
         <button class="btn full" onclick="addSupply()">✅ تسجيل التوريد</button>
       </div>
@@ -509,7 +514,7 @@
         <button class="btn" onclick="printCatalog()">🖨️ طباعة كتالوج</button>
         <button class="btn wa" onclick="shareCatalogWA()">📱 مشاركة واتساب</button>
       </div>
-      <div id="catalogPreview" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px;"></div>
+      <div id="catalogPreview" class="catalog-grid"></div>
     </div>
     
     <!-- ========== التقارير ========== -->
@@ -549,7 +554,7 @@
     <!-- ========== السجل ========== -->
     <div class="page" id="pg-logs">
       <h2>🧾 سجل المراجعة</h2>
-      <div id="logChips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;"></div>
+      <div id="logChips" class="chips-row"></div>
       <div id="logList"></div>
     </div>
     
@@ -571,17 +576,16 @@
               <div class="inp"><i>💱</i><input id="stCur"></div>
             </div>
             <div class="fld">
-             <div class="fld">
-  <label>الثيم</label>
-  <div id="themeSeg" class="row">
-    <button class="btn sm" data-t="auto" onclick="setS('theme','auto')">تلقائي</button>
-    <button class="btn sm" data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
-    <button class="btn sm" data-t="dark" onclick="setS('theme','dark')">أسود</button>
-    <button class="btn sm" data-t="glass" onclick="setS('theme','glass')">🪟 Glass</button>
-    <button class="btn sm" data-t="luxury" onclick="setS('theme','luxury')">👑 Luxury</button>
-    <button class="btn sm" data-t="minimal" onclick="setS('theme','minimal')">⚪ Minimal</button>
-  </div>
-</div>
+              <label>الثيم</label>
+              <div id="themeSeg" class="row">
+                <button class="btn sm" data-t="auto" onclick="setS('theme','auto')">تلقائي</button>
+                <button class="btn sm" data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
+                <button class="btn sm" data-t="dark" onclick="setS('theme','dark')">أسود</button>
+                <button class="btn sm" data-t="glass" onclick="setS('theme','glass')">🪟 Glass</button>
+                <button class="btn sm" data-t="luxury" onclick="setS('theme','luxury')">👑 Luxury</button>
+                <button class="btn sm" data-t="minimal" onclick="setS('theme','minimal')">⚪ Minimal</button>
+              </div>
+            </div>
             <button class="btn full" onclick="saveStore()">حفظ</button>
             <div class="fld" style="margin-top:16px;">
               <label>🖼️ شعار</label>
@@ -750,6 +754,31 @@
       <button class="btn full" onclick="changeMyPass()">💾 حفظ</button>
       <button class="btn gh full" onclick="closeEd()">إلغاء</button>
     </div>
+  </div>
+</dialog>
+
+<!-- ========== نافذة إرسال واتساب ========== -->
+<dialog id="waDlg">
+  <div class="dlg-body">
+    <h3 style="margin:0 0 16px;">📱 إرسال عبر واتساب</h3>
+    <div class="fld">
+      <label>رقم الهاتف (مع كود الدولة — اختياري)</label>
+      <div class="inp"><i>📱</i><input id="waPhone" dir="ltr" placeholder="201234567890"></div>
+    </div>
+    <div class="fld">
+      <label>النص</label>
+      <div class="inp"><i>📝</i><textarea id="waText" rows="4" placeholder="اكتب النص..."></textarea></div>
+    </div>
+    <div class="fld">
+      <label>🖼️ صورة (اختياري)</label>
+      <input type="file" id="waImg" accept="image/*" style="padding:8px;border:2px solid var(--line);border-radius:8px;width:100%;">
+      <img id="waImgPrev" style="display:none;max-width:200px;max-height:200px;margin-top:8px;border-radius:8px;">
+      <div class="muted sm" style="margin-top:6px;">💡 على الموبايل: الصورة + النص هيتبعتوا مع بعض. على الكمبيوتر: النص هيتفتح في واتساب والصورة هتحتاج ترفعها يدوياً (أو هتُرفع للسحابة ويتم إرسال رابطها).</div>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn gh" onclick="closeWa()">إلغاء</button>
+    <button class="btn wa" onclick="sendWaNow()">📤 إرسال</button>
   </div>
 </dialog>
 
