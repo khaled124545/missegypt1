@@ -471,22 +471,37 @@ const ok=await pushToCloud();
 toast(ok?'تم الحفظ ✔':'تم الحفظ محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== القوائم والمزايا ==== */
+/* ==== القوائم والمزايا - مُصلح ==== */
 function renderUiConfig(){
 const ui=S.settings.ui||{pages:{},features:{}};
+
 const pt=$('pagesToggles');
-if(pt)pt.innerHTML=PAGES.filter(p=>p!=='settings').map(p=>{
+if(pt){
+pt.innerHTML=PAGES.filter(p=>p!=='settings').map(p=>{
 const visible=!pageHidden(p);
-return `<div class="mod-row"><div class="grow"><b>${PNAME[p]}</b></div><label class="switch">`<label class="switch">
-  <input type="checkbox" data-page="${p}" ${visible?'checked':''}>
-  <span class="slider"></span>
-</label>`</div>`;
+return `<div class="mod-row">
+<div class="grow"><b>${PNAME[p]}</b></div>
+<label class="switch">
+<input type="checkbox" data-page="${p}" ${visible?'checked':''}>
+<span class="slider"></span>
+</label>
+</div>`;
 }).join('');
+}
+
 const ft=$('featuresToggles');
-if(ft)ft.innerHTML=Object.entries(FEATURES).map(([k,f])=>{
+if(ft){
+ft.innerHTML=Object.entries(FEATURES).map(([k,f])=>{
 const on=feat(k);
-return `<div class="mod-row"><div class="grow"><b>${f.label}</b></div><label class="switch"><input type="checkbox" data-feat="${k}" ${on?'checked':''}><span></span></label></div>`;
+return `<div class="mod-row">
+<div class="grow"><b>${f.label}</b></div>
+<label class="switch">
+<input type="checkbox" data-feat="${k}" ${on?'checked':''}>
+<span class="slider"></span>
+</label>
+</div>`;
 }).join('');
+}
 }
 async function saveUiConfig(){
 const ui={pages:{},features:{}};
@@ -618,7 +633,7 @@ const st={};
 MFG_CARDS.forEach(k=>{
 const card=document.getElementById('card_'+k);if(!card)return;
 card.classList.toggle('collapsed',c);
-const b=document.getElementById('tg_'+key);if(b)b.textContent=c?'▶ فتح':'▼ طي';
+const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
 st[k]=c;
 });
 localStorage.setItem(MFG_KEY,JSON.stringify(st));
@@ -1661,7 +1676,7 @@ r.readAsText(f);
 }
 function resetAll(){if(!confirm('مسح الكل؟')||!confirm('تأكيد أخير؟'))return;localStorage.removeItem(KEY);localStorage.removeItem(LOGO_KEY);localStorage.removeItem(SNAP_KEY);localStorage.removeItem(PENDING_KEY);safeStorage.clear(true);location.reload();}
 
-/* ==== منطقة الخطر - مُصلح ==== */
+/* ==== منطقة الخطر ==== */
 function renderSnaps(){
 const box=$('localSnaps');if(!box)return;
 const s=getSnaps();
@@ -1747,11 +1762,6 @@ toast('✅ تم حذف كل البيانات بنجاح','success');
 setTimeout(()=>{
 location.reload();
 },1000);
-}
-
-/* ==== دالة بديلة لحذف كل البيانات ==== */
-async function deleteAllData(){
-await dangerReset();
 }
 
 /* ==== الدخول ==== */
