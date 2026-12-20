@@ -1,7 +1,7 @@
-/* ==== الثوابت ==== */
+/* ==== الثوابت والإعدادات العامة ==== */
 const KEY='missEgyptV20', OLD=['missEgyptV19','missEgyptV18','missEgyptV17','missEgyptV16'];
 const ATT='me_attempts', LOCK='me_lock', SESS='me_session', LOGO_KEY='me_logo', SNAP_KEY='me_snapshots';
-const PENDING_KEY='me_pending', AUTO_KEY='me_autosave', MFG_KEY='me_mfg_collapse';
+const PENDING_KEY='me_pending', AUTO_KEY='me_autosave', MFG_KEY='me_mfg_collapse', MFG_FIELDS_KEY='me_mfg_fields';
 const PAGES=['dashboard','manufacturing','fabric','supply','suppliers','sales','shipping','customers','offers','reports','logs','settings'];
 const PNAME={dashboard:'📊 لوحة',manufacturing:'🏭 التصنيع',fabric:'🧵 بقايا',supply:'📦 التوريد',suppliers:'🤝 الموردين',sales:'🛒 المبيعات',shipping:'🚚 الشحن',customers:'👥 العملاء',offers:'🏷️ العروض',reports:'📈 التقارير',logs:'🧾 السجل',settings:'⚙️ الإعدادات'};
 const FEATURES={
@@ -28,6 +28,16 @@ const KS=['fab','emb','ovh','lab','dye'];
 const STAGE_MAP={cut:'✂️ قص',sew:'🧵 خياطة',emb:'🪡 تطريز',dye:'🎨 صبغ',fin:'✅ تشطيب'};
 const SHIP_STATUS={new:'🆕 جديد',prep:'📦 قيد التجهيز',shipped:'🚚 تم الشحن',delivered:'✅ تم التسليم'};
 const MFG_CARDS=['mfgMain','mfgFab','mfgEmb','mfgDye','mfgOvh','mfgLab'];
+
+const HIDEABLE_FIELDS={
+mDue:{label:'تاريخ التسليم',icon:'📅'},
+mColors:{label:'الألوان',icon:'🎨'},
+mMgn:{label:'هامش الربح',icon:'📈'},
+mStage:{label:'مرحلة الإنتاج',icon:'🏗️'},
+mImg:{label:'صورة الموديل',icon:'📷'},
+fP:{label:'سعر المتر',icon:'💵'},
+fabS:{label:'بائع القماش',icon:'🏷️'}
+};
 
 /* ==== تخزين آمن (للموبايل والوضع الخاص) ==== */
 const safeStorage = {
@@ -96,6 +106,7 @@ const c=S.roles[role]?S.roles[role].caps:null;
 if(c&&k in c)return !!c[k];
 return !!(CAP_DEFS[k]&&CAP_DEFS[k].def[role]);
 };
+
 const freshState=()=>({
 models:[],suppliers:[],rec:[],sales:[],wallet:[],logs:[],fabrics:[],coupons:[],customers:[],shipments:[],archive:[],
 users:[{username:'admin',hash:'8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',role:'admin'}],
@@ -141,7 +152,7 @@ document.querySelectorAll('#pg-settings .settings-group').forEach(function(g,i){
 }catch(e){}
 }
 
-/* ==== أدوات ==== */
+/* ==== أدوات مساعدة ==== */
 const $=id=>document.getElementById(id);
 const n=v=>parseFloat(v)||0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -238,7 +249,7 @@ return 'cloud:'+data.publicUrl;
 }catch(e){console.warn('uploadImageCloud:',e);return dataUrl;}
 }
 
-/* ==== الحسابات ==== */
+/* ==== الحسابات والمنطق التجاري ==== */
 const modelOf=id=>S.models.find(m=>m.id===id);
 const archiveOf=id=>(S.archive||[]).find(m=>m.id===id);
 const modelAny=id=>modelOf(id)||archiveOf(id);
@@ -276,7 +287,7 @@ const owed=sid=>earned(sid)-paidTo(sid);
 const modelsOfSup=sid=>S.models.filter(m=>KS.some(k=>bSid(m,k)===sid));
 const modelsOfSupAny=sid=>allModels().filter(m=>KS.some(k=>bSid(m,k)===sid));
 
-/* ==== التحقق ==== */
+/* ==== التحقق والترحيل ==== */
 function validate(){
 for(const r of S.rec){if(!(r.qty>0))return 'كمية التوريد لازم أكبر من صفر';const m=modelOf(r.mid);if(!m)return 'موديل غير موجود';if(!m.sid)return 'الموديل ورشتك';}
 for(const s of S.sales)if(!(s.qty>0))return 'كمية البيع لازم أكبر من صفر';
@@ -346,7 +357,7 @@ b.textContent=`📴 لا يوجد اتصال — ${pendingQueue.length} تعدي
 }
 }
 
-/* ==== الحفظ ==== */
+/* ==== الحفظ والمزامنة ==== */
 async function persist(){
 saveLocal();
 pendingLocal=true;
@@ -376,8 +387,6 @@ toast('فشل الرفع — سيُعاد المحاولة','warn');
 }
 return true;
 }
-
-/* ==== المزامنة ==== */
 async function pushToCloud(){
 if(!sb){setSyncBadge('offline');return false;}
 if(!navigator.onLine){setSyncBadge('offline');return false;}
@@ -428,7 +437,7 @@ const ok=await pushToCloud();
 if(ok){pendingQueue=[];savePending();updateOfflineBanner();toast('تم رفع التعديلات المعلقة ✔');}
 }
 
-/* ==== المظهر ==== */
+/* ==== المظهر والإعدادات ==== */
 function applyStore(){
 const s=S.settings;
 let th=s.theme;
@@ -471,10 +480,8 @@ const ok=await pushToCloud();
 toast(ok?'تم الحفظ ✔':'تم الحفظ محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== القوائم والمزايا - مُصلح ==== */
+/* ==== القوائم والمزايا (Switches Fix) ==== */
 function renderUiConfig(){
-const ui=S.settings.ui||{pages:{},features:{}};
-
 const pt=$('pagesToggles');
 if(pt){
 pt.innerHTML=PAGES.filter(p=>p!=='settings').map(p=>{
@@ -488,7 +495,6 @@ return `<div class="mod-row">
 </div>`;
 }).join('');
 }
-
 const ft=$('featuresToggles');
 if(ft){
 ft.innerHTML=Object.entries(FEATURES).map(([k,f])=>{
@@ -521,17 +527,14 @@ const ok=await pushToCloud();
 toast(ok?'تم حفظ إعدادات العرض ✔':'محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== صلاحيات الأدوار - مُصلح ==== */
+/* ==== صلاحيات الأدوار (Full Fix) ==== */
 function renderRolePerms(){
 const box=$('rolePermsBox');
 if(!box)return;
-
 let html='';
-
 ['editor','viewer'].forEach(role=>{
 const r=S.roles[role]||{};
 const perms=Array.isArray(r.perms)?r.perms:[];
-
 html+=`<div style="margin-bottom:20px;padding:16px;border:2px solid var(--line);border-radius:12px;background:var(--f)">
 <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--line)">
 <div style="font-size:24px">${role==='editor'?'✏️':'👁️'}</div>
@@ -540,7 +543,6 @@ html+=`<div style="margin-bottom:20px;padding:16px;border:2px solid var(--line);
 <div class="muted sm">تحكم كامل بما يراه ويفعله هذا الدور</div>
 </div>
 </div>
-
 <div style="margin-bottom:16px">
 <div style="font-size:14px;font-weight:700;color:var(--mut);margin-bottom:10px">📄 الصفحات التي يفتحها</div>
 <div style="display:flex;flex-wrap:wrap;gap:8px">
@@ -552,7 +554,6 @@ ${PAGES.filter(p=>p!=='settings').map(p=>`
 `).join('')}
 </div>
 </div>
-
 <div>
 <div style="font-size:14px;font-weight:700;color:var(--mut);margin-bottom:10px">🛠️ ما يمكنه تنفيذه</div>
 <div style="display:flex;flex-direction:column;gap:10px">
@@ -574,24 +575,17 @@ return `
 </div>
 </div>`;
 });
-
 html+=`<button class="btn full" onclick="saveRolePerms()" style="margin-top:20px;padding:14px;font-size:16px">💾 حفظ صلاحيات الأدوار</button>`;
-
 box.innerHTML=html;
 }
-
 function toggleRolePage(role,p,el){
 normalizeRoles();
 const r=S.roles[role];
 if(!r)return;
 const i=r.perms.indexOf(p);
-if(el.checked){
-if(i<0)r.perms.push(p);
-} else if(i>=0){
-r.perms.splice(i,1);
+if(el.checked){if(i<0)r.perms.push(p);}
+else if(i>=0)r.perms.splice(i,1);
 }
-}
-
 function toggleRoleCap(role,k,el){
 normalizeRoles();
 const r=S.roles[role];
@@ -599,7 +593,6 @@ if(!r)return;
 r.caps=r.caps||{};
 r.caps[k]=el.checked;
 }
-
 async function saveRolePerms(){
 normalizeRoles();
 addLog('setting','تعديل صلاحيات الأدوار');
@@ -610,7 +603,6 @@ pendingLocal=true;
 const ok=await pushToCloud();
 toast(ok?'تم حفظ صلاحيات الأدوار ✔':'محلياً فقط',ok?'success':'warn');
 }
-
 function applyFeatureVisibility(){
 document.querySelectorAll('[data-feat-btn]').forEach(el=>{
 const k=el.getAttribute('data-feat-btn');
@@ -620,7 +612,7 @@ const sbtn=document.querySelector('header button[onclick="openSearch()"]');
 if(sbtn)sbtn.style.display=feat('searchBar')?'':'none';
 }
 
-/* ==== طي/فتح أقسام التصنيع ==== */
+/* ==== طي/فتح أقسام التصنيع وإخفاء الحقول ==== */
 function toggleCard(key){
 const card=document.getElementById('card_'+key);if(!card)return;
 const collapsed=card.classList.toggle('collapsed');
@@ -639,7 +631,9 @@ st[k]=c;
 localStorage.setItem(MFG_KEY,JSON.stringify(st));
 }
 function applyCardStates(){
-const st=JSON.parse(localStorage.getItem(MFG_KEY)||'{}');
+let st=JSON.parse(localStorage.getItem(MFG_KEY)||'{}');
+const firstVisit=!localStorage.getItem(MFG_KEY);
+if(firstVisit){st={mfgMain:false,mfgFab:true,mfgEmb:true,mfgDye:true,mfgOvh:true,mfgLab:true};localStorage.setItem(MFG_KEY,JSON.stringify(st));}
 MFG_CARDS.forEach(k=>{
 const card=document.getElementById('card_'+k);if(!card)return;
 const c=!!st[k];
@@ -647,8 +641,28 @@ card.classList.toggle('collapsed',c);
 const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
 });
 }
+function getHiddenFields(){try{return JSON.parse(localStorage.getItem(MFG_FIELDS_KEY)||'{}');}catch(e){return {};}}
+function saveHiddenFields(fields){try{localStorage.setItem(MFG_FIELDS_KEY,JSON.stringify(fields));}catch(e){}}
+function toggleField(fieldId){
+const fields=getHiddenFields();
+fields[fieldId]=!fields[fieldId];
+saveHiddenFields(fields);
+applyFieldVisibility();
+toast(fields[fieldId]?'تم إخفاء الحقل 👁️‍🗨️':'تم إظهار الحقل 👁️','success');
+}
+function applyFieldVisibility(){
+const fields=getHiddenFields();
+Object.keys(HIDEABLE_FIELDS).forEach(fieldId=>{
+const wrapper=document.getElementById('wrap_'+fieldId);
+if(!wrapper)return;
+const isHidden=!!fields[fieldId];
+wrapper.classList.toggle('field-hidden',isHidden);
+const toggleBtn=wrapper.querySelector('.field-toggle-btn');
+if(toggleBtn){toggleBtn.innerHTML=isHidden?'👁️‍🗨️':'👁️';toggleBtn.title=isHidden?'إظهار الحقل':'إخفاء الحقل';}
+});
+}
 
-/* ==== التسريع ==== */
+/* ==== التسريع والأمان ==== */
 async function toggleCloudImg(){
 const oc=$('optCloudImg');if(!oc)return;
 S.settings.cloudImages=oc.checked;
@@ -679,8 +693,6 @@ const ub=$('undoBar');if(ub)ub.classList.add('on');
 setTimeout(()=>{const ub=$('undoBar');if(ub&&ub.classList.contains('on')){ub.classList.remove('on');lastUndo=null;}},6000);
 }
 function doUndo(){if(lastUndo){lastUndo();lastUndo=null;const ub=$('undoBar');if(ub)ub.classList.remove('on');}}
-
-/* ==== الأمان ==== */
 function saveSecurity(){
 const sp=$('secPin');if(sp)S.settings.pin=sp.value.trim();
 const si=$('secIdle');if(si)S.settings.idleMin=Math.max(0,parseInt(si.value)||0);
@@ -702,8 +714,6 @@ const mins=S.settings.idleMin||0;
 if(mins>0&&me){idleTimer=setTimeout(()=>openIdleLock(),mins*60*1000);}
 }
 ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{const il=$('idleLock');if(il&&!il.classList.contains('on'))resetIdleTimer();},{passive:true}));
-
-/* ==== كلمة المرور ==== */
 function openPw(){['cp1','cp2','cp3'].forEach(i=>{const e=$(i);if(e)e.value='';});const pd=$('pwDlg');if(pd)pd.showModal();}
 async function changeMyPass(){
 const cp1=$('cp1'),cp2=$('cp2'),cp3=$('cp3');
@@ -746,7 +756,7 @@ function setRole(i,v){const u=S.users[i];if(!u||u.username==='admin')return;u.ro
 function resetPass(i){const u=S.users[i];const p=prompt('كلمة المرور الجديدة لـ '+u.username);if(!p)return;if(p.length<4)return toast('4 أحرف على الأقل','warn');sha256(p).then(async h=>{u.hash=h;addLog('user','إعادة تعيين كلمة مرور',u.username);saveLocal();pendingLocal=true;const ok=await pushToCloud();toast(ok?'تم ✔':'محلياً فقط',ok?'success':'warn');});}
 function delUser(i){const u=S.users[i];if(!u||u.username==='admin'||u===me)return;if(!confirm('حذف '+u.username+'؟'))return;S.users.splice(i,1);addLog('user','حذف مستخدم',u.username);saveLocal();pendingLocal=true;renderAdmin();pushToCloud();toast('تم الحذف');}
 
-/* ==== التصنيع ==== */
+/* ==== التصنيع (Manufacturing) ==== */
 function sellerOpts(k,sel){
 let list=S.suppliers.filter(s=>BLK[k].types.includes(sType(s)));
 if(!list.length)list=[...S.suppliers];
@@ -832,8 +842,8 @@ const mImg=$('mImg');if(mImg)mImg.value='';
 const smb=$('saveModelBtn');if(smb)smb.textContent='💾 حفظ الموديل';
 renderSizeRows({'S':5,'M':10,'L':5});
 calc();
+applyFieldVisibility();
 }
-
 async function saveModel(){
 if(!can('manufacturing')||!cap('mfgEdit'))return toast('ليس لديك صلاحية','error');
 const mn=$('mName');
@@ -1688,80 +1698,18 @@ if(!confirm('استرجاع هذه النسخة؟ سيتم استبدال الب
 S=migrate(JSON.parse(s.data));normalizeRoles();saveLocal();applyStore();refresh();pushToCloud();
 toast('تم الاسترجاع ✔');
 }
-
-/* ==== منطقة الخطر - حذف كل البيانات نهائياً ==== */
 async function dangerReset(){
 if(!cap('backup'))return toast('ليس لديك صلاحية','error');
-
 if(!confirm('⚠️ تحذير خطير!\n\nسيتم حذف كل البيانات نهائياً:\n• الموديلات\n• الفواتير\n• الموردين\n• العملاء\n• الشحن\n• الإعدادات\n\nهل أنت متأكد 100%؟'))return;
-
 if(!confirm('⚠️ تأكيد أخير!\n\nسيتم تنزيل نسخة استرداد تلقائياً.\nلا يمكن التراجع بعد هذه النقطة!\n\nمتابعة الحذف؟'))return;
-
-// 1. إنشاء نسخة استرداد
-try {
-createSnapshot('نسخة استرداد قبل المسح — '+new Date().toLocaleString('ar-EG'));
-exportBackup();
-await new Promise(r=>setTimeout(r,1500));
-} catch(e) {
-console.warn('فشل إنشاء النسخة الاحتياطية', e);
-}
-
-// 2. حذف جميع مفاتيح localStorage
-const allKeys=[
-KEY,LOGO_KEY,SNAP_KEY,PENDING_KEY,AUTO_KEY,MFG_KEY,
-ATT,LOCK,SESS,
-'settingsAccordionState',
-'me_last_backup',
-...OLD
-];
-
-allKeys.forEach(k=>{
-try{localStorage.removeItem(k);}catch(e){}
-});
-
-// 3. مسح sessionStorage
+try{createSnapshot('نسخة استرداد قبل المسح — '+new Date().toLocaleString('ar-EG'));exportBackup();await new Promise(r=>setTimeout(r,1500));}catch(e){console.warn('فشل إنشاء النسخة الاحتياطية',e);}
+const allKeys=[KEY,LOGO_KEY,SNAP_KEY,PENDING_KEY,AUTO_KEY,MFG_KEY,MFG_FIELDS_KEY,ATT,LOCK,SESS,'settingsAccordionState','me_last_backup',...OLD];
+allKeys.forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
 try{sessionStorage.clear();}catch(e){}
-
-// 4. حذف البيانات من Supabase (إن وجدت)
-if(sb && navigator.onLine){
-try{
-setSyncBadge('syncing');
-
-// حذف من جدول store_data
-await sb.from('store_data').delete().eq('store_id','default');
-
-// حذف النسخ الاحتياطية من Storage
-try{
-const {data:files}=await sb.storage.from('backups').list();
-if(files && files.length){
-const paths=files.map(f=>f.name);
-await sb.storage.from('backups').remove(paths);
-}
-}catch(e){
-console.warn('فشل حذف النسخ السحابية',e);
-}
-
-setSyncBadge('synced');
-}catch(e){
-console.error('فشل الحذف من السحابة:',e);
-toast('تم الحذف محلياً فقط — فشل الحذف من السحابة','warn');
-}
-}
-
-// 5. إعادة تعيين الحالة
-S=freshState();
-pendingQueue=[];
-pendingLocal=false;
-
-// 6. حفظ الحالة الفارغة
-saveLocal();
-
+if(sb&&navigator.onLine){try{setSyncBadge('syncing');await sb.from('store_data').delete().eq('store_id','default');try{const {data:files}=await sb.storage.from('backups').list();if(files&&files.length){const paths=files.map(f=>f.name);await sb.storage.from('backups').remove(paths);}}catch(e){console.warn('فشل حذف النسخ السحابية',e);}setSyncBadge('synced');}catch(e){console.error('فشل الحذف من السحابة:',e);toast('تم الحذف محلياً فقط — فشل الحذف من السحابة','warn');}}
+S=freshState();pendingQueue=[];pendingLocal=false;saveLocal();
 toast('✅ تم حذف كل البيانات بنجاح','success');
-
-// 7. إعادة التحميل بعد تأخير
-setTimeout(()=>{
-location.reload();
-},1000);
+setTimeout(()=>{location.reload();},1000);
 }
 
 /* ==== الدخول ==== */
@@ -1835,7 +1783,6 @@ const whoEl=$('who');if(whoEl)whoEl.textContent='👤 '+u.username+' · '+(S.rol
 buildNav();
 const adminBox=$('adminBox');if(adminBox)adminBox.classList.toggle('hidden',u.role!=='admin');
 resetIdleTimer();
-// تأخير بسيط لضمان جاهزية DOM
 setTimeout(()=>{
 refresh();
 showPage(visiblePages()[0]||'dashboard');
@@ -1856,7 +1803,7 @@ if(p==='offers'){renderCoupons();renderCatalogPreview();}
 if(p==='suppliers')renderSuppliers();
 if(p==='shipping')renderShipments();
 if(p==='supply')supplyInfo();
-if(p==='manufacturing'){renderModels();applyCardStates();}
+if(p==='manufacturing'){renderModels();applyCardStates();applyFieldVisibility();}
 if(p==='sales')renderSales();
 applyFeatureVisibility();
 }
@@ -1902,8 +1849,7 @@ if(loginEl)loginEl.classList.remove('hidden');
 setupAutoSave();
 updateOfflineBanner();
 applyCardStates();
-
-// ربط الأحداث الآمنة
+applyFieldVisibility();
 setupEventBindings();
 
 setInterval(async()=>{if(syncing||pendingLocal)return;if(!navigator.onLine)return;await pullFromCloud(false);},15000);
@@ -1919,7 +1865,7 @@ if(e.key==='Escape'&&sbEl&&sbEl.classList.contains('on'))closeSearch();
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.settings.theme==='auto')applyStore();});
 setTimeout(()=>autoCloudBackup(),5000);
 } catch(err){
-console.error('Init error:',err);
+console.error('Initialization error:', err);
 const loginEl=$('login');
 if(loginEl)loginEl.classList.remove('hidden');
 }
@@ -1927,7 +1873,6 @@ if(loginEl)loginEl.classList.remove('hidden');
 
 /* ==== ربط الأحداث الآمن ==== */
 function setupEventBindings(){
-// ربط فورم الدخول
 const loginForm=$('loginForm');
 if(loginForm){
 loginForm.onsubmit=async e=>{
@@ -1952,8 +1897,6 @@ else{safeStorage.set(ATT,String(a));showErr(`خطأ — متبقي ${max-a}`);}
 lp.value='';
 };
 }
-
-// ربط رفع الشعار
 const stLogo=$('stLogo');
 if(stLogo){
 stLogo.onchange=async e=>{
@@ -1970,8 +1913,6 @@ toast(ok?'تم حفظ الشعار ✔':'محلياً فقط',ok?'success':'warn
 e.target.value='';
 };
 }
-
-// ربط صورة الموديل
 const mImg=$('mImg');
 if(mImg){
 mImg.onchange=e=>{
@@ -1984,8 +1925,6 @@ if(mP){mP.src=resolveImg(curImg);mP.style.display='block';}
 });
 };
 }
-
-// ربط نوافذ الحوار
 const pwDlg=$('pwDlg');
 if(pwDlg)pwDlg.addEventListener('click',e=>{if(e.target===$('pwDlg'))pwDlg.close();});
 const edDlg=$('edDlg');
