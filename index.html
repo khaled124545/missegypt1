@@ -1,518 +1,637 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#7a1f3d">
-  <link rel="manifest" href="manifest.json">
   <title>Miss Egypt</title>
-  <link rel="icon" href="assets/icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#15803d">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  
+  <!-- الخط -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <!-- ملف الإعدادات (يجب أن يحتوي على SUPABASE_URL و SUPABASE_KEY) -->
   <script src="config.js"></script>
+  
+  <!-- ملف التنسيق -->
   <link rel="stylesheet" href="style.css">
+  
+  <style>
+    /* ==== حماية قوية لمنع ظهور شاشة الدخول بعد الدخول ==== */
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Cairo', sans-serif;
+    }
+    
+    /* حاوية رئيسية تأخذ كامل الشاشة */
+    .app-root {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg, #f5f5f5);
+    }
+    
+    /* ==== شاشة تسجيل الدخول ==== */
+    #login {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #15803d 0%, #14532d 100%);
+      padding: 20px;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    
+    #login.hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      display: none !important;
+    }
+    
+    .login-card {
+      background: white;
+      border-radius: 20px;
+      padding: 30px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    
+    .login-card h2 {
+      text-align: center;
+      color: #15803d;
+      margin: 0 0 20px;
+      font-size: 24px;
+    }
+    
+    .login-card .fld {
+      margin-bottom: 15px;
+    }
+    
+    .login-card label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .login-card input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    
+    .login-card input:focus {
+      outline: none;
+      border-color: #15803d;
+    }
+    
+    .login-card button {
+      width: 100%;
+      padding: 14px;
+      background: #15803d;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+    .login-card button:active {
+      transform: scale(0.98);
+    }
+    
+    #lgErr {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+    
+    #lgErr.hidden {
+      display: none !important;
+    }
+    
+    /* ==== التطبيق الرئيسي ==== */
+    #app {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg, #f5f5f5);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    
+    #app:not(.hidden) {
+      opacity: 1 !important;
+      visibility: visible !important;
+      display: flex !important;
+    }
+    
+    #app.hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      display: none !important;
+    }
+    
+    /* الهيدر */
+    .app-header {
+      background: #15803d;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+    
+    .app-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+    }
+    
+    .app-header .brand img {
+      height: 32px;
+      border-radius: 6px;
+    }
+    
+    .app-header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    
+    .sync-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    
+    .sync-badge.synced { background: rgba(255,255,255,0.2); }
+    .sync-badge.syncing { background: rgba(255,255,255,0.3); }
+    .sync-badge.error { background: #ef4444; }
+    .sync-badge.offline { background: #6b7280; }
+    
+    /* شريط التنقل */
+    #nav {
+      background: white;
+      padding: 8px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid #e5e7eb;
+      scrollbar-width: none;
+    }
+    
+    #nav::-webkit-scrollbar { display: none; }
+    
+    #nav button {
+      padding: 8px 14px;
+      border: none;
+      background: #f3f4f6;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      color: #374151;
+    }
+    
+    #nav button.on {
+      background: #15803d;
+      color: white;
+    }
+    
+    /* محتوى الصفحات */
+    .pages-container {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+    
+    .page {
+      display: none;
+    }
+    
+    .page.on {
+      display: block;
+    }
+    
+    /* شريط عدم الاتصال */
+    #offlineBanner {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: #f59e0b;
+      color: white;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 10000;
+      display: none;
+    }
+    
+    #offlineBanner.on {
+      display: block;
+    }
+    
+    /* التوست */
+    #toasts {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    
+    .toast {
+      background: #1f2937;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      animation: slideUp 0.3s ease;
+    }
+    
+    .toast.success { background: #15803d; }
+    .toast.error { background: #dc2626; }
+    .toast.warn { background: #f59e0b; }
+    
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    /* منطقة الطباعة */
+    #printArea {
+      display: none;
+    }
+    
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; }
+    }
+    
+    /* عناصر عامة */
+    .hidden { display: none !important; }
+    .muted { color: #6b7280; }
+    .sm { font-size: 12px; }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #15803d;
+      color: white;
+    }
+    .btn.gh {
+      background: transparent;
+      color: #15803d;
+      border: 1px solid #15803d;
+    }
+    .btn.sm { padding: 6px 12px; font-size: 12px; }
+    .btn.full { width: 100%; }
+    
+    .empty {
+      text-align: center;
+      padding: 40px 20px;
+      color: #9ca3af;
+      font-size: 14px;
+    }
+    
+    /* البحث الشامل */
+    #searchBox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 9998;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 60px 20px;
+    }
+    
+    #searchBox.on {
+      display: flex;
+    }
+    
+    .search-inner {
+      background: white;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 500px;
+      padding: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .search-inner input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      box-sizing: border-box;
+    }
+    
+    .sr-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    
+    .sr-item:hover { background: #f3f4f6; }
+    
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #e5e7eb;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .chip.xs { padding: 1px 6px; font-size: 10px; }
+    
+    .grow { flex: 1; min-width: 0; }
+    
+    /* نوافذ التعديل */
+    dialog {
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      max-width: 500px;
+      width: calc(100% - 40px);
+    }
+    
+    dialog::backdrop {
+      background: rgba(0,0,0,0.5);
+    }
+    
+    .dlg-body {
+      padding: 20px;
+    }
+    
+    .dlg-footer {
+      padding: 12px 20px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+  </style>
 </head>
-<body class="theme-burgundy">
-
-  <!-- شاشة البداية -->
-  <div id="intro"><h1>Miss Egypt</h1><p>Fashion Home Wear by K.M</p></div>
-  <div id="toasts"></div>
-  <div id="offlineBanner" class="offline-banner">📴 لا يوجد اتصال — التعديلات محفوظة محلياً وستُرفع تلقائياً</div>
-
-  <!-- البحث الشامل -->
-  <div id="searchBox" onclick="if(event.target===this)closeSearch()">
-    <div class="search-panel">
-      <input id="searchInput" placeholder="ابحث عن موديل، مورد، عميل، فاتورة... (Esc للإغلاق)" oninput="runSearch(this.value)" autocomplete="off">
-      <div class="search-results" id="searchResults"></div>
-    </div>
-  </div>
-
-  <!-- شريط التراجع -->
-  <div id="undoBar"><span id="undoMsg"></span><button onclick="doUndo()">تراجع</button></div>
-
-  <!-- قفل الخمول -->
-  <div id="idleLock">
-    <div class="card login">
-      <h3>🔒 البرنامج مقفول</h3>
-      <p class="muted sm" style="margin:10px 0">أدخل كلمة المرور للمتابعة</p>
-      <div class="inp"><i>🔑</i><input id="idlePass" type="password" onkeydown="if(event.key==='Enter')unlockIdle()"></div>
-      <button class="btn full mt" onclick="unlockIdle()">فتح</button>
-    </div>
-  </div>
-
-  <!-- تسجيل الدخول -->
-  <section id="login" class="hidden">
-    <div class="card login">
-      <div id="lgBrand"></div>
-      <div id="lgErr" class="msg hidden"></div>
-      <form id="loginForm">
-        <div class="fld" style="margin-bottom:12px"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="lu" value="admin" required autocomplete="username"></div></div>
-        <div class="fld" style="margin-bottom:16px"><label>كلمة المرور</label><div class="inp"><i>🔑</i><input id="lp" type="password" required autocomplete="current-password"></div></div>
-        <button class="btn full">دخول</button>
+<body>
+  
+  <!-- شريط عدم الاتصال -->
+  <div id="offlineBanner">📴 لا يوجد اتصال بالإنترنت</div>
+  
+  <!-- ========== شاشة تسجيل الدخول ========== -->
+  <div id="login" class="hidden">
+    <div class="login-card">
+      <h2>🔐 Miss Egypt</h2>
+      <form id="loginForm" autocomplete="off">
+        <div id="lgErr" class="hidden"></div>
+        <div class="fld">
+          <label>اسم المستخدم</label>
+          <input type="text" id="lu" required autocomplete="username" placeholder="admin">
+        </div>
+        <div class="fld">
+          <label>كلمة المرور</label>
+          <input type="password" id="lp" required autocomplete="current-password" placeholder="••••••">
+        </div>
+        <button type="submit">دخول</button>
       </form>
+      <p style="text-align:center; margin-top:15px; font-size:12px; color:#6b7280;">
+        المستخدم الافتراضي: <b>admin</b> / كلمة المرور: <b>123456</b>
+      </p>
     </div>
-  </section>
-
-  <!-- التطبيق -->
-  <div id="app" class="hidden">
-    <header>
-      <div class="hd">
-        <div class="hd-right"><div id="hBrand"></div></div>
-        <div class="hd-left">
-          <span id="syncState" class="sync-badge offline">...</span>
-          <span id="who" style="font-size:11px;opacity:.9"></span>
-          <button class="btn hb" onclick="openSearch()" title="بحث (Ctrl+K)">🔍</button>
-          <button class="btn hb" onclick="manualSync()" title="مزامنة">🔄</button>
-          <button class="btn hb" onclick="openPw()" title="كلمة المرور">🔑</button>
-          <button class="btn hb" onclick="logout()">خروج</button>
-        </div>
-      </div>
-    </header>
-    <div class="navwrap"><nav class="tabs" id="nav"></nav></div>
-
-    <main>
-
-      <!-- لوحة التحكم -->
-      <section class="page" id="pg-dashboard">
-        <div class="kpis" id="dashKpis"></div>
-        <div class="g" style="margin-top:14px">
-          <div class="card"><h3>📈 مبيعات آخر 7 أيام</h3><canvas id="dashChart" height="150"></canvas></div>
-          <div class="card"><h3>⚠️ تنبيهات المخزون</h3><div id="dashAlerts"></div></div>
-        </div>
-        <div class="card"><h3>🕒 نشاط حديث</h3><div id="dashActivity"></div></div>
-      </section>
-
-      <!-- التصنيع -->
-      <section class="page" id="pg-manufacturing">
-        <div class="row" style="margin-bottom:10px">
-          <button class="btn sm gh" onclick="collapseAllMfg(true)">▶ طي كل الأقسام</button>
-          <button class="btn sm gh" onclick="collapseAllMfg(false)">▼ فتح كل الأقسام</button>
-          <span class="muted sm">الأقسام تُحفظ على اختيارك</span>
-        </div>
-
-        <div class="card" id="card_mfgMain">
-          <div class="cardHead"><div class="ico">📋</div><div><h3>موديل / أمر إنتاج جديد</h3><small>المقاسات والألوان + التكاليف</small></div><button class="btn sm gh" id="tg_mfgMain" onclick="toggleCard('mfgMain')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g">
-              <div class="fld"><label>اسم الموديل</label><div class="inp"><i>👗</i><input id="mName"></div></div>
-              <div class="fld"><label>هامش الربح %</label><div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div></div>
-              <div class="fld"><label>مرحلة الإنتاج</label><div class="inp"><i>🏗️</i><select id="mStage"><option value="cut">✂️ قص</option><option value="sew">🧵 خياطة</option><option value="emb">🪡 تطريز</option><option value="dye">🎨 صبغ</option><option value="fin">✅ تشطيب</option></select></div></div>
-              <div class="fld"><label>تاريخ التسليم المتوقع</label><div class="inp"><i>📅</i><input id="mDue" type="date"></div></div>
-            </div>
-            <div class="row mt">
-              <img id="mPrev" class="thumb lg" alt="" style="display:none">
-              <label class="btn gh sm">📷 صورة الموديل<input id="mImg" type="file" accept="image/*" hidden></label>
-            </div>
-            <h4 class="sub">📐 المقاسات والكميات</h4>
-            <div id="sizeRows"></div>
-            <button class="btn sm gh" onclick="addSizeRow()">➕ إضافة مقاس</button>
-            <h4 class="sub">🎨 الألوان</h4>
-            <div class="inp"><i>🎨</i><input id="mColors" placeholder="مثال: أسود، عنابي، أزرق"></div>
-          </div>
-        </div>
-
-        <div class="card blk" id="card_mfgFab">
-          <div class="cardHead"><div class="ico">🧵</div><div><h3>القماش</h3><small>إجمالي القماش وسعر القطعة</small></div><button class="btn sm gh" id="tg_mfgFab" onclick="toggleCard('mfgFab')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g">
-              <div class="fld"><label>الأمتار</label><div class="inp"><i>📏</i><input id="fM" type="number" step="0.1" oninput="calc()"></div></div>
-              <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fP" type="number" oninput="calc()"></div></div>
-              <div class="fld"><label>بائع القماش</label><div class="inp"><i>🏷️</i><select id="fabS" onchange="calc()"></select></div></div>
-            </div>
-            <div id="fabI"></div>
-          </div>
-        </div>
-
-        <div class="card blk" id="card_mfgEmb">
-          <div class="cardHead"><div class="ico">🪡</div><div><h3>تكلفة التطريز</h3></div><button class="btn sm gh" id="tg_mfgEmb" onclick="toggleCard('mfgEmb')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g2">
-              <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div></div>
-              <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div></div>
-            </div>
-            <div class="pills mt"><button class="on" onclick="setBasis('emb','total')">للدفعة</button><button onclick="setBasis('emb','piece')">للقطعة</button></div>
-            <input type="hidden" id="embB" value="total"><div id="embI"></div>
-          </div>
-        </div>
-
-        <div class="card blk" id="card_mfgDye">
-          <div class="cardHead"><div class="ico">🎨</div><div><h3>تكلفة الصبغ</h3></div><button class="btn sm gh" id="tg_mfgDye" onclick="toggleCard('mfgDye')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g2">
-              <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div></div>
-              <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div></div>
-            </div>
-            <div class="pills mt"><button class="on" onclick="setBasis('dye','total')">للدفعة</button><button onclick="setBasis('dye','piece')">للقطعة</button></div>
-            <input type="hidden" id="dyeB" value="total"><div id="dyeI"></div>
-          </div>
-        </div>
-
-        <div class="card blk" id="card_mfgOvh">
-          <div class="cardHead"><div class="ico">🧩</div><div><h3>كلف إضافية</h3></div><button class="btn sm gh" id="tg_mfgOvh" onclick="toggleCard('mfgOvh')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g2">
-              <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div></div>
-              <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div></div>
-            </div>
-            <div class="pills mt"><button class="on" onclick="setBasis('ovh','total')">للدفعة</button><button onclick="setBasis('ovh','piece')">للقطعة</button></div>
-            <input type="hidden" id="ovhB" value="total"><div id="ovhI"></div>
-          </div>
-        </div>
-
-        <div class="card blk" id="card_mfgLab">
-          <div class="cardHead"><div class="ico">🛠️</div><div><h3>المصنعية</h3></div><button class="btn sm gh" id="tg_mfgLab" onclick="toggleCard('mfgLab')">▼ طي</button></div>
-          <div class="cardBody">
-            <div class="g2">
-              <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div></div>
-              <div class="fld"><label>الورشة</label><div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div></div>
-            </div>
-            <div class="pills mt"><button class="on" onclick="setBasis('lab','total')">للدفعة</button><button onclick="setBasis('lab','piece')">للقطعة</button></div>
-            <input type="hidden" id="labB" value="total"><div id="labI"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="cardHead"><div class="ico">📊</div><div><h3>النتيجة</h3></div></div>
-          <div class="kpis">
-            <div class="kpi">إجمالي الدفعة<b id="rTot">0</b></div>
-            <div class="kpi">تكلفة القطعة<b id="rPer">0</b></div>
-            <div class="kpi">سعر البيع المقترح<b id="rPrice">0</b></div>
-          </div>
-          <div class="row mt">
-            <button class="btn" id="saveModelBtn" onclick="saveModel()" style="flex:1">💾 حفظ الموديل</button>
-            <button class="btn gh" onclick="resetModelForm()">جديد</button>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="cardHead"><div class="ico">🗂️</div><div style="flex:1"><h3>الموديلات</h3></div><button class="btn sm gh" onclick="printCatalog()">📄 كتالوج</button></div>
-          <div id="modelList" class="g"></div>
-        </div>
-      </section>
-
-      <!-- بقايا القماش -->
-      <section class="page" id="pg-fabric">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🧵</div><div><h3>مخزون وبقايا القماش</h3></div></div>
-          <div class="g">
-            <div class="fld"><label>اسم القماش</label><div class="inp"><i>🧵</i><input id="fcName"></div></div>
-            <div class="fld"><label>المتبقي (متر)</label><div class="inp"><i>📏</i><input id="fcMeters" type="number" step="0.1"></div></div>
-            <div class="fld"><label>سعر المتر</label><div class="inp"><i>💵</i><input id="fcPrice" type="number"></div></div>
-            <div class="fld"><label>المورد</label><div class="inp"><i>🤝</i><select id="fcSup"></select></div></div>
-          </div>
-          <button class="btn full mt" onclick="addFabric()">➕ إضافة</button>
-        </div>
-        <div class="card"><h3>المخزون الحالي</h3><div id="fabricList" class="g"></div></div>
-      </section>
-
-      <!-- التوريد -->
-      <section class="page" id="pg-supply">
-        <div class="card">
-          <div class="cardHead"><div class="ico">📥</div><div><h3>تسجيل توريد</h3><small>موزع على المقاسات — الأرقام تبقى محفوظة أثناء الكتابة</small></div></div>
-          <div class="g">
-            <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="rMod" onchange="supplyInfo(true)"></select></div></div>
-            <div class="fld"><label>التاريخ</label><div class="inp"><i>📅</i><input id="rDate" type="date"></div></div>
-          </div>
-          <h4 class="sub">توزيع الكميات على المقاسات</h4>
-          <div id="supSizes"></div>
-          <div id="rInfo" class="kpis mt"></div>
-          <button class="btn full mt" onclick="addSupply()">✅ تسجيل التوريد</button>
-        </div>
-        <div class="card"><h3>📦 حالة الموديلات</h3><div id="stockTbl" class="tw"></div></div>
-        <div class="card"><h3>🧾 سجل التوريد</h3><div id="supRecs"></div></div>
-      </section>
-
-      <!-- الموردين -->
-      <section class="page" id="pg-suppliers">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🤝</div><div style="flex:1"><h3>الموردين</h3></div><button class="btn sm" onclick="supplierForm()">➕ جديد</button></div>
-          <div id="supList" class="g"></div>
-        </div>
-      </section>
-
-      <!-- المبيعات -->
-      <section class="page" id="pg-sales">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🧾</div><div><h3>فاتورة بيع</h3><small>اختر المقاس — يخصم من مخزونه</small></div></div>
-          <div class="g">
-            <div class="fld"><label>الموديل</label><div class="inp"><i>👗</i><select id="sMod" onchange="fillPrice()"></select></div></div>
-            <div class="fld"><label>المقاس</label><div class="inp"><i>📐</i><select id="sSize" onchange="fillPrice()"></select></div></div>
-            <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="sCust" list="custList"><datalist id="custList"></datalist></div></div>
-            <div class="fld"><label>الكمية</label><div class="inp"><i>🔢</i><input id="sQty" type="number" value="1"></div></div>
-            <div class="fld"><label>سعر القطعة</label><div class="inp"><i>💵</i><input id="sPrice" type="number"></div></div>
-            <div class="fld"><label>خصم %</label><div class="inp"><i>🏷️</i><input id="sDisc" type="number" value="0"></div></div>
-            <div class="fld"><label>التاريخ</label><div class="inp"><i>📅</i><input id="sDate" type="date"></div></div>
-          </div>
-          <button class="btn full mt" onclick="addSale()">💾 حفظ الفاتورة</button>
-        </div>
-        <div class="card"><h3>سجل المبيعات</h3><div id="salesTbl" class="tw"></div></div>
-      </section>
-
-      <!-- الشحن -->
-      <section class="page" id="pg-shipping">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🚚</div><div><h3>طلب شحن / تغليف جديد</h3></div></div>
-          <div class="g">
-            <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="shCust" list="custList"></div></div>
-            <div class="fld"><label>الهاتف</label><div class="inp"><i>📱</i><input id="shPhone" dir="ltr"></div></div>
-            <div class="fld"><label>العنوان</label><div class="inp"><i>📍</i><input id="shAddr"></div></div>
-            <div class="fld"><label>شركة الشحن</label><div class="inp"><i>🚛</i><input id="shCarrier" placeholder="أرامكس، بوسطة..."></div></div>
-            <div class="fld"><label>رقم التتبع</label><div class="inp"><i>🔢</i><input id="shTrack"></div></div>
-            <div class="fld"><label>تكلفة الشحن</label><div class="inp"><i>💵</i><input id="shCost" type="number"></div></div>
-            <div class="fld"><label>الحالة</label><div class="inp"><i>📦</i><select id="shStatus"><option value="new">جديد</option><option value="prep">قيد التجهيز</option><option value="shipped">تم الشحن</option><option value="delivered">تم التسليم</option></select></div></div>
-          </div>
-          <button class="btn full mt" onclick="addShip()">➕ إضافة طلب شحن</button>
-        </div>
-        <div class="card"><h3>📦 طلبات الشحن</h3><div id="shipList"></div></div>
-      </section>
-
-      <!-- العملاء -->
-      <section class="page" id="pg-customers">
-        <div class="card">
-          <div class="cardHead"><div class="ico">👥</div><div><h3>إضافة عميل</h3><small>يظهر تلقائياً في الفواتير والشحن والبحث</small></div></div>
-          <div class="g">
-            <div class="fld"><label>الاسم</label><div class="inp"><i>👤</i><input id="qcName"></div></div>
-            <div class="fld"><label>الهاتف / واتساب</label><div class="inp"><i>📱</i><input id="qcPhone" dir="ltr"></div></div>
-            <div class="fld"><label>ملاحظات</label><div class="inp"><i>📝</i><input id="qcNotes"></div></div>
-          </div>
-          <button class="btn full mt" onclick="quickAddCustomer()">➕ إضافة عميل</button>
-        </div>
-        <div class="card">
-          <div class="cardHead"><div class="ico">👥</div><div><h3>العملاء (CRM)</h3></div></div>
-          <div id="custList2" class="g"></div>
-        </div>
-      </section>
-
-      <!-- العروض -->
-      <section class="page" id="pg-offers">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🏷️</div><div><h3>العروض والكوبونات</h3></div></div>
-          <div class="g">
-            <div class="fld"><label>كود الكوبون</label><div class="inp"><i>🎟️</i><input id="cpCode" placeholder="EID25"></div></div>
-            <div class="fld"><label>الخصم %</label><div class="inp"><i>%</i><input id="cpPct" type="number"></div></div>
-            <div class="fld"><label>تاريخ الانتهاء</label><div class="inp"><i>📅</i><input id="cpExp" type="date"></div></div>
-          </div>
-          <button class="btn full mt" onclick="addCoupon()">➕ إضافة كوبون</button>
-        </div>
-        <div class="card"><h3>الكوبونات</h3><div id="couponsList"></div></div>
-        <div class="card">
-          <div class="cardHead"><div class="ico">📄</div><div><h3>الكتالوج</h3></div></div>
-          <div class="row">
-            <button class="btn" onclick="printCatalog()">🖨️ طباعة كتالوج</button>
-            <button class="btn wa" onclick="shareCatalogWA()">📱 مشاركة واتساب</button>
-          </div>
-          <div id="catalogPreview" class="g" style="margin-top:12px"></div>
-        </div>
-      </section>
-
-      <!-- التقارير -->
-      <section class="page" id="pg-reports">
-        <div class="card">
-          <div class="g">
-            <div class="fld"><label>من</label><div class="inp"><i>📅</i><input id="fFrom" type="date" onchange="renderReports()"></div></div>
-            <div class="fld"><label>إلى</label><div class="inp"><i>📅</i><input id="fTo" type="date" onchange="renderReports()"></div></div>
-          </div>
-          <div class="row mt">
-            <button class="btn sm wa" onclick="sendGeneralReport()">واتساب</button>
-            <button class="btn sm gh" onclick="printGeneralReport()">🖨️ طباعة</button>
-            <button class="btn sm gh" onclick="exportCSV()">📊 Excel</button>
-          </div>
-        </div>
-        <div class="kpis" id="repKpis"></div>
-        <div class="card mt"><canvas id="chart" height="160"></canvas></div>
-        <div class="card"><h3>📦 الموديلات</h3><div id="repModels" class="tw"></div></div>
-        <div class="card"><h3>📐 المقاسات الأكثر مبيعاً</h3><div id="repSizes" class="tw"></div></div>
-        <div class="card"><h3>🚚 الشحن</h3><div id="repShipping" class="tw"></div></div>
-        <div class="card"><h3>🤝 الموردين</h3><div id="repSup" class="tw"></div></div>
-        <div class="card"><h3>💰 الأرباح الحقيقية</h3><div id="repProfit" class="tw"></div></div>
-      </section>
-
-      <!-- السجل -->
-      <section class="page" id="pg-logs">
-        <div class="card">
-          <div class="cardHead"><div class="ico">🧾</div><div><h3>سجل المراجعة</h3></div></div>
-          <div class="inp" style="margin-bottom:10px"><i>🔎</i><input id="logQ" placeholder="ابحث" oninput="logQ=this.value.trim();renderLogs()"></div>
-          <div class="tabs" id="logChips" style="padding:0 0 10px;max-width:none"></div>
-          <div id="logList"></div>
-        </div>
-      </section>
-      
-      <!-- الاعدادات  -->
-    <section class="page" id="pg-settings">
-      <div class="settings-toolbar">
-        <button class="btn sm gh" onclick="toggleAllSettings(true)">▼ فتح الكل</button>
-        <button class="btn sm gh" onclick="toggleAllSettings(false)">▶ طي الكل</button>
-      </div>
-
-      <div class="settings-group open">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon">🎨</span><span>المظهر والهوية</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <div class="g">
-            <div class="fld"><label>اسم المتجر</label><div class="inp"><i>🏪</i><input id="stName"></div></div>
-            <div class="fld"><label>العملة</label><div class="inp"><i>💱</i><input id="stCur"></div></div>
-          </div>
-          <label class="mt" style="display:block;font-weight:800;color:var(--mut);font-size:12px;margin-bottom:5px">الثيم</label>
-          <div class="pills" id="themeSeg">
-            <button data-t="auto" onclick="setS('theme','auto')">تلقائي</button>
-            <button data-t="burgundy" onclick="setS('theme','burgundy')">عنابي</button>
-            <button data-t="dark" onclick="setS('theme','dark')">أسود</button>
-            <button data-t="blue" onclick="setS('theme','blue')">أزرق</button>
-          </div>
-          <div class="row mt">
-            <button class="btn" onclick="saveStore()" style="flex:1">حفظ</button>
-            <label class="btn gh sm">🖼️ شعار<input id="stLogo" type="file" accept="image/*" hidden></label>
-            <button class="btn gh sm" onclick="setS('logo','')">إزالة</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon">🧩</span><span>الواجهة والمزايا</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <h4 class="sub">القوائم الرئيسية</h4>
-          <div id="pagesToggles"></div>
-          <h4 class="sub">مزايا</h4>
-          <div id="featuresToggles"></div>
-          <button class="btn full mt" onclick="saveUiConfig()">💾 حفظ إعدادات العرض</button>
-        </div>
-      </div>
-
-      <div id="adminBox" class="hidden">
-        <div class="settings-group">
-          <div class="settings-header" onclick="toggleSettingsGroup(this)">
-            <div class="settings-title"><span class="settings-icon">👥</span><span>المستخدمون والصلاحيات</span></div>
-            <span class="settings-arrow">▼</span>
-          </div>
-          <div class="settings-body">
-            <h4 class="sub">👥 المستخدمون</h4>
-            <div id="usersTbl" class="tw"></div>
-            <div class="g mt">
-              <div class="fld"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="nuName"></div></div>
-              <div class="fld"><label>كلمة المرور</label><div class="inp"><i>🔑</i><input id="nuPass" type="password"></div></div>
-              <div class="fld"><label>الصلاحية</label><div class="inp"><i>🛡️</i><select id="nuRole"><option value="editor">محرر</option><option value="viewer">مشاهد</option></select></div></div>
-            </div>
-            <button class="btn mt" onclick="addUser()">➕ إضافة مستخدم</button>
-            <h4 class="sub mt">🛡️ صلاحيات الأدوار (صفحات + صلاحيات تنفيذ)</h4>
-            <div id="rolePermsBox" class="mt"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon">⚡</span><span>الأداء والسحابة</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <div class="mod-row">
-            <div class="grow"><b>تخزين الصور في Supabase Storage</b><div class="muted sm">يقلل الحجم 95% ويسرّع المزامنة</div></div>
-            <label class="switch"><input type="checkbox" id="optCloudImg" onchange="toggleCloudImg()"><span></span></label>
-          </div>
-          <div class="mod-row">
-            <div class="grow"><b>حفظ تلقائي أثناء الكتابة</b><div class="muted sm">كل 5 ثوانٍ</div></div>
-            <label class="switch"><input type="checkbox" id="optAutoSave" checked onchange="toggleAutoSave()"><span></span></label>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-group" id="secBackup">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon">☁️</span><span>النسخ الاحتياطي</span><span class="settings-sub">آخر 30 نسخة</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <div class="row">
-            <button class="btn" onclick="uploadCloudBackup()">☁️ رفع نسخة الآن</button>
-            <button class="btn gh" onclick="loadCloudBackups()">🔄 تحديث القائمة</button>
-            <button class="btn gh" onclick="exportBackup()">💾 نسخة محلية</button>
-            <label class="btn gh">📥 استيراد<input type="file" accept=".json" hidden onchange="importBackup(this.files[0])"></label>
-          </div>
-          <div id="cloudSnaps" class="mt"></div>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon">🔐</span><span>الأمان</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <div class="g">
-            <div class="fld"><label>PIN سريع</label><div class="inp"><i>🔢</i><input id="secPin" type="password" maxlength="4"></div></div>
-            <div class="fld"><label>قفل بعد الخمول (دقيقة)</label><div class="inp"><i>⏱️</i><input id="secIdle" type="number" value="10"></div></div>
-          </div>
-          <div class="row mt">
-            <button class="btn" onclick="saveSecurity()">حفظ</button>
-            <button class="btn gh" onclick="openIdleLock()">🔒 قفل الآن</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-group danger-group" id="secDanger">
-        <div class="settings-header" onclick="toggleSettingsGroup(this)">
-          <div class="settings-title"><span class="settings-icon" style="background:linear-gradient(135deg,#991b1b,#ef4444)">⚠️</span><span style="color:var(--err)">منطقة الخطر</span></div>
-          <span class="settings-arrow">▼</span>
-        </div>
-        <div class="settings-body">
-          <p class="muted sm" style="margin-bottom:12px">يُحفظ ملف استرداد ونسخة محلية تلقائياً قبل الحذف.</p>
-          <div class="row">
-            <button class="btn" onclick="deleteAllData()">🗑️ حذف كل البيانات</button>
-            <button class="btn gh" onclick="exportBackup()">💾 تنزيل نسخة يدوية</button>
-          </div>
-          <h4 class="sub">💾 نسخ الاسترجاع المحلية</h4>
-          <div id="localSnaps"></div>
-        </div>
-      </div>
-    </section>
-
-    </main>
   </div>
-
-  <!-- نافذة تغيير كلمة المرور -->
-  <dialog id="pwDlg">
-    <h3>🔑 تغيير كلمة المرور</h3>
-    <div class="fld mt"><label>الحالية</label><div class="inp"><i>🔒</i><input id="cp1" type="password"></div></div>
-    <div class="fld mt"><label>الجديدة</label><div class="inp"><i>🔑</i><input id="cp2" type="password"></div></div>
-    <div class="fld mt"><label>تأكيد الجديدة</label><div class="inp"><i>🔑</i><input id="cp3" type="password"></div></div>
-    <div class="row mt"><button class="btn" onclick="changeMyPass()" style="flex:1">حفظ</button><button class="btn gh" onclick="$('pwDlg').close()">إلغاء</button></div>
-  </dialog>
-
-  <!-- نافذة التعديل العامة -->
+  
+  <!-- ========== التطبيق الرئيسي ========== -->
+  <div id="app" class="hidden">
+    <!-- الهيدر -->
+    <div class="app-header">
+      <div class="brand" id="hBrand">
+        <span>Miss Egypt</span>
+      </div>
+      <div class="user-info">
+        <span id="syncState" class="sync-badge synced">✅</span>
+        <span id="who">👤</span>
+        <button class="btn sm" onclick="logout()" style="background:rgba(255,255,255,0.2);">خروج</button>
+      </div>
+    </div>
+    
+    <!-- شريط التنقل -->
+    <div id="nav"></div>
+    
+    <!-- محتوى الصفحات -->
+    <div class="pages-container">
+      
+      <!-- لوحة التحكم -->
+      <div class="page" id="pg-dashboard">
+        <h2>📊 لوحة التحكم</h2>
+        <div id="dashKpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:16px 0;"></div>
+        <canvas id="dashChart" style="max-height:250px; background:white; border-radius:12px; padding:12px;"></canvas>
+        <div id="dashAlerts" style="margin-top:16px;"></div>
+        <div id="dashActivity" style="margin-top:16px;"></div>
+      </div>
+      
+      <!-- التصنيع -->
+      <div class="page" id="pg-manufacturing">
+        <h2>🏭 التصنيع</h2>
+        <div id="mfgMain"></div>
+      </div>
+      
+      <!-- بقايا القماش -->
+      <div class="page" id="pg-fabric">
+        <h2>🧵 بقايا القماش</h2>
+        <div id="fabricList"></div>
+      </div>
+      
+      <!-- التوريد -->
+      <div class="page" id="pg-supply">
+        <h2>📦 أمر توريد</h2>
+        <div id="supplyInfo"></div>
+      </div>
+      
+      <!-- الموردين -->
+      <div class="page" id="pg-suppliers">
+        <h2>🤝 الموردين</h2>
+        <div id="suppliersList"></div>
+      </div>
+      
+      <!-- المبيعات -->
+      <div class="page" id="pg-sales">
+        <h2>🛒 المبيعات</h2>
+        <div id="salesList"></div>
+      </div>
+      
+      <!-- الشحن -->
+      <div class="page" id="pg-shipping">
+        <h2>🚚 الشحن</h2>
+        <div id="shipmentsList"></div>
+      </div>
+      
+      <!-- العملاء -->
+      <div class="page" id="pg-customers">
+        <h2>👥 العملاء</h2>
+        <div id="customersList"></div>
+      </div>
+      
+      <!-- العروض -->
+      <div class="page" id="pg-offers">
+        <h2>🏷️ العروض</h2>
+        <div id="offersContent"></div>
+      </div>
+      
+      <!-- التقارير -->
+      <div class="page" id="pg-reports">
+        <h2>📈 التقارير</h2>
+        <div id="reportsContent"></div>
+      </div>
+      
+      <!-- السجل -->
+      <div class="page" id="pg-logs">
+        <h2>🧾 السجل</h2>
+        <div id="logChips" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;"></div>
+        <div id="logList"></div>
+      </div>
+      
+      <!-- الإعدادات -->
+      <div class="page" id="pg-settings">
+        <h2>⚙️ الإعدادات</h2>
+        <div id="adminBox">
+          <div id="settingsContent"></div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+  
+  <!-- ========== نوافذ التعديل ========== -->
   <dialog id="edDlg">
-    <div class="cardHead"><h3 id="edTitle" style="margin:0"></h3></div>
-    <div id="edBody"></div>
-    <div class="row mt"><button class="btn" id="edSave" onclick="submitForm()" style="flex:1">💾 حفظ</button><button class="btn gh" onclick="closeEd()">إغلاق</button></div>
+    <div class="dlg-body">
+      <h3 id="edTitle" style="margin:0 0 16px;"></h3>
+      <div id="edBody"></div>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn gh" onclick="closeEd()">إلغاء</button>
+      <button class="btn" id="edSave" onclick="submitForm()">حفظ</button>
+    </div>
   </dialog>
-
+  
+  <dialog id="pwDlg">
+    <div class="dlg-body">
+      <h3>تغيير كلمة المرور</h3>
+      <div id="pwBody"></div>
+    </div>
+  </dialog>
+  
+  <!-- ========== البحث الشامل ========== -->
+  <div id="searchBox">
+    <div class="search-inner">
+      <input type="text" id="searchInput" placeholder="🔍 اكتب للبحث..." oninput="runSearch(this.value)">
+      <div id="searchResults"></div>
+    </div>
+  </div>
+  
+  <!-- ========== منطقة الطباعة ========== -->
   <div id="printArea"></div>
-
-  <script src="app.js"></script>
-
-  <!-- شبكة أمان: إظهار شاشة الدخول إذا انتهى الترحيب ولم تظهر أي شاشة -->
+  
+  <!-- ========== التوست ========== -->
+  <div id="toasts"></div>
+  
+  <!-- ========== سكربت التطبيق ========== -->
+  <script src="app.js?v=20261220"></script>
+  
+  <!-- ========== سكربت احتياطي لفرض حالة الدخول ========== -->
   <script>
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      var intro=document.getElementById('intro');
-      var login=document.getElementById('login');
-      var app=document.getElementById('app');
-      var introHidden=!intro || intro.classList.contains('hidden') || getComputedStyle(intro).display==='none' || getComputedStyle(intro).opacity==='0';
-      if(introHidden && login && login.classList.contains('hidden') && app && app.classList.contains('hidden')){
-        login.classList.remove('hidden');
-      }
-    }, 3500);
-  });
+    // حماية إضافية: بعد تحميل الصفحة، تحقق من الجلسة
+    (function(){
+      // انتظر حتى ينتهي init()
+      setTimeout(function(){
+        try {
+          var sessUser = null;
+          try { sessUser = sessionStorage.getItem('me_session'); } catch(e){}
+          
+          var loginEl = document.getElementById('login');
+          var appEl = document.getElementById('app');
+          
+          if (!loginEl || !appEl) return;
+          
+          // إذا كان المستخدم مسجل الدخول، تأكد من إخفاء شاشة الدخول
+          if (sessUser) {
+            loginEl.classList.add('hidden');
+            appEl.classList.remove('hidden');
+          } else {
+            // إذا لم يكن مسجل الدخول، تأكد من إظهار شاشة الدخول
+            loginEl.classList.remove('hidden');
+            appEl.classList.add('hidden');
+          }
+        } catch(e) {
+          console.warn('Session check error:', e);
+        }
+      }, 1500);
+      
+      // منع العودة بزر الرجوع في المتصفح إلى شاشة الدخول بعد الدخول
+      window.addEventListener('pageshow', function(e){
+        if (e.persisted) {
+          // الصفحة جاءت من الكاش - أعد التحميل
+          window.location.reload();
+        }
+      });
+    })();
   </script>
+  
 </body>
 </html>
