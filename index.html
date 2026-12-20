@@ -437,7 +437,7 @@
             <button class="btn" onclick="uploadCloudBackup()">☁️ رفع نسخة الآن</button>
             <button class="btn gh" onclick="loadCloudBackups()">🔄 تحديث القائمة</button>
             <button class="btn gh" onclick="exportBackup()">💾 نسخة محلية</button>
-            <label class="btn gh">📥 استيراد<input type="file" accept=".json" hidden onchange="importBackup(event)"></label>
+            <label class="btn gh">📥 استيراد<input type="file" accept=".json" hidden onchange="importBackup(this.files[0])"></label>
           </div>
           <div id="cloudSnaps" class="mt"></div>
         </div>
@@ -468,11 +468,10 @@
         <div class="settings-body">
           <p class="muted sm" style="margin-bottom:12px">يُحفظ ملف استرداد ونسخة محلية تلقائياً قبل الحذف.</p>
           <div class="row">
-            <button class="btn" onclick="deleteAllData()">🗑️ حذف كل البيانات</button
-          <button class="btn gh" onclick="exportBackup()">💾 تنزيل نسخة يدوية</button>
-           <h4 class="sub">💾 نسخ الاسترجاع المحلية</h4>
+            <button class="btn" onclick="deleteAllData()">🗑️ حذف كل البيانات</button>
+            <button class="btn gh" onclick="exportBackup()">💾 تنزيل نسخة يدوية</button>
           </div>
-       
+          <h4 class="sub">💾 نسخ الاسترجاع المحلية</h4>
           <div id="localSnaps"></div>
         </div>
       </div>
@@ -500,5 +499,20 @@
   <div id="printArea"></div>
 
   <script src="app.js"></script>
+
+  <!-- شبكة أمان: إظهار شاشة الدخول إذا انتهى الترحيب ولم تظهر أي شاشة -->
+  <script>
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var intro=document.getElementById('intro');
+      var login=document.getElementById('login');
+      var app=document.getElementById('app');
+      var introHidden=!intro || intro.classList.contains('hidden') || getComputedStyle(intro).display==='none' || getComputedStyle(intro).opacity==='0';
+      if(introHidden && login && login.classList.contains('hidden') && app && app.classList.contains('hidden')){
+        login.classList.remove('hidden');
+      }
+    }, 3500);
+  });
+  </script>
 </body>
 </html>
