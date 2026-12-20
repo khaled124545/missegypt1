@@ -503,45 +503,96 @@ const ok=await pushToCloud();
 toast(ok?'تم حفظ إعدادات العرض ✔':'محلياً فقط',ok?'success':'warn');
 }
 
-/* ==== صلاحيات الأدوار ==== */
+/* ==== صلاحيات الأدوار - مُصلح ==== */
 function renderRolePerms(){
-const box=$('rolePermsBox');if(!box)return;
-box.innerHTML=['editor','viewer'].map(role=>{
+const box=$('rolePermsBox');
+if(!box)return;
+
+let html='';
+
+['editor','viewer'].forEach(role=>{
 const r=S.roles[role]||{};
 const perms=Array.isArray(r.perms)?r.perms:[];
-return `<div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--f)">
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-<div style="font-weight:800;color:var(--b)">${role==='editor'?'✏️':'👁️'} ${esc(r.name||role)}</div>
-<span class="chip xs muted" style="font-size:10px">تحكم كامل بما يراه ويفعله</span>
+
+html+=`<div style="margin-bottom:20px;padding:16px;border:2px solid var(--line);border-radius:12px;background:var(--f)">
+<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--line)">
+<div style="font-size:24px">${role==='editor'?'✏️':'👁️'}</div>
+<div style="flex:1">
+<div style="font-weight:800;font-size:18px;color:var(--b)">${esc(r.name||role)}</div>
+<div class="muted sm">تحكم كامل بما يراه ويفعله هذا الدور</div>
 </div>
-<div style="font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px">📄 الصفحات التي يفتحها</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
-${PAGES.filter(p=>p!=='settings').map(p=>`<label style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--w)"><input type="checkbox" ${perms.includes(p)?'checked':''} onchange="toggleRolePage('${role}','${p}',this)"> ${PNAME[p]}</label>`).join('')}
 </div>
-<div style="font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px">🛠️ ما يمكنه تنفيذه</div>
-${Object.entries(CAP_DEFS).map(([k,d])=>`<div class="mod-row"><div class="grow"><b>${d.label}</b></div><label class="switch"><input type="checkbox" ${capFor(role,k)?'checked':''} onchange="toggleRoleCap('${role}','${k}',this)"><span></span></label></div>`).join('')}
+
+<div style="margin-bottom:16px">
+<div style="font-size:14px;font-weight:700;color:var(--mut);margin-bottom:10px">📄 الصفحات التي يفتحها</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+${PAGES.filter(p=>p!=='settings').map(p=>`
+<label style="display:flex;align-items:center;gap:6px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--w);cursor:pointer">
+<input type="checkbox" ${perms.includes(p)?'checked':''} onchange="toggleRolePage('${role}','${p}',this)" style="width:18px;height:18px;cursor:pointer">
+<span style="font-weight:600">${PNAME[p]}</span>
+</label>
+`).join('')}
+</div>
+</div>
+
+<div>
+<div style="font-size:14px;font-weight:700;color:var(--mut);margin-bottom:10px">🛠️ ما يمكنه تنفيذه</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+${Object.entries(CAP_DEFS).map(([k,d])=>{
+const isChecked=capFor(role,k);
+return `
+<div class="mod-row" style="padding:12px;background:var(--w);border:2px solid var(--line);border-radius:10px">
+<div style="flex:1">
+<div style="font-weight:700;font-size:14px">${d.label}</div>
+</div>
+<label class="switch" style="flex-shrink:0">
+<input type="checkbox" ${isChecked?'checked':''} onchange="toggleRoleCap('${role}','${k}',this)">
+<span class="slider"></span>
+</label>
+</div>
+`;
+}).join('')}
+</div>
+</div>
 </div>`;
-}).join('')+'<div class="row mt"><button class="btn full" onclick="saveRolePerms()">💾 حفظ صلاحيات الأدوار</button></div>';
+});
+
+html+=`<button class="btn full" onclick="saveRolePerms()" style="margin-top:20px;padding:14px;font-size:16px">💾 حفظ صلاحيات الأدوار</button>`;
+
+box.innerHTML=html;
 }
+
 function toggleRolePage(role,p,el){
 normalizeRoles();
-const r=S.roles[role];if(!r)return;
+const r=S.roles[role];
+if(!r)return;
 const i=r.perms.indexOf(p);
-if(el.checked){if(i<0)r.perms.push(p);}
-else if(i>=0)r.perms.splice(i,1);
+if(el.checked){
+if(i<0)r.perms.push(p);
+} else if(i>=0){
+r.perms.splice(i,1);
 }
+}
+
 function toggleRoleCap(role,k,el){
 normalizeRoles();
-const r=S.roles[role];if(!r)return;
-r.caps=r.caps||{};r.caps[k]=el.checked;
+const r=S.roles[role];
+if(!r)return;
+r.caps=r.caps||{};
+r.caps[k]=el.checked;
 }
+
 async function saveRolePerms(){
 normalizeRoles();
 addLog('setting','تعديل صلاحيات الأدوار');
-saveLocal();renderRolePerms();buildNav();
-pendingLocal=true;const ok=await pushToCloud();
+saveLocal();
+renderRolePerms();
+buildNav();
+pendingLocal=true;
+const ok=await pushToCloud();
 toast(ok?'تم حفظ صلاحيات الأدوار ✔':'محلياً فقط',ok?'success':'warn');
 }
+
 function applyFeatureVisibility(){
 document.querySelectorAll('[data-feat-btn]').forEach(el=>{
 const k=el.getAttribute('data-feat-btn');
@@ -564,7 +615,7 @@ const st={};
 MFG_CARDS.forEach(k=>{
 const card=document.getElementById('card_'+k);if(!card)return;
 card.classList.toggle('collapsed',c);
-const b=document.getElementById('tg_'+k);if(b)b.textContent=c?'▶ فتح':'▼ طي';
+const b=document.getElementById('tg_'+key);if(b)b.textContent=c?'▶ فتح':'▼ طي';
 st[k]=c;
 });
 localStorage.setItem(MFG_KEY,JSON.stringify(st));
@@ -764,6 +815,7 @@ const smb=$('saveModelBtn');if(smb)smb.textContent='💾 حفظ الموديل';
 renderSizeRows({'S':5,'M':10,'L':5});
 calc();
 }
+
 async function saveModel(){
 if(!can('manufacturing')||!cap('mfgEdit'))return toast('ليس لديك صلاحية','error');
 const mn=$('mName');
@@ -1606,7 +1658,7 @@ r.readAsText(f);
 }
 function resetAll(){if(!confirm('مسح الكل؟')||!confirm('تأكيد أخير؟'))return;localStorage.removeItem(KEY);localStorage.removeItem(LOGO_KEY);localStorage.removeItem(SNAP_KEY);localStorage.removeItem(PENDING_KEY);safeStorage.clear(true);location.reload();}
 
-/* ==== منطقة الخطر ==== */
+/* ==== منطقة الخطر - مُصلح ==== */
 function renderSnaps(){
 const box=$('localSnaps');if(!box)return;
 const s=getSnaps();
@@ -1618,17 +1670,85 @@ if(!confirm('استرجاع هذه النسخة؟ سيتم استبدال الب
 S=migrate(JSON.parse(s.data));normalizeRoles();saveLocal();applyStore();refresh();pushToCloud();
 toast('تم الاسترجاع ✔');
 }
+
+/* ==== منطقة الخطر - حذف كل البيانات نهائياً ==== */
 async function dangerReset(){
 if(!cap('backup'))return toast('ليس لديك صلاحية','error');
-if(!confirm('⚠️ تحذير: سيتم حذف كل بيانات التطبيق من هذا الجهاز!\nتشمل: الموديلات، الفواتير، الموردين، العملاء، الإعدادات.\nهل أنت متأكد؟'))return;
-if(!confirm('تأكيد أخير: سيُتم تنزيل نسخة استرداد تلقائياً قبل الحذف.\nمتابعة؟'))return;
+
+if(!confirm('⚠️ تحذير خطير!\n\nسيتم حذف كل البيانات نهائياً:\n• الموديلات\n• الفواتير\n• الموردين\n• العملاء\n• الشحن\n• الإعدادات\n\nهل أنت متأكد 100%؟'))return;
+
+if(!confirm('⚠️ تأكيد أخير!\n\nسيتم تنزيل نسخة استرداد تلقائياً.\nلا يمكن التراجع بعد هذه النقطة!\n\nمتابعة الحذف؟'))return;
+
+// 1. إنشاء نسخة استرداد
+try {
 createSnapshot('نسخة استرداد قبل المسح — '+new Date().toLocaleString('ar-EG'));
 exportBackup();
-await new Promise(r=>setTimeout(r,1200));
-localStorage.removeItem(KEY);localStorage.removeItem(LOGO_KEY);localStorage.removeItem(PENDING_KEY);
-localStorage.removeItem(ATT);localStorage.removeItem(LOCK);
-safeStorage.clear(true);
+await new Promise(r=>setTimeout(r,1500));
+} catch(e) {
+console.warn('فشل إنشاء النسخة الاحتياطية', e);
+}
+
+// 2. حذف جميع مفاتيح localStorage
+const allKeys=[
+KEY,LOGO_KEY,SNAP_KEY,PENDING_KEY,AUTO_KEY,MFG_KEY,
+ATT,LOCK,SESS,
+'settingsAccordionState',
+'me_last_backup',
+...OLD
+];
+
+allKeys.forEach(k=>{
+try{localStorage.removeItem(k);}catch(e){}
+});
+
+// 3. مسح sessionStorage
+try{sessionStorage.clear();}catch(e){}
+
+// 4. حذف البيانات من Supabase (إن وجدت)
+if(sb && navigator.onLine){
+try{
+setSyncBadge('syncing');
+
+// حذف من جدول store_data
+await sb.from('store_data').delete().eq('store_id','default');
+
+// حذف النسخ الاحتياطية من Storage
+try{
+const {data:files}=await sb.storage.from('backups').list();
+if(files && files.length){
+const paths=files.map(f=>f.name);
+await sb.storage.from('backups').remove(paths);
+}
+}catch(e){
+console.warn('فشل حذف النسخ السحابية',e);
+}
+
+setSyncBadge('synced');
+}catch(e){
+console.error('فشل الحذف من السحابة:',e);
+toast('تم الحذف محلياً فقط — فشل الحذف من السحابة','warn');
+}
+}
+
+// 5. إعادة تعيين الحالة
+S=freshState();
+pendingQueue=[];
+pendingLocal=false;
+
+// 6. حفظ الحالة الفارغة
+saveLocal();
+
+toast('✅ تم حذف كل البيانات بنجاح','success');
+
+// 7. إعادة التحميل بعد تأخير
+setTimeout(()=>{
 location.reload();
+},1000);
+}
+
+/* ==== دالة بديلة لحذف كل البيانات ==== */
+async function deleteAllData(){
+await dangerReset();
 }
 
 /* ==== الدخول ==== */
