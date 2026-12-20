@@ -447,20 +447,37 @@ addLog('setting','تغيير '+k);
 saveLocal();applyStore();renderSettings();
 pendingLocal=true;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushToCloud(),200);
 }
-function renderSettings(){
-const s=S.settings;
-const stN=$('stName');if(stN)stN.value=s.storeName;
-const stC=$('stCur');if(stC)stC.value=s.currency;
-document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
-const sp=$('secPin');if(sp)sp.value=s.pin||'';
-const si=$('secIdle');if(si)si.value=s.idleMin||10;
-const oc=$('optCloudImg');if(oc)oc.checked=!!s.cloudImages;
-const oa=$('optAutoSave');if(oa)oa.checked=s.autoSave!==false;
-renderUiConfig();renderAdmin();renderSnaps();renderRolePerms();
-loadCloudBackups();
-const bk=$('secBackup');if(bk)bk.style.display=cap('backup')?'':'none';
-const dg=$('secDanger');if(dg)dg.style.display=cap('backup')?'':'none';
-setTimeout(restoreAccordionStates,100);
+/* ==== القوائم والمزايا - مُصلح ==== */
+function renderUiConfig(){
+  const ui=S.settings.ui||{pages:{},features:{}};
+  
+  const pt=$('pagesToggles');
+  if(pt){
+    pt.innerHTML=PAGES.filter(p=>p!=='settings').map(p=>{
+      const visible=!pageHidden(p);
+      return `<div class="mod-row">
+        <div class="grow"><b>${PNAME[p]}</b></div>
+        <label class="switch">
+          <input type="checkbox" data-page="${p}" ${visible?'checked':''}>
+          <span class="slider"></span>
+        </label>
+      </div>`;
+    }).join('');
+  }
+  
+  const ft=$('featuresToggles');
+  if(ft){
+    ft.innerHTML=Object.entries(FEATURES).map(([k,f])=>{
+      const on=feat(k);
+      return `<div class="mod-row">
+        <div class="grow"><b>${f.label}</b></div>
+        <label class="switch">
+          <input type="checkbox" data-feat="${k}" ${on?'checked':''}>
+          <span class="slider"></span>
+        </label>
+      </div>`;
+    }).join('');
+  }
 }
 async function saveStore(){
 const stN=$('stName');if(stN)S.settings.storeName=stN.value.trim()||'Miss Egypt';
