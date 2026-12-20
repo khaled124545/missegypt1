@@ -152,7 +152,7 @@ function visiblePages(){
 
 function setSyncBadge(st){const el=$('syncState');if(!el)return;const m={synced:['✅ متزامن','synced'],syncing:['⏳ جاري...','syncing'],error:['⚠️ خطأ','error'],offline:['📴 غير متصل','offline'],pending:['📤 معلق...','syncing']};const [t,c]=m[st]||m.offline;el.textContent=t;el.className='sync-badge '+c;}
 function toast(msg,type='success'){const d=document.createElement('div');d.className='toast '+type;d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
-function showErr(t){const e=$('lgErr');e.textContent=t;e.classList.remove('hidden');}
+function showErr(t){const e=$('lgErr');if(e){e.textContent=t;e.classList.remove('hidden');}}
 function rawSha256(str){
   const utf8=new TextEncoder().encode(str);
   const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
@@ -315,6 +315,7 @@ function addPending(type,payload){
 }
 function updateOfflineBanner(){
   const b=$('offlineBanner');
+  if(!b)return;
   const isOff=!navigator.onLine||pendingQueue.length>0;
   b.classList.toggle('on',isOff);
   if(pendingQueue.length>0&&navigator.onLine){
@@ -414,7 +415,8 @@ function applyStore(){
   document.body.className='theme-'+th;
   document.documentElement.style.setProperty('--ff',s.font==='system'?'system-ui,sans-serif':`'${s.font}',system-ui,sans-serif`);
   const brand=`${s.logo?`<img class="logo" src="${resolveImg(s.logo)}">`:''}<span>${esc(s.storeName)}</span>`;
-  $('lgBrand').innerHTML=brand;$('hBrand').innerHTML=brand;
+  const lgBrand=$('lgBrand');if(lgBrand)lgBrand.innerHTML=brand;
+  const hBrand=$('hBrand');if(hBrand)hBrand.innerHTML=brand;
   document.title=s.storeName;
 }
 function setS(k,v){
@@ -423,173 +425,6 @@ function setS(k,v){
   addLog('setting','تغيير '+k);
   saveLocal();applyStore();renderSettings();
   pendingLocal=true;clearTimeout(pushTimer);pushTimer=setTimeout(()=>pushToCloud(),200);
-}
-function renderSettings(){
-  const s=S.settings;
-  $('stName').value=s.storeName;$('stCur').value=s.currency;
-  document.querySelectorAll('#themeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.t===s.theme));
-  $('secPin').value=s.pin||'';$('secIdle').value=s.idleMin||10;
-  $('optCloudImg').checked=!!s.cloudImages;
-  $('optAutoSave').checked=s.autoSave!==false;
-  renderUiConfig();renderAdmin();renderSnaps();renderRolePerms();
-  loadCloudBackups();
-  const bk=$('secBackup');if(bk)bk.style.display=cap('backup')?'':'none';
-  const dg=$('secDanger');if(dg)dg.style.display=cap('backup')?'':'none';
-  setTimeout(restoreAccordionStates,100);
-}
-async function saveStore(){
-  S.settings.storeName=$('stName').value.trim()||'Miss Egypt';
-  S.settings.currency=$('stCur').value.trim()||'ج';
-  addLog('setting','تعديل إعدادات المتجر');
-  saveLocal();applyStore();pendingLocal=true;
-  const ok=await pushToCloud();
-  toast(ok?'تم الحفظ ✔':'تم الحفظ محلياً فقط',ok?'success':'warn');
-}
-$('stLogo').onchange=async e=>{
-  const f=e.target.files[0];
-  if(!f)return;
-  compress(f,180,async d=>{
-    let finalLogo=d;
-    if(S.settings.cloudImages&&sb){finalLogo=await uploadImageCloud(d,'logo');}
-    S.settings.logo=finalLogo;
-    if(!finalLogo.startsWith('cloud:'))localStorage.setItem(LOGO_KEY,finalLogo);
-    addLog('setting','شعار جديد');saveLocal();applyStore();
-    pendingLocal=true;const ok=await pushToCloud();
-    toast(ok?'تم حفظ الشعار ✔':'محلياً فقط',ok?'success':'warn');
-  });
-  e.target.value='';
-};
-
-/* ==== القوائم والمزايا ==== */
-function renderUiConfig(){
-  const ui=S.settings.ui||{pages:{},features:{}};
-  $('pagesToggles').innerHTML=PAGES.filter(p=>p!=='settings').map(p=>{
-    const visible=!pageHidden(p);
-    return `<div class="mod-row">
-      <div class="grow"><b>${PNAME[p]}</b></div>
-      <label class="switch"><input type="checkbox" data-page="${p}" ${visible?'checked':''}><span></span></label>
-    </div>`;
-  }).join('');
-  $('featuresToggles').innerHTML=Object.entries(FEATURES).map(([k,f])=>{
-    const on=feat(k);
-    return `<div class="mod-row">
-      <div class="grow"><b>${f.label}</b></div>
-      <label class="switch"><input type="checkbox" data-feat="${k}" ${on?'checked':''}><span></span></label>
-    </div>`;
-  }).join('');
-}
-async function saveUiConfig(){
-  const ui={pages:{},features:{}};
-  document.querySelectorAll('#pagesToggles input[data-page]').forEach(c=>{ui.pages[c.dataset.page]=c.checked;});
-  document.querySelectorAll('#featuresToggles input[data-feat]').forEach(c=>{ui.features[c.dataset.feat]=c.checked;});
-  S.settings.ui=ui;
-  addLog('setting','تعديل العرض والقوائم');
-  saveLocal();
-  if(me){
-    const current=document.querySelector('.page.on')?.id?.replace('pg-','')||'dashboard';
-    buildNav();
-    showPage(visiblePages().includes(current)?current:(visiblePages()[0]||'dashboard'));
-  }
-  applyFeatureVisibility();
-  pendingLocal=true;
-  const ok=await pushToCloud();
-  toast(ok?'تم حفظ إعدادات العرض ✔':'محلياً فقط',ok?'success':'warn');
-}
-
-/* ==== صلاحيات الأدوار ==== */
-function renderRolePerms(){
-  const box=$('rolePermsBox');if(!box)return;
-  box.innerHTML=['editor','viewer'].map(role=>{
-    const r=S.roles[role]||{};
-    const perms=Array.isArray(r.perms)?r.perms:[];
-    return `<div style="margin-bottom:16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--f)">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <div style="font-weight:800;color:var(--b)">${role==='editor'?'✏️':'👁️'} ${esc(r.name||role)}</div>
-        <span class="chip xs muted" style="font-size:10px">تحكم كامل بما يراه ويفعله</span>
-      </div>
-      <div style="font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px">📄 الصفحات التي يفتحها</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
-        ${PAGES.filter(p=>p!=='settings').map(p=>`<label style="display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;background:var(--w)"><input type="checkbox" ${perms.includes(p)?'checked':''} onchange="toggleRolePage('${role}','${p}',this)"> ${PNAME[p]}</label>`).join('')}
-      </div>
-      <div style="font-size:12px;font-weight:700;color:var(--mut);margin-bottom:6px">🛠️ ما يمكنه تنفيذه</div>
-      ${Object.entries(CAP_DEFS).map(([k,d])=>`<div class="mod-row">
-        <div class="grow"><b>${d.label}</b></div>
-        <label class="switch"><input type="checkbox" ${capFor(role,k)?'checked':''} onchange="toggleRoleCap('${role}','${k}',this)"><span></span></label>
-      </div>`).join('')}
-    </div>`;
-  }).join('')+'<div class="row mt"><button class="btn full" onclick="saveRolePerms()">💾 حفظ صلاحيات الأدوار</button></div>';
-}
-function toggleRolePage(role,p,el){
-  normalizeRoles();
-  const r=S.roles[role];if(!r)return;
-  const i=r.perms.indexOf(p);
-  if(el.checked){if(i<0)r.perms.push(p);}
-  else if(i>=0)r.perms.splice(i,1);
-}
-function toggleRoleCap(role,k,el){
-  normalizeRoles();
-  const r=S.roles[role];if(!r)return;
-  r.caps=r.caps||{};r.caps[k]=el.checked;
-}
-async function saveRolePerms(){
-  normalizeRoles();
-  addLog('setting','تعديل صلاحيات الأدوار');
-  saveLocal();renderRolePerms();buildNav();
-  pendingLocal=true;const ok=await pushToCloud();
-  toast(ok?'تم حفظ صلاحيات الأدوار ✔':'محلياً فقط',ok?'success':'warn');
-}
-function applyFeatureVisibility(){
-  document.querySelectorAll('[data-feat-btn]').forEach(el=>{
-    const k=el.getAttribute('data-feat-btn');
-    el.style.display=feat(k)?'':'none';
-  });
-}
-
-/* ==== لوحة التحكم ==== */
-function renderDashboard(){
-  const today_=today();
-  const todaySales=S.sales.filter(s=>s.date===today_);
-  const todayRev=todaySales.reduce((a,s)=>a+s.qty*s.price*(1-(s.disc||0)/100),0);
-  const totalDue=S.suppliers.reduce((a,s)=>a+Math.max(0,owed(s.id)),0);
-  const wh=S.models.reduce((a,m)=>a+inWh(m),0);
-  const activeModels=S.models.filter(m=>m.stage!=='fin').length;
-  const pendingShips=S.shipments.filter(x=>x.status!=='delivered').length;
-  $('dashKpis').innerHTML=[
-    ['مبيعات اليوم',money(todayRev)],['الفواتير اليوم',todaySales.length],
-    ['بالمخزن',wh],['عند الموردين',S.models.reduce((a,m)=>a+atSup(m),0)],
-    ['مستحق للموردين',money(totalDue)],['موديلات قيد التنفيذ',activeModels],
-    ['طلبات شحن معلقة',pendingShips],['إجمالي الموديلات',S.models.length]
-  ].map(([l,v])=>`<div class="kpi">${l}<b>${v}</b></div>`).join('');
-  const days={};S.sales.forEach(s=>days[s.date]=(days[s.date]||0)+s.qty*s.price*(1-(s.disc||0)/100));
-  const last7=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.toLocaleDateString('en-CA');last7.push(k);}
-  if(window.Chart){if(dashChart)dashChart.destroy();dashChart=new Chart($('dashChart'),{type:'line',data:{labels:last7.map(d=>d.slice(5)),datasets:[{label:'المبيعات',data:last7.map(d=>days[d]||0),borderColor:'#7a1f3d',backgroundColor:'rgba(122,31,61,.15)',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}});}
-  const lowStock=[];S.models.forEach(m=>{Object.entries(mSizes(m)).forEach(([s,q])=>{const st=sizeStock(m,s);if(st>0&&st<=2)lowStock.push(`${m.name} [${s}]: ${st}`);});});
-  const outStock=[];S.models.forEach(m=>{Object.entries(mSizes(m)).forEach(([s,q])=>{if(sizeStock(m,s)<=0&&q>0)outStock.push(`${m.name} [${s}]`);});});
-  const nearDue=S.models.filter(m=>m.stage!=='fin'&&m.due&&m.due>=today_&&m.due<=new Date(Date.now()+3*86400000).toLocaleDateString('en-CA'));
-  let alerts='';
-  if(lowStock.length)alerts+=`<div class="ev"><div class="evi">⚠️</div><div class="grow"><b>مخزون منخفض</b><div class="muted sm">${lowStock.slice(0,5).join('، ')}</div></div></div>`;
-  if(outStock.length)alerts+=`<div class="ev"><div class="evi">🚫</div><div class="grow"><b>نفد المخزون</b><div class="muted sm">${outStock.slice(0,5).join('، ')}</div></div></div>`;
-  if(nearDue.length)alerts+=`<div class="ev"><div class="evi">⏰</div><div class="grow"><b>تسليم قريب</b><div class="muted sm">${nearDue.map(m=>`${m.name} (${m.due})`).join('، ')}</div></div></div>`;
-  $('dashAlerts').innerHTML=alerts||empty('لا تنبيهات ✅');
-  $('dashActivity').innerHTML=S.logs.slice(0,6).map(l=>`<div class="ev"><div class="evi">${ICON[l.type]||'📝'}</div><div class="grow"><b>${esc(l.action)}</b><div class="muted sm">${esc(l.details)}</div><div class="muted sm">${esc(l.user)} · ${esc(l.t)}</div></div></div>`).join('')||empty('لا نشاط');
-}
-
-/* ==== تحديث ==== */
-function refresh(){
-  const keepR=$('rMod').value, keepS=$('sMod').value;
-  $('sMod').innerHTML=S.models.map(m=>`<option value="${m.id}">${esc(m.name)} (${inWh(m)})</option>`).join('')||'<option value="">— لا يوجد —</option>';
-  $('rMod').innerHTML=S.models.length?S.models.map(m=>`<option value="${m.id}">${esc(m.name)} — ${m.sid?esc(sName(m.sid)):'ورشتي'} (${m.sid?atSup(m):inWh(m)})</option>`).join(''):'<option value="">— لا يوجد —</option>';
-  if(keepS)$('sMod').value=keepS;
-  if(keepR)$('rMod').value=keepR;
-  fillSellers();fillPrice();fillSizeOptions();supplyInfo();calc();
-  $('stockTbl').innerHTML=stockTable();
-  renderModels();renderSupRecs();renderSuppliers();renderSales();
-  renderReports();renderFabrics();renderCustomers();renderShipments();
-  if(document.getElementById('pg-dashboard').classList.contains('on'))renderDashboard();
-  if(document.getElementById('pg-logs').classList.contains('on'))renderLogs();
-  if(document.getElementById('pg-offers').classList.contains('on')){renderCoupons();renderCatalogPreview();}
-  if(me&&me.role==='admin')renderAdmin();
-  applyFeatureVisibility();
 }
 
 /* ==== تخزين آمن (للموبايل والوضع الخاص) ==== */
@@ -748,7 +583,6 @@ async function init(){
     if(rDate) rDate.value = today();
     if(sDate) sDate.value = today();
     
-    // فحص آمن للجلسة
     const sessUser = safeStorage.get(SESS, true);
     const u = sessUser ? S.users.find(x => x.username === sessUser) : null;
     
@@ -808,105 +642,39 @@ async function init(){
     });
     
     setTimeout(()=> autoCloudBackup(), 5000);
+    
+    // ربط رفع الشعار بشكل آمن
+    const stLogoEl = document.getElementById('stLogo');
+    if (stLogoEl) {
+      stLogoEl.onchange = async e => {
+        const f = e.target.files[0];
+        if (!f) return;
+        compress(f, 180, async d => {
+          let finalLogo = d;
+          if (S.settings.cloudImages && sb) {
+            finalLogo = await uploadImageCloud(d, 'logo');
+          }
+          S.settings.logo = finalLogo;
+          if (!finalLogo.startsWith('cloud:')) {
+            safeStorage.set(LOGO_KEY, finalLogo);
+          }
+          addLog('setting', 'شعار جديد');
+          saveLocal();
+          applyStore();
+          pendingLocal = true;
+          const ok = await pushToCloud();
+          toast(ok ? 'تم حفظ الشعار ✔' : 'محلياً فقط', ok ? 'success' : 'warn');
+        });
+        e.target.value = '';
+      };
+    }
+    
   } catch(err){
     console.error('Initialization error:', err);
     const loginEl = document.getElementById('login');
     if(loginEl) loginEl.classList.remove('hidden');
   }
 }
-
-/* ==== النسخ الاحتياطي والاستيراد ==== */
-function exportBackup() {
-  try {
-    const backup = {
-      version: '20.2',
-      timestamp: new Date().toISOString(),
-      data: S
-    };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `miss-egypt-backup-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('تم تنزيل النسخة الاحتياطية ✔', 'success');
-  } catch (e) {
-    console.error(e);
-    toast('فشل إنشاء النسخة الاحتياطية', 'error');
-  }
-}
-
-async function importBackup(file) {
-  if (!file) return;
-  try {
-    const text = await file.text();
-    const parsed = JSON.parse(text);
-    const data = parsed.data || parsed;
-
-    if (!data || typeof data !== 'object' || !Array.isArray(data.users)) {
-      toast('ملف النسخة الاحتياطية غير صالح', 'error');
-      return;
-    }
-
-    if (!confirm('⚠️ سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكد؟')) return;
-
-    data.users.forEach(u => {
-      if (u.username === 'admin' && !u.hash) {
-        u.hash = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
-      }
-    });
-
-    S = migrate(data);
-    normalizeRoles();
-    saveLocal();
-
-    if (navigator.onLine && window.sb) {
-      try { await pushToCloud(); } catch (e) { console.warn('فشل الرفع السحابي', e); }
-    }
-
-    toast('تم استيراد النسخة الاحتياطية بنجاح ✔', 'success');
-    setTimeout(() => location.reload(), 800);
-  } catch (err) {
-    console.error('خطأ في الاستيراد:', err);
-    toast('فشل الاستيراد: تأكد من صحة الملف', 'error');
-  }
-}
-
-async function loadCloudBackups(){
-  const box=$('cloudSnaps');if(!box)return;
-  if(!sb){box.innerHTML=empty('لا يوجد اتصال');return;}
-  try{
-    box.innerHTML='<div class="muted sm">جارٍ التحميل...</div>';
-    const {data,error}=await sb.storage.from('backups').list('',{limit:30,sortBy:{column:'created_at',order:'desc'}});
-    if(error)throw error;
-    const files=(data||[]).filter(f=>f.name.endsWith('.json'));
-    box.innerHTML=files.length?files.map(f=>`<div class="ev">
-      <div class="evi">☁️</div>
-      <div class="grow"><b>${esc(f.name)}</b><div class="muted sm">${(f.metadata?.size/1024||0).toFixed(1)} KB · ${new Date(f.created_at).toLocaleString('ar-EG')}</div></div>
-      ${cap('backup')?`<button class="btn sm gh" onclick="restoreCloudBackup('${esc(f.name)}')">استعادة</button>`:''}
-    </div>`).join(''):empty('لا نسخ سحابية');
-  }catch(e){console.error(e);box.innerHTML=empty('فشل تحميل القائمة');}
-}
-
-// ربط الأزرار تلقائياً عند تحميل الصفحة
-document.addEventListener('DOMContentLoaded', () => {
-  const importBtn = Array.from(document.querySelectorAll('button')).find(b =>
-    b.textContent.includes('استيراد')
-  );
-  if (importBtn) {
-    importBtn.onclick = () => {
-      const inp = document.createElement('input');
-      inp.type = 'file';
-      inp.accept = '.json,application/json';
-      inp.onchange = (e) => {
-        const file = e.target.files[0];
-        if (file) importBackup(file);
-      };
-      inp.click();
-    };
-  }
-});
 
 /* ==== حل مشكلة الكاش ==== */
 (function(){
