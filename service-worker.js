@@ -1,4 +1,4 @@
-var C='me-v20261217';
+var C='me-v20261222';
 self.addEventListener('install',function(e){self.skipWaiting()});
 self.addEventListener('activate',function(e){
   e.waitUntil(
