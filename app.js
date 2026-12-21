@@ -930,19 +930,7 @@ const paidTo=sid=>S.wallet.filter(w=>w.sid===sid).reduce((a,w)=>a+(w.type==='dep
 const owed=sid=>earned(sid)-paidTo(sid);
 const modelsOfSup=sid=>S.models.filter(m=>KS.some(k=>bSid(m,k)===sid));
 const modelsOfSupAny=sid=>allModels().filter(m=>KS.some(k=>bSid(m,k)===sid));
-/* ==== إحصائيات توريد المورد ==== */
-function supplierSupplyStats(sid){
-const wsModels=S.models.filter(m=>m.sid===sid);
-let supplied=0,remaining=0,total=0;
-wsModels.forEach(m=>{
-const t=modelTotal(m);
-const d=Math.min(t,recsOf(m.id));
-total+=t;
-supplied+=d;
-remaining+=Math.max(0,t-d);
-});
-return {total,supplied,remaining,wsCount:wsModels.length};
-}
+
 /* ==== التحقق والترحيل ==== */
 function validate(){
 for(const r of S.rec){if(!(r.qty>0))return 'كمية التوريد لازم أكبر من صفر';const m=modelOf(r.mid);if(!m)return 'موديل غير موجود';if(!m.sid)return 'الموديل ورشتك';}
@@ -1467,9 +1455,11 @@ const m=modelAny(r.mid);
 const sizesTxt=Object.entries(r.sizes||{}).map(([s,q])=>`${s}:${q}`).join(' · ');
 const img=m&&m.img?resolveImg(m.img):'';
 const thumbHtml=img?`<img class="sup-rec-thumb" src="${img}" loading="lazy">`:`<div class="sup-rec-thumb ph">📦</div>`;
-return `<div class="sup-rec-item">${thumbHtml}<div class="grow"><b>${esc(mName(r.mid))}</b>${sizesTxt?`<div class="muted sm">${sizesTxt}</div>`:''}<div class="muted sm">${esc(r.date)}</div></div><span class="chip ok">${r.qty}</span><button class="btn sm wa" onclick="waSupply(${r.id})" title="إرسال عبر واتساب">📱</button>${cap('del')?`<button class="ib del" onclick="delRec(${r.id})">🗑️</button>`:''}</div>`;
+return `<div class="sup-rec-item">${thumbHtml}<div class="grow"><b>${esc(mName(r.mid))}</b>${sizesTxt?`<div class="muted sm">${sizesTxt}</div>`:''}<div class="muted sm">${esc(r.date)}</div></div><span class="chip ok">${r.qty}</span>${cap('del')?`<button class="ib del" onclick="delRec(${r.id})">🗑️</button>`:''}</div>`;
 }).join('');
 }
+const stockTable=()=>S.models.length?tbl(['الموديل','الإجمالي','موصّل','عند المورد','بالمخزن','المباع'],S.models.map(m=>[esc(m.name),modelTotal(m),delivered(m),atSup(m),inWh(m),sold(m)])):empty('لا يوجد');
+
 /* ==== Suppliers ==== */
 function renderSuppliers(){
 const sl=$('supList');if(!sl)return;
@@ -1478,7 +1468,6 @@ sl.innerHTML=S.suppliers.map(s=>{
 const ow=owed(s.id),t=sType(s),rating=s.rating||0;
 const stars=feat('supplierRating')?('⭐'.repeat(Math.round(rating))||'—'):'';
 const supModels=modelsOfSupAny(s.id).filter(m=>!m.deletedAt);
-const stats=supplierSupplyStats(s.id);
 const maxThumbs=5;
 const clickable=cap('mfgEdit');
 const thumbsHtml=supModels.slice(0,maxThumbs).map(m=>{
@@ -1488,16 +1477,10 @@ return img?`<img class="st-thumb" src="${img}" loading="lazy"${onclickAttr} titl
 }).join('');
 const moreHtml=supModels.length>maxThumbs?`<span class="st-more">+${supModels.length-maxThumbs} أخرى</span>`:'';
 const thumbsSection=supModels.length?`<div class="supplier-thumbs">${thumbsHtml}${moreHtml}</div>`:'';
-const remColor=stats.remaining>0?'#dc2626':'#15803d';
 return `<div class="item">
-<div class="ihead"><div class="avatar">${esc(s.name.charAt(0))}</div><div class="grow"><b>${esc(s.name)}</b><div class="muted sm">${TICON[t]} ${TYPES[t]} · ${esc(s.phone||'—')} · الموديلات: ${supModels.length}</div>${stars?`<div class="muted sm">${stars}</div>`:''}</div><span class="chip ${ow>=0?'warn':'ok'}">${ow>=0?'له '+money(ow):'دفعنا '+money(-ow)}</span></div>
+<div class="ihead"><div class="avatar">${esc(s.name.charAt(0))}</div><div class="grow"><b>${esc(s.name)}</b><div class="muted sm">${TICON[t]} ${TYPES[t]} · ${esc(s.phone||'—')}</div>${stars?`<div class="muted sm">${stars}</div>`:''}</div><span class="chip ${ow>=0?'warn':'ok'}">${ow>=0?'له '+money(ow):'دفعنا '+money(-ow)}</span></div>
 ${thumbsSection}
-<div class="mstats">
-<div><small>المستحق</small><b>${money(earned(s.id))}</b></div>
-<div><small>المدفوع</small><b>${money(paidTo(s.id))}</b></div>
-<div><small style="color:#15803d;font-weight:700">تم توريده لنا ✅</small><b style="color:#15803d;font-weight:800;font-size:20px">${stats.supplied}</b></div>
-<div><small style="color:${remColor};font-weight:700">المتبقي للتوريد</small><b style="color:${remColor};font-weight:800;font-size:20px">${stats.remaining>0?'🔴 '+stats.remaining:'✅ 0'}</b></div>
-</div>
+<div class="mstats"><div><small>المستحق</small><b>${money(earned(s.id))}</b></div><div><small>المدفوع</small><b>${money(paidTo(s.id))}</b></div><div><small>الموديلات</small><b>${supModels.length}</b></div></div>
 <div class="acts">
 ${cap('supEdit')?`<button class="btn sm gh" onclick="walletForm(null,${s.id})">💰 دفعة</button><button class="btn sm gh" onclick="showSupplierPayments(${s.id})">📋 الدفعات</button>`:''}
 <button class="btn sm gh" data-feat-btn="supplierStatement" onclick="supplierStatement(${s.id})">📄 كشف</button>
@@ -1510,8 +1493,6 @@ ${cap('del')?`<button class="btn sm del" onclick="delSupplier(${s.id})">🗑️<
 }).join('');
 applyFeatureVisibility();
 }
-
-
 function supplierForm(id){
 if(!cap('supEdit'))return toast('ليس لديك صلاحية','error');
 const s=id?supOf(id):null;
@@ -1542,36 +1523,13 @@ if(ok){toast('تم حذف المورد ✔');showUndoBar('تم حذف '+s.name,a
 function supplierStatement(sid){
 const s=supOf(sid);if(!s)return;
 const models=modelsOfSupAny(sid);
-const stats=supplierSupplyStats(sid);
-const seen=new Set();
 const lines=models.flatMap(m=>{
 const img=m.img?resolveImg(m.img):'';
 const thumb=img?`<img class="sup-statement-thumb" src="${img}">`:`<span class="sup-statement-thumb ph">👗</span>`;
-const req=modelTotal(m);
-const del=m.sid===sid?Math.min(req,recsOf(m.id)):req;
-const rem=m.sid===sid?Math.max(0,req-del):0;
-return KS.filter(k=>bSid(m,k)===sid).map(k=>{
-const first=!seen.has(m.id);
-if(first)seen.add(m.id);
-const delHtml=m.sid===sid?(first?`<span style="color:#15803d;font-weight:700">✅ ${del}</span>`:''):`<span class="muted">—</span>`;
-const remHtml=m.sid===sid?(first?(rem>0?`<span style="color:#dc2626;font-weight:700">🔴 ${rem}</span>`:`<span style="color:#15803d;font-weight:700">✅ 0</span>`):''):`<span class="muted">—</span>`;
-return [thumb+esc(m.name)+(m.deletedAt?' (محذوف)':''),BLK[k].label,first?req:'',delHtml,remHtml,money(blkTot(m,k))];
-});
+return KS.filter(k=>bSid(m,k)===sid).map(k=>[thumb+esc(m.name)+(m.deletedAt?' (محذوف)':''),BLK[k].label,money(blkTot(m,k))]);
 });
 const wallets=S.wallet.filter(w=>w.sid===sid);
-const remColor=stats.remaining>0?'#dc2626':'#15803d';
-const html=`<h3>${esc(s.name)} — ${TYPES[sType(s)]}</h3>
-<div class="kpis">
-<div class="kpi" style="background:linear-gradient(135deg,#15803d,#14532d)">تم توريده لنا ✅<b>${stats.supplied} قطعة</b></div>
-<div class="kpi" style="background:linear-gradient(135deg,${stats.remaining>0?'#dc2626,#991b1b':'#15803d,#14532d'})">المتبقي للتوريد<b style="color:${stats.remaining>0?'#fff':'#fff'}">${stats.remaining>0?'🔴 '+stats.remaining:'✅ 0'}</b></div>
-</div>
-<div class="kpis">
-<div class="kpi">المستحق<b>${money(earned(sid))}</b></div>
-<div class="kpi">المدفوع<b>${money(paidTo(sid))}</b></div>
-<div class="kpi">المتبقي مالياً<b>${money(owed(sid))}</b></div>
-</div>
-${lines.length?`<h4 class="sub">البنود (تشمل الموديلات المحذوفة)</h4>`+tbl(['الموديل','البند','المطلوب','تم توريده ✅','المتبقي 🔴','المبلغ'],lines):''}
-${wallets.length?`<h4 class="sub">الدفعات</h4>`+tbl(['التاريخ','النوع','المبلغ','ملاحظة'],wallets.sort(byDate).map(w=>[esc(w.date),w.type==='deposit'?'دفعة':'استرداد',money(w.amount),esc(w.note||'')])):''}`;
+const html=`<h3>${esc(s.name)} — ${TYPES[sType(s)]}</h3><div class="kpis"><div class="kpi">المستحق<b>${money(earned(sid))}</b></div><div class="kpi">المدفوع<b>${money(paidTo(sid))}</b></div><div class="kpi">المتبقي<b>${money(owed(sid))}</b></div></div>${lines.length?`<h4 class="sub">البنود (تشمل الموديلات المحذوفة)</h4>`+tbl(['الموديل','البند','المبلغ'],lines):''}${wallets.length?`<h4 class="sub">الدفعات</h4>`+tbl(['التاريخ','النوع','المبلغ','ملاحظة'],wallets.sort(byDate).map(w=>[esc(w.date),w.type==='deposit'?'دفعة':'استرداد',money(w.amount),esc(w.note||'')])):''}`;
 openForm('كشف حساب: '+s.name,html,null);
 }
 function purchaseOrder(sid){
@@ -1630,22 +1588,7 @@ const lines=models.flatMap(m=>KS.filter(k=>bSid(m,k)===sid).map(k=>`• ${m.name
 const txt=`*${S.settings.storeName}*\n*${s.name}*\n\nالمستحق: ${money(earned(sid))}\nالمدفوع: ${money(paidTo(sid))}\n*المتبقي: ${money(owed(sid))}*\n\n${lines.slice(0,15).join('\n')}`;
 waSend({ phone: num, text: txt, cardType: 'supplier', cardData: sid });
 }
-/* ==== واتساب سجل التوريد ==== */
-function waSupply(id){
-const r=S.rec.find(x=>x.id===id);
-if(!r)return;
-const m=modelAny(r.mid);
-const sizesTxt=Object.entries(r.sizes||{}).map(([s,q])=>`${s}: ${q}`).join(' · ');
-const phone=(m&&m.sid&&supOf(m.sid)?(supOf(m.sid).phone||''):'').replace(/\D/g,'');
-const txt=`*${S.settings.storeName}*\nتوريد: ${m?.name||mName(r.mid)}\nالكمية: ${r.qty} قطعة\n${sizesTxt?'المقاسات: '+sizesTxt+'\n':''}التاريخ: ${r.date}`;
-waSend({
-phone,
-text: txt,
-cardType: m?'model':null,
-cardData: m||null,
-image: m?.img||null
-});
-}
+
 /* ==== المبيعات ==== */
 function fillPrice(){
 const sM=$('sMod');if(!sM)return;
