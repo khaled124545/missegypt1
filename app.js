@@ -229,7 +229,20 @@ return rawSha256(t);
 }
 function addLog(type,action,details=''){S.logs.unshift({id:Date.now()+Math.random(),type,action,details,user:me?me.username:'-',t:new Date().toLocaleString('ar-EG')});S.logs=S.logs.slice(0,300);}
 function compress(file,max,cb){const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7));};img.src=r.result;};r.readAsDataURL(file);}
-function printHTML(title,html){const pa=$('printArea');if(pa){pa.innerHTML=`<h2>${esc(title)}</h2>`+html;window.print();}}
+
+/* ==== الطباعة المحسّنة (بدون صفحات فارغة) ==== */
+function printHTML(title,html){
+  const pa=$('printArea');
+  if(!pa)return;
+  pa.innerHTML=`<h2>${esc(title)}</h2>`+html;
+  document.body.classList.add('printing');
+  setTimeout(()=>{
+    window.print();
+    setTimeout(()=>document.body.classList.remove('printing'),150);
+  },80);
+}
+window.addEventListener('beforeprint',()=>document.body.classList.add('printing'));
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 
 /* ==== الصور ==== */
 function resolveImg(src){
@@ -249,14 +262,120 @@ return 'cloud:'+data.publicUrl;
 }catch(e){console.warn('uploadImageCloud:',e);return dataUrl;}
 }
 
-/* ==== واتساب المركزي (نص + صورة اختيارية) ==== */
-let waState = { phone:'', text:'', image:null };
+/* ==== تحميل صورة للـ canvas ==== */
+function loadImageForCanvas(src){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=()=>resolve(img);
+    img.onerror=(e)=>reject(e);
+    img.src=src;
+  });
+}
+
+/* ==== توليد كارت الموديل كصورة PNG ==== */
+async function generateModelCardImage(model){
+  try{
+    if(document.fonts && document.fonts.load){
+      await document.fonts.load('bold 44px Cairo');
+      await document.fonts.load('28px Cairo');
+    }
+  }catch(e){}
+
+  const W=900, H=1250;
+  const c=document.createElement('canvas');
+  c.width=W; c.height=H;
+  const ctx=c.getContext('2d');
+
+  /* خلفية */
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,W,H);
+
+  /* header */
+  const grad=ctx.createLinearGradient(0,0,W,110);
+  grad.addColorStop(0,'#15803d');
+  grad.addColorStop(1,'#14532d');
+  ctx.fillStyle=grad;
+  ctx.fillRect(0,0,W,110);
+
+  ctx.fillStyle='#ffffff';
+  ctx.font='bold 44px Cairo, Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(S.settings.storeName||'Miss Egypt',W/2,55);
+
+  /* صورة الموديل */
+  let y=140;
+  const imgBoxW=W-80, imgBoxH=520;
+  if(model.img){
+    try{
+      const img=await loadImageForCanvas(resolveImg(model.img));
+      const scale=Math.min(imgBoxW/img.width,imgBoxH/img.height);
+      const drawW=img.width*scale;
+      const drawH=img.height*scale;
+      const drawX=(W-drawW)/2;
+      ctx.fillStyle='#f3f4f6';
+      ctx.fillRect(40,y-10,imgBoxW,imgBoxH+20);
+      ctx.drawImage(img,drawX,y,drawW,drawH);
+      y+=imgBoxH+30;
+    }catch(e){ console.warn('فشل تحميل صورة الموديل',e); }
+  }
+
+  /* اسم الموديل */
+  ctx.fillStyle='#7a1f3d';
+  ctx.font='bold 38px Cairo, Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(model.name,W/2,y+35);
+  y+=90;
+
+  /* خط فاصل */
+  ctx.strokeStyle='#e5e7eb';
+  ctx.lineWidth=2;
+  ctx.beginPath();
+  ctx.moveTo(80,y);
+  ctx.lineTo(W-80,y);
+  ctx.stroke();
+  y+=30;
+
+  /* البيانات */
+  const xR=W-70;
+  const sizesTxt=Object.entries(model.sizes||{}).map(([s,q])=>`${s}: ${q}`).join(' · ')||'—';
+  const rows=[
+    ['السعر', money(model.price)],
+    ['المقاسات', sizesTxt],
+    ['المتاح', inWh(model)+' قطعة'],
+    ['الألوان', model.colors||'—']
+  ];
+  rows.forEach(([label,val])=>{
+    ctx.fillStyle='#6b7280';
+    ctx.font='bold 24px Cairo, Arial, sans-serif';
+    ctx.textAlign='right';
+    ctx.fillText(label+':',xR,y+20);
+    ctx.fillStyle='#111827';
+    ctx.font='bold 30px Cairo, Arial, sans-serif';
+    ctx.fillText(val,xR,y+60);
+    y+=95;
+  });
+
+  /* footer */
+  ctx.fillStyle='#7a1f3d';
+  ctx.font='bold 26px Cairo, Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('للطلب تواصل معنا 🌸',W/2,H-50);
+
+  return c.toDataURL('image/png');
+}
+
+/* ==== واتساب المركزي (نص + صورة + كارت) ==== */
+let waState = { phone:'', text:'', image:null, model:null, card:null };
 
 function openWaDialog(opts){
   opts = opts || {};
   waState.phone = ((opts.phone||'')+'').replace(/\D/g,'');
   waState.text = opts.text || '';
   waState.image = opts.image ? resolveImg(opts.image) : null;
+  waState.model = opts.model || null;
+  waState.card = null;
 
   const ph = $('waPhone'); if(ph) ph.value = waState.phone;
   const tx = $('waText'); if(tx) tx.value = waState.text;
@@ -264,34 +383,61 @@ function openWaDialog(opts){
   const pr = $('waImgPrev');
   if(pr){
     if(waState.image){ pr.src = waState.image; pr.style.display = 'block'; }
-    else { pr.src = ''; pr.style.display = 'none'; }
+    else { pr.src=''; pr.style.display='none'; }
   }
+  /* زر الكارت */
+  const cb = $('waCardBtn');
+  const cp = $('waCardPrev');
+  if(cb){
+    if(waState.model){ cb.style.display = 'block'; cb.disabled = false; cb.textContent = '🎴 توليد كارت الموديل'; }
+    else { cb.style.display = 'none'; }
+  }
+  if(cp){ cp.style.display='none'; cp.src=''; }
+
   const dlg = $('waDlg'); if(dlg) dlg.showModal();
 }
 
 function closeWa(){
   const dlg = $('waDlg'); if(dlg) dlg.close();
-  waState = { phone:'', text:'', image:null };
+  waState = { phone:'', text:'', image:null, model:null, card:null };
 }
 
 function waSend(opts){ openWaDialog(opts); }
+
+async function generateWaCard(){
+  if(!waState.model) return;
+  const btn = $('waCardBtn');
+  if(btn){ btn.disabled = true; btn.textContent = '⏳ جارٍ التوليد...'; }
+  try{
+    const dataUrl = await generateModelCardImage(waState.model);
+    waState.card = dataUrl;
+    const cp = $('waCardPrev');
+    if(cp){ cp.src = dataUrl; cp.style.display = 'block'; }
+    if(btn){ btn.textContent = '✅ تم توليد الكارت'; }
+    toast('تم توليد الكارت ✔', 'success');
+  }catch(e){
+    console.error(e);
+    toast('فشل توليد الكارت: '+e.message, 'error');
+    if(btn){ btn.disabled = false; btn.textContent = '🎴 توليد كارت الموديل'; }
+  }
+}
 
 async function sendWaNow(){
   const ph = $('waPhone'), tx = $('waText');
   const phone = ((ph?ph.value:'')||'').replace(/\D/g,'');
   const text = (tx?tx.value:'') || '';
-  const img = waState.image;
+  const img = waState.card || waState.image;
 
   if(!text && !img){
     return toast('أدخل نصاً أو صورة','warn');
   }
 
-  /* محاولة Web Share API (موبايل) لإرسال صورة + نص معاً */
+  /* Web Share API (موبايل) */
   if(img && navigator.canShare && typeof File === 'function'){
     try{
       const resp = await fetch(img);
       const blob = await resp.blob();
-      const file = new File([blob], 'image.jpg', { type: blob.type || 'image/jpeg' });
+      const file = new File([blob], waState.card ? 'model-card.png' : 'image.jpg', { type: blob.type || 'image/png' });
       let shareText = text;
       if(phone && shareText.indexOf(phone) === -1){
         shareText = shareText ? shareText + '\n\n📱 ' + phone : phone;
@@ -309,11 +455,11 @@ async function sendWaNow(){
     }
   }
 
-  /* Fallback: لو صورة وسحابة مفعلة، ارفعها وأضف رابطها للنص */
+  /* Fallback: رفع الصورة للسحابة + رابط في النص */
   let finalText = text;
   if(img && S.settings.cloudImages && sb){
     try{
-      const uploaded = await uploadImageCloud(img, 'wa');
+      const uploaded = await uploadImageCloud(img, waState.card ? 'card' : 'wa');
       if(typeof uploaded === 'string' && uploaded.startsWith('cloud:')){
         const url = uploaded.slice(6);
         finalText = (finalText ? finalText + '\n\n' : '') + '🖼️ الصورة: ' + url;
@@ -837,7 +983,7 @@ function setRole(i,v){const u=S.users[i];if(!u||u.username==='admin')return;u.ro
 function resetPass(i){const u=S.users[i];const p=prompt('كلمة المرور الجديدة لـ '+u.username);if(!p)return;if(p.length<4)return toast('4 أحرف على الأقل','warn');sha256(p).then(async h=>{u.hash=h;addLog('user','إعادة تعيين كلمة مرور',u.username);saveLocal();pendingLocal=true;const ok=await pushToCloud();toast(ok?'تم ✔':'محلياً فقط',ok?'success':'warn');});}
 function delUser(i){const u=S.users[i];if(!u||u.username==='admin'||u===me)return;if(!confirm('حذف '+u.username+'؟'))return;S.users.splice(i,1);addLog('user','حذف مستخدم',u.username);saveLocal();pendingLocal=true;renderAdmin();pushToCloud();toast('تم الحذف');}
 
-/* ==== التصنيع (Manufacturing) ==== */
+/* ==== التصنيع ==== */
 function sellerOpts(k,sel){
 let list=S.suppliers.filter(s=>BLK[k].types.includes(sType(s)));
 if(!list.length)list=[...S.suppliers];
@@ -1041,7 +1187,7 @@ btn.className='btn wa full mt';btn.textContent='📱 إرسال واتساب';
 btn.onclick=()=>{
 const txt=`*${S.settings.storeName}*\nأمر إنتاج: ${po}\nالموديل: ${m.name}\nالعدد النهائي: ${modelTotal(m)} قطعة\nالمقاسات: ${sizesTxt}\nالألوان: ${m.colors||'—'}\nأمتار القماش: ${m.fabM||0} متر\nالمرحلة: ${STAGE_MAP[m.stage||'cut']}\nالتسليم: ${m.due||'—'}`;
 const supPhone=m.sid&&supOf(m.sid)?(supOf(m.sid).phone||''):'';
-waSend({ phone: supPhone, text: txt, image: m.img || null });
+waSend({ phone: supPhone, text: txt, image: m.img || null, model: m });
 };
 edBody.appendChild(btn);
 const pbtn=document.createElement('button');
@@ -1073,7 +1219,8 @@ const sizesTxt=Object.entries(mSizes(m)).map(([s,q])=>`${s}: ${q}`).join(' · ')
 waSend({
 phone,
 text:`*${S.settings.storeName}*\n${m.name}\n${modelTotal(m)} قطعة\n${sizesTxt?'المقاسات: '+sizesTxt+'\n':''}السعر: ${money(m.price)}`,
-image:m.img||null
+image:m.img||null,
+model:m
 });
 }
 function renderModels(){
@@ -1254,7 +1401,7 @@ return `<div class="item">
 <div class="ihead"><div class="avatar">${esc(s.name.charAt(0))}</div><div class="grow"><b>${esc(s.name)}</b><div class="muted sm">${TICON[t]} ${TYPES[t]} · ${esc(s.phone||'—')}</div>${stars?`<div class="muted sm">${stars}</div>`:''}</div><span class="chip ${ow>=0?'warn':'ok'}">${ow>=0?'له '+money(ow):'دفعنا '+money(-ow)}</span></div>
 <div class="mstats"><div><small>المستحق</small><b>${money(earned(s.id))}</b></div><div><small>المدفوع</small><b>${money(paidTo(s.id))}</b></div><div><small>الموديلات</small><b>${modelsOfSup(s.id).length}</b></div></div>
 <div class="acts">
-${cap('supEdit')?`<button class="btn sm gh" onclick="walletForm(null,${s.id})">💰 دفعة</button>`:''}
+${cap('supEdit')?`<button class="btn sm gh" onclick="walletForm(null,${s.id})">💰 دفعة</button><button class="btn sm gh" onclick="showSupplierPayments(${s.id})">📋 الدفعات</button>`:''}
 <button class="btn sm gh" data-feat-btn="supplierStatement" onclick="supplierStatement(${s.id})">📄 كشف</button>
 <button class="btn sm wa" data-feat-btn="supplierWA" onclick="sendSupReport(${s.id})">واتساب</button>
 <button class="btn sm gh" data-feat-btn="supplierPO" onclick="purchaseOrder(${s.id})">🛒 أمر شراء</button>
@@ -1342,13 +1489,16 @@ if(!cap('supEdit'))return toast('ليس لديك صلاحية','error');
 const w=id?S.wallet.find(x=>x.id===id):null;
 const sid=fixedSid!==undefined?fixedSid:(w?w.sid:(S.suppliers[0]?.id||0));
 const supSel=`<select id="dSup">${S.suppliers.map(s=>`<option value="${s.id}" ${s.id===sid?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`;
+const delBtn = id && cap('del')
+  ? `<button type="button" class="btn danger full mt" onclick="closeEd();setTimeout(()=>delWallet(${id}),150)">🗑️ حذف هذه الدفعة</button>`
+  : '';
 openForm(w?'تعديل حركة':'دفعة',`<div class="g">
 ${fixedSid===undefined?fld('المورد','🤝',supSel):''}
 ${fld('النوع','↕️',`<select id="dType"><option value="deposit" ${!w||w.type==='deposit'?'selected':''}>دفعة له</option><option value="withdraw" ${w&&w.type==='withdraw'?'selected':''}>استرداد</option></select>`)}
 ${fld('المبلغ','💵',`<input id="dAmt" type="number" value="${w?w.amount:''}">`)}
 ${fld('ملاحظة','📝',`<input id="dNote" value="${esc(w?w.note:'')}">`)}
 ${fld('التاريخ','📅',`<input id="dDate" type="date" value="${w?w.date:today()}">`)}
-</div>`,async()=>{
+</div>`+delBtn,async()=>{
 const dA=$('dAmt'),dT=$('dType'),dN=$('dNote'),dD=$('dDate'),dS=$('dSup');
 const amount=n(dA?dA.value:0);if(!(amount>0)){toast('مبلغ صحيح','warn');return false;}
 const sidv=fixedSid!==undefined?fixedSid:Number(dS?dS.value:0);if(!sidv){toast('اختار المورد','warn');return false;}
@@ -1358,6 +1508,55 @@ if(ok)toast('تم الحفظ ✔');
 return ok;
 });
 }
+
+/* ==== عرض دفعات المورد ==== */
+function showSupplierPayments(sid){
+  const s=supOf(sid); if(!s) return;
+  const wallets=S.wallet.filter(w=>w.sid===sid).sort(byDate);
+
+  let html=`
+    <div class="kpis">
+      <div class="kpi">المستحق<b>${money(earned(sid))}</b></div>
+      <div class="kpi">المدفوع<b>${money(paidTo(sid))}</b></div>
+      <div class="kpi">المتبقي<b>${money(owed(sid))}</b></div>
+    </div>`;
+
+  if(cap('supEdit')){
+    html+=`<button type="button" class="btn full mt" onclick="closeEd();setTimeout(()=>walletForm(null,${sid}),150)">➕ إضافة دفعة جديدة</button>`;
+  }
+
+  if(wallets.length){
+    html+=`<h4 class="sub">📜 الدفعات (${wallets.length})</h4>`;
+    html+=wallets.map(w=>`
+      <div class="ev">
+        <div class="evi">${w.type==='deposit'?'💰':'↩️'}</div>
+        <div class="grow">
+          <b>${money(w.amount)}</b>
+          <div class="muted sm">${w.type==='deposit'?'دفعة له':'استرداد'} · ${esc(w.date)}${w.note?' · '+esc(w.note):''}</div>
+        </div>
+        ${cap('supEdit')?`<button class="ib" onclick="closeEd();setTimeout(()=>walletForm(${w.id}),150)" title="تعديل">✏️</button>`:''}
+        ${cap('del')?`<button class="ib del" onclick="delWallet(${w.id})" title="حذف">🗑️</button>`:''}
+      </div>
+    `).join('');
+  } else {
+    html+=empty('لا توجد دفعات مسجلة');
+  }
+
+  openForm('💰 دفعات المورد: '+s.name, html, null);
+}
+
+async function delWallet(id){
+  if(!cap('del')) return toast('ليس لديك صلاحية','error');
+  const w=S.wallet.find(x=>x.id===id);
+  if(!w || !confirm('حذف الدفعة؟')) return;
+  const sid=w.sid;
+  const ok=await commit(T=>{ T.wallet=T.wallet.filter(x=>x.id!==id); },'wallet','حذف دفعة', money(w.amount));
+  if(ok){
+    toast('تم الحذف ✔');
+    setTimeout(()=>showSupplierPayments(sid), 200);
+  }
+}
+
 function sendSupReport(sid){
 const s=supOf(sid);if(!s)return;
 const num=(s.phone||'').replace(/\D/g,'');
@@ -1434,10 +1633,10 @@ function waInvoice(id){
 const s=S.sales.find(x=>x.id===id);if(!s)return;
 const m=modelOf(s.mid);
 const disc=s.disc||0,total=s.qty*s.price*(1-disc/100);
-const cust=S.customers?.find(c=>c.name===s.cust);
+const cust=(S.customers||[]).find(c=>c.name===s.cust);
 const num=cust?((cust.phone||'').replace(/\D/g,'')):'';
 const txt=`*${S.settings.storeName}*\nفاتورة: ${s.no}\nالتاريخ: ${s.date}\nالموديل: ${m?.name||'—'}${s.size?' مقاس '+s.size:''}\nالكمية: ${s.qty}\nالإجمالي: ${money(total)}\nشكراً 🌸`;
-waSend({ phone:num, text: txt, image: m?.img || null });
+waSend({ phone:num, text: txt, image: m?.img || null, model: m || null });
 }
 async function delSale(id){
 if(!can('sales')||!cap('del'))return;const s=S.sales.find(x=>x.id===id);if(!s||!confirm('حذف؟'))return;
@@ -1899,7 +2098,7 @@ const adminBox=$('adminBox');if(adminBox)adminBox.classList.toggle('hidden',u.ro
 resetIdleTimer();
 setTimeout(()=>{refresh();showPage(visiblePages()[0]||'dashboard');},100);
 }
-function logout(){addLog('auth','خروج',me?me.username:'');saveLocal();safeStorage.remove(SESS,true);location.reload();}
+function logout(){addLog('auth','خروج',me?me.username:'');saveLocal();safeStorage.remove(SESS,true);safeStorage.remove(SESS,false);location.reload();}
 function showPage(p){
 if(!visiblePages().includes(p))return;
 document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='pg-'+p));
@@ -1947,7 +2146,8 @@ applyStore();
 const rD=$('rDate'),sD=$('sDate');
 if(rD)rD.value=today();
 if(sD)sD.value=today();
-const sessUser=safeStorage.get(SESS,true);
+/* استرجاع "تذكرني" — يقرأ من localStorage أو sessionStorage */
+const sessUser=safeStorage.get(SESS,true)||safeStorage.get(SESS,false);
 const u=sessUser?S.users.find(x=>x.username===sessUser):null;
 if(u){enter(u);}
 else{
@@ -1980,6 +2180,12 @@ if(loginEl)loginEl.classList.remove('hidden');
 
 /* ==== ربط الأحداث الآمن ==== */
 function setupEventBindings(){
+/* استرجاع حالة "تذكرني" */
+const rmInit = $('rememberMe');
+if(rmInit){
+  if(safeStorage.get('me_remember',false)==='1') rmInit.checked = true;
+}
+
 const loginForm=$('loginForm');
 if(loginForm){
 loginForm.onsubmit=async e=>{
@@ -1992,7 +2198,16 @@ const u=S.users.find(x=>x.username===lu.value.trim());
 const ok=!!u&&u.hash===await sha256(lp.value);
 if(ok){
 safeStorage.remove(ATT);safeStorage.remove(LOCK);
-safeStorage.set(SESS,u.username,true);
+/* معالجة "تذكرني" */
+const rmEl=$('rememberMe');
+const remember = rmEl ? rmEl.checked : false;
+if(remember){
+  safeStorage.set(SESS,u.username,false);     /* localStorage — يبقى بعد إغلاق المتصفح */
+  safeStorage.set('me_remember','1',false);
+} else {
+  safeStorage.set(SESS,u.username,true);      /* sessionStorage — ينتهي بإغلاق التاب */
+  safeStorage.remove('me_remember',false);
+}
 lp.value='';
 const lgE=$('lgErr');if(lgE)lgE.classList.add('hidden');
 enter(u);addLog('auth','دخول',u.username);saveLocal();return;
@@ -2032,7 +2247,7 @@ if(mP){mP.src=resolveImg(curImg);mP.style.display='block';}
 });
 };
 }
-/* ==== نافذة واتساب: معاينة الصورة + إغلاق ==== */
+/* نافذة واتساب: معاينة الصورة */
 const waImg=$('waImg');
 if(waImg){
 waImg.onchange=e=>{
