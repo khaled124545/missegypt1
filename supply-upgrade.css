@@ -1,0 +1,38 @@
+/* ============ supply-upgrade.css — ترقية الموردين والتوريدات ============ */
+
+/* بطاقات الموردين: أخضر / أحمر */
+.item .mstats .sup-green{ background:rgba(21,128,61,.10)!important; border:1px solid rgba(21,128,61,.40); }
+.item .mstats .sup-green b{ color:#15803d; }
+.item .mstats .sup-red{ background:rgba(220,38,38,.08)!important; border:1px solid rgba(220,38,38,.40); }
+.item .mstats .sup-red b{ color:#dc2626; }
+.item .mstats small{ font-weight:700; }
+
+/* شريط تقدم التوريد في بطاقة المورد */
+.sup-prog{ height:8px; background:var(--line); border-radius:6px; overflow:hidden; margin:8px 0 2px; }
+.sup-prog i{ display:block; height:100%; background:linear-gradient(90deg,#15803d,#4ade80); border-radius:6px; transition:width .5s ease; }
+.sup-prog-lbl{ font-size:11px; color:var(--mut); text-align:left; margin-bottom:4px; }
+
+/* جدول حالة الموديلات المطوّر */
+.stock-up td{ vertical-align:middle; }
+.stock-up .st-up-name{ display:flex; align-items:center; gap:8px; }
+.st-up-thumb{ width:40px; height:40px; border-radius:8px; object-fit:cover; flex-shrink:0; background:var(--line); }
+.st-up-thumb.ph{ display:flex; align-items:center; justify-content:center; font-size:18px; }
+.st-up-sup{ display:block; font-size:11px; color:var(--mut); font-weight:600; }
+.st-ok{ color:#15803d; font-weight:800; }
+.st-bad{ color:#dc2626; font-weight:800; }
+.st-badge{ padding:3px 10px; border-radius:10px; font-size:11px; font-weight:700; white-space:nowrap; }
+.st-badge.done{ background:#d1fae5; color:#065f46; }
+.st-badge.part{ background:#fef3c7; color:#92400e; }
+.st-badge.wait{ background:#fee2e2; color:#991b1b; }
+
+/* سجل التوريد: صف اسم + شارة المورد */
+.sup-rec-item .grow b{ margin-left:6px; }
+
+/* تحسين عام لبطاقة المورد */
+.sup-card{ border-right:4px solid var(--b); }
+.sup-card:hover{ border-right-color:var(--bl); }
+
+@media (max-width:480px){
+  .st-up-thumb{ width:34px; height:34px; }
+  .stock-up th,.stock-up td{ padding:6px; font-size:11px; }
+}
