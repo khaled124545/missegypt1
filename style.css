@@ -1005,3 +1005,5 @@ dialog::backdrop {
     animation:none !important;
   }
 }
+/* إظهار كامل تفاصيل واتساب */
+#waText{ min-height:220px!important; font-size:13px; line-height:1.8; }
