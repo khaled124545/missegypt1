@@ -1,16 +1,11 @@
 /* ============================================================
    supply-upgrade.js — ترقية الموردين والتوريدات
-   V21 — يُحمَّل بعد app.js ويعيد تعريف الدوال التالية:
-   • renderSuppliers  : بطاقة مورد فيها (تم توريده ✅ أخضر / المتبقي 🔴 أحمر) + شريط تقدم
-   • sendSupReport    : واتساب بكامل التفاصيل للمورد (مالي + توريد + موديلات)
-   • generateSupplierCardImage : كارت واتساب يعرض حالة التوريد لكل موديل
-   • renderSupRecs    : سجل التوريد بصور الموديلات + اسم المورد + الأعداد
-   • stockTbl         : جدول حالة الموديلات بأيقونات ✅/🔴 وصور الموديل
+   V21.1 — إصلاح await cardSetup + تفاصيل كاملة في واتساب
    ============================================================ */
 (function(){
 'use strict';
 
-/* ---------- حساب إحصائيات توريد مورد معين ---------- */
+/* ---------- إحصائيات توريد مورد معين ---------- */
 function supDeliveryStats(sid){
   const his=S.models.filter(m=>m.sid===sid);
   let d=0,r=0;
@@ -19,7 +14,7 @@ function supDeliveryStats(sid){
 }
 
 /* ============================================================
-   1) قائمة الموردين — أخضر/أحمر + تحسين الشكل
+   1) قائمة الموردين — أخضر/أحمر + شريط تقدم
    ============================================================ */
 window.renderSuppliers=function(){
   const sl=$('supList'); if(!sl) return;
@@ -44,7 +39,6 @@ window.renderSuppliers=function(){
     const remCls=st.remaining>0?'sup-red':'sup-green';
     const remIcon=st.remaining>0?'🔴':'✅';
     const remVal =st.remaining>0?(st.remaining+' قطعة'):'تم ✔';
-
     const progHtml=st.total?`<div class="sup-prog"><i style="width:${pct}%"></i></div><div class="sup-prog-lbl">${pct}% تم توريده</div>`:'';
 
     return `<div class="item sup-card">
@@ -79,24 +73,29 @@ window.renderSuppliers=function(){
 };
 
 /* ============================================================
-   2) واتساب المورد — كامل التفاصيل (مالي + توريد + موديلات)
+   2) واتساب المورد — كل التفاصيل (مالي + توريد + موديلات + دفعات)
    ============================================================ */
 window.sendSupReport=function(sid){
   const s=supOf(sid); if(!s) return;
   const num=(s.phone||'').replace(/\D/g,'');
   const st=supDeliveryStats(sid);
+  const pct=st.total?Math.round(st.delivered/st.total*100):0;
   const supModels=modelsOfSupAny(sid).filter(m=>!m.deletedAt);
 
   const moneyLines=supModels.flatMap(m=>
-    KS.filter(k=>bSid(m,k)===sid).map(k=>`• ${m.name}${m.deletedAt?' (محذوف)':''} — ${BLK[k].label}: ${money(blkTot(m,k))}`)
+    KS.filter(k=>bSid(m,k)===sid).map(k=>`• ${m.name} — ${BLK[k].label}: ${money(blkTot(m,k))}`)
   );
 
   const hisModels=S.models.filter(m=>m.sid===sid);
   const modelLines=hisModels.map((m,i)=>{
     const d=delivered(m), r=atSup(m), tot=modelTotal(m);
     const flag=r>0?'🔴 متبقي':'✅ مكتمل';
-    return `${i+1}) ${m.name}  (${flag})\n    الإجمالي: ${tot} | ✅ تم توريده: ${d} | 🔴 المتبقي عندك: ${r}`;
+    return `${i+1}) ${m.name}  (${flag})
+    الإجمالي: ${tot} | ✅ تم توريده: ${d} | 🔴 المتبقي عندك: ${r}`;
   }).join('\n');
+
+  const wallets=S.wallet.filter(w=>w.sid===sid).sort(byDate).slice(0,5);
+  const payLines=wallets.map(w=>`• ${w.date} — ${w.type==='deposit'?'دفعة له':'استرداد'}: ${money(w.amount)}${w.note?' ('+w.note+')':''}`).join('\n');
 
   const txt=`*${S.settings.storeName}*
 📋 *تقرير المورد:* ${s.name} (${TYPES[sType(s)]})
@@ -110,10 +109,12 @@ window.sendSupReport=function(sid){
 📦 *حالة التوريد:*
 • ✅ تم توريده لنا: ${st.delivered} قطعة
 • 🔴 المتبقي عندك للتوريد: ${st.remaining} قطعة
+• 📊 نسبة الإنجاز: ${pct}%
 ━━━━━━━━━━━━━━
 👗 *تفاصيل الموديلات:*
 ${modelLines||'— لا موديلات مسندة لهذا المورد —'}
 ${moneyLines.length?'\n━━━━━━━━━━━━━━\n💵 *البنود:*\n'+moneyLines.slice(0,15).join('\n'):''}
+${payLines?'\n━━━━━━━━━━━━━━\n💰 *آخر الدفعات:*\n'+payLines:''}
 
 🌸 برجاء سرعة التوريد — شكراً لتعاونكم`;
 
@@ -121,69 +122,89 @@ ${moneyLines.length?'\n━━━━━━━━━━━━━━\n💵 *الب�
 };
 
 /* ============================================================
-   3) كارت واتساب المورد — يعرض حالة التوريد لكل موديل
+   3) كارت واتساب المورد — كل التفاصيل (مع إصلاح await)
    ============================================================ */
 window.generateSupplierCardImage=async function(sid){
   const s=supOf(sid);
   if(!s) throw new Error('المورد غير موجود');
-  const {c,ctx}=cardSetup(900,1600);
+  const st=supDeliveryStats(sid);
+  const pct=st.total?Math.round(st.delivered/st.total*100):0;
+  const models=S.models.filter(m=>m.sid===sid);
+  const wallets=S.wallet.filter(w=>w.sid===sid).sort(byDate).slice(0,5);
+  const maxRows=Math.min(models.length,6);
+  const H=780+maxRows*115+(wallets.length?70+wallets.length*38:0);
+
+  const {c,ctx}=await cardSetup(900,H);   /* ⬅️ الإصلاح: await */
   const W=900;
-  drawCardHeader(ctx,W,S.settings.storeName||'Miss Egypt','كشف حساب وتوريد');
+  drawCardHeader(ctx,W,S.settings.storeName||'Miss Egypt','كشف حساب + حالة توريد');
 
   let y=140;
   ctx.fillStyle='#7a1f3d'; ctx.font='bold 32px Cairo, Arial'; ctx.textAlign='right';
-  ctx.fillText(s.name,W-70,y+30); y+=50;
+  ctx.fillText(s.name,W-70,y+30); y+=48;
   ctx.fillStyle='#6b7280'; ctx.font='20px Cairo, Arial';
-  ctx.fillText(`${TYPES[sType(s)]} · ${s.phone||'—'}`,W-70,y+20); y+=60;
+  ctx.fillText(`${TYPES[sType(s)]} · 📱 ${s.phone||'—'} · 📅 ${today()}`,W-70,y+20); y+=55;
 
-  const st=supDeliveryStats(sid);
-  const kpiY=y, kpiW=(W-180)/3;
-  const kpis=[
-    {label:'المتبقي مالي', val:money(owed(sid)), color:'#dc2626'},
-    {label:'✅ تم توريده', val:st.delivered+' قطعة', color:'#15803d'},
-    {label:'🔴 متبقي توريد', val:st.remaining+' قطعة', color:'#dc2626'}
-  ];
-  kpis.forEach((k,i)=>{
-    const x=70+i*(kpiW+20);
-    ctx.fillStyle='#f9fafb'; ctx.fillRect(x,kpiY,kpiW,120);
-    ctx.strokeStyle='#e5e7eb'; ctx.strokeRect(x,kpiY,kpiW,120);
-    ctx.fillStyle='#6b7280'; ctx.font='18px Cairo, Arial'; ctx.textAlign='center';
-    ctx.fillText(k.label,x+kpiW/2,kpiY+35);
-    ctx.fillStyle=k.color; ctx.font='bold 24px Cairo, Arial';
-    ctx.fillText(k.val,x+kpiW/2,kpiY+85);
-  });
-  y+=155;
+  const kpiW=(W-180)/3;
+  const drawKpi=(labels,vals,colors)=>{
+    const kpiY=y;
+    for(let i=0;i<vals.length;i++){
+      const x=70+i*(kpiW+20);
+      ctx.fillStyle='#f9fafb'; ctx.fillRect(x,kpiY,kpiW,110);
+      ctx.strokeStyle='#e5e7eb'; ctx.strokeRect(x,kpiY,kpiW,110);
+      ctx.fillStyle='#6b7280'; ctx.font='18px Cairo, Arial'; ctx.textAlign='center';
+      ctx.fillText(labels[i],x+kpiW/2,kpiY+35);
+      ctx.fillStyle=colors[i]; ctx.font='bold 23px Cairo, Arial';
+      ctx.fillText(vals[i],x+kpiW/2,kpiY+80);
+    }
+    y+=130;
+  };
+  drawKpi(['المستحق','المدفوع','المتبقي'],[money(earned(sid)),money(paidTo(sid)),money(owed(sid))],['#7a1f3d','#15803d','#dc2626']);
+  drawKpi(['✅ تم توريده','🔴 متبقي توريد','نسبة الإنجاز'],[st.delivered+' قطعة',st.remaining+' قطعة',pct+'%'],['#15803d','#dc2626','#15803d']);
 
-  const models=S.models.filter(m=>m.sid===sid);
   ctx.fillStyle='#7a1f3d'; ctx.font='bold 24px Cairo, Arial'; ctx.textAlign='right';
-  ctx.fillText(`👗 الموديلات وحالة التوريد (${models.length})`,W-70,y); y+=30;
-  ctx.strokeStyle='#e5e7eb'; ctx.beginPath(); ctx.moveTo(70,y); ctx.lineTo(W-70,y); ctx.stroke(); y+=20;
+  ctx.fillText(`👗 الموديلات وحالة التوريد (${models.length})`,W-70,y); y+=25;
+  ctx.strokeStyle='#e5e7eb'; ctx.beginPath(); ctx.moveTo(70,y); ctx.lineTo(W-70,y); ctx.stroke(); y+=18;
 
-  const maxRows=5, rowH=110, shown=models.slice(0,maxRows);
+  const rowH=112;
+  const shown=models.slice(0,maxRows);
   for(let i=0;i<shown.length;i++){
     const m=shown[i], rowY=y+i*rowH;
-    if(i%2===0){ ctx.fillStyle='#f9fafb'; ctx.fillRect(70,rowY,W-140,rowH-5); }
-    await drawThumb(ctx,m.img,W-70-75,rowY+12,70);
+    if(i%2===0){ ctx.fillStyle='#f9fafb'; ctx.fillRect(70,rowY,W-140,rowH-6); }
+    await drawThumb(ctx,m.img,W-70-78,rowY+16,74);
     ctx.fillStyle='#111827'; ctx.font='bold 22px Cairo, Arial'; ctx.textAlign='right';
     const nm=m.name.length>26?m.name.slice(0,24)+'…':m.name;
-    ctx.fillText(nm,W-70-90,rowY+32);
+    ctx.fillText(nm,W-70-95,rowY+38);
     const d=delivered(m), r=atSup(m);
     ctx.fillStyle='#15803d'; ctx.font='bold 20px Cairo, Arial';
-    ctx.fillText(`✅ موصّل: ${d} / ${modelTotal(m)}`,W-70-90,rowY+62);
-    ctx.fillStyle=r>0?'#dc2626':'#15803d'; ctx.font='bold 20px Cairo, Arial';
-    ctx.fillText(r>0?`🔴 متبقي: ${r} قطعة`:'✅ تم التوريد بالكامل',W-70-90,rowY+92);
+    ctx.fillText(`✅ موصّل: ${d} / ${modelTotal(m)}`,W-70-95,rowY+70);
+    ctx.fillStyle=r>0?'#dc2626':'#15803d';
+    ctx.fillText(r>0?`🔴 متبقي: ${r} قطعة`:'✅ تم التوريد بالكامل',W-70-95,rowY+100);
   }
-  y+=shown.length*rowH+20;
+  y+=shown.length*rowH+15;
   if(models.length>maxRows){
     ctx.fillStyle='#6b7280'; ctx.font='italic 20px Cairo, Arial'; ctx.textAlign='right';
-    ctx.fillText(`و ${models.length-maxRows} موديل آخر...`,W-70,y); y+=40;
+    ctx.fillText(`و ${models.length-maxRows} موديل آخر...`,W-70,y); y+=35;
   }
-  drawCardFooter(ctx,W,1600,'للتواصل والاستفسار 🌸');
+
+  if(wallets.length){
+    ctx.fillStyle='#7a1f3d'; ctx.font='bold 24px Cairo, Arial'; ctx.textAlign='right';
+    ctx.fillText('💰 آخر الدفعات',W-70,y); y+=25;
+    ctx.strokeStyle='#e5e7eb'; ctx.beginPath(); ctx.moveTo(70,y); ctx.lineTo(W-70,y); ctx.stroke(); y+=12;
+    for(const w of wallets){
+      ctx.fillStyle='#374151'; ctx.font='20px Cairo, Arial'; ctx.textAlign='right';
+      ctx.fillText(`${w.date} — ${w.type==='deposit'?'دفعة له':'استرداد'}${w.note?' · '+w.note:''}`,W-70,y+20);
+      ctx.textAlign='left'; ctx.fillStyle=w.type==='deposit'?'#15803d':'#dc2626'; ctx.font='bold 20px Cairo, Arial';
+      ctx.fillText(money(w.amount),W-70,y+20);
+      y+=36;
+    }
+  }
+
+  drawCardFooter(ctx,W,H,'للتواصل 🌸');
   return c.toDataURL('image/png');
 };
 
 /* ============================================================
-   4) سجل التوريد — صورة الموديل + اسم المورد + الأعداد
+   4) سجل التوريد — صورة + اسم المورد + الأعداد
    ============================================================ */
 window.renderSupRecs=function(){
   const sr=$('supRecs'); if(!sr) return;
@@ -203,7 +224,7 @@ window.renderSupRecs=function(){
 };
 
 /* ============================================================
-   5) جدول حالة الموديلات — أيقونات ✅/🔴 + صور + مورد
+   5) جدول حالة الموديلات — ✅/🔴 + صور + مورد
    ============================================================ */
 function renderStockUpgraded(){
   const stb=$('stockTbl'); if(!stb) return;
@@ -233,7 +254,6 @@ function renderStockUpgraded(){
   </tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-/* تغليف refresh الأصلية حتى يظهر الجدول المطوّر بعد كل تحديث */
 const _origRefresh=refresh;
 window.refresh=function(){ _origRefresh(); renderStockUpgraded(); };
 if($('stockTbl')) renderStockUpgraded();
