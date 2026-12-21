@@ -83,7 +83,7 @@
   
   <div class="pages-container">
     
-    <!-- ========== لوحة التحكم ========== -->
+    <!-- لوحة التحكم -->
     <div class="page" id="pg-dashboard">
       <h2>📊 لوحة التحكم</h2>
       <div id="dashKpis" class="kpis"></div>
@@ -94,33 +94,28 @@
       <div id="dashActivity"></div>
     </div>
     
-    <!-- ========== التصنيع ========== -->
+    <!-- التصنيع -->
     <div class="page" id="pg-manufacturing">
       <h2>🏭 التصنيع</h2>
-      
       <div class="mfg-info-bar">
         <span class="icon">💡</span>
         <span>اضغط على عنوان أي قسم لطيّه/فتحه. استخدم زر 👁️ لإخفاء الحقول غير الضرورية (القيم تبقى محفوظة).</span>
       </div>
-      
       <div class="mfg-controls">
         <button class="btn gh" onclick="collapseAllMfg(true)">▼ طي كل الأقسام</button>
         <button class="btn gh" onclick="collapseAllMfg(false)">▶ فتح كل الأقسام</button>
       </div>
       
-      <!-- نموذج إضافة موديل -->
       <div class="card" id="card_mfgMain">
         <h3 onclick="toggleCard('mfgMain')">
           <span>📋 موديل / أمر إنتاج جديد</span>
           <span class="collapse-icon" id="tg_mfgMain">▼ طي</span>
         </h3>
-        
         <div class="g">
           <div class="fld">
             <label>اسم الموديل *</label>
             <div class="inp"><i>👗</i><input id="mName" placeholder="اسم الموديل"></div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_mMgn">
             <div class="field-header">
               <label>هامش الربح %</label>
@@ -128,7 +123,6 @@
             </div>
             <div class="inp"><i>📈</i><input id="mMgn" type="number" value="30" oninput="calc()"></div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_mStage">
             <div class="field-header">
               <label>مرحلة الإنتاج</label>
@@ -144,7 +138,6 @@
               </select>
             </div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_mDue">
             <div class="field-header">
               <label>تاريخ التسليم المتوقع</label>
@@ -152,7 +145,6 @@
             </div>
             <div class="inp"><i>📅</i><input id="mDue" type="date"></div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_mColors">
             <div class="field-header">
               <label>الألوان</label>
@@ -161,7 +153,6 @@
             <div class="inp"><i>🎨</i><input id="mColors" placeholder="أحمر، أزرق، أخضر"></div>
           </div>
         </div>
-        
         <div class="fld field-wrapper" id="wrap_mImg">
           <div class="field-header">
             <label>📷 صورة الموديل</label>
@@ -170,8 +161,6 @@
           <input type="file" id="mImg" accept="image/*" style="padding:8px;border:2px solid var(--line);border-radius:8px;width:100%;">
           <img id="mPrev" style="display:none;max-width:200px;max-height:200px;margin-top:10px;border-radius:8px;">
         </div>
-        
-        <!-- المقاسات -->
         <div class="sizes-container">
           <h4>📐 المقاسات والكميات</h4>
           <div id="sizeRows" class="size-rows-container"></div>
@@ -179,7 +168,6 @@
         </div>
       </div>
       
-      <!-- القماش -->
       <div class="card collapsed" id="card_mfgFab">
         <h3 onclick="toggleCard('mfgFab')">
           <span>🧵 القماش — إجمالي القماش وسعر القطعة</span>
@@ -190,7 +178,6 @@
             <label>الأمتار *</label>
             <div class="inp"><i>📏</i><input id="fM" type="number" step="0.01" oninput="calc()"></div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_fP">
             <div class="field-header">
               <label>سعر المتر</label>
@@ -198,7 +185,6 @@
             </div>
             <div class="inp"><i>💵</i><input id="fP" type="number" step="0.01" oninput="calc()"></div>
           </div>
-          
           <div class="fld field-wrapper" id="wrap_fabS">
             <div class="field-header">
               <label>بائع القماش</label>
@@ -210,21 +196,14 @@
         <div id="fabI" class="muted sm"></div>
       </div>
       
-      <!-- التطريز -->
       <div class="card collapsed" id="card_mfgEmb">
         <h3 onclick="toggleCard('mfgEmb')">
           <span>🪡 تكلفة التطريز</span>
           <span class="collapse-icon" id="tg_mfgEmb">▶ فتح</span>
         </h3>
         <div class="g">
-          <div class="fld">
-            <label>المبلغ</label>
-            <div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div>
-          </div>
-          <div class="fld">
-            <label>الاسم</label>
-            <div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div>
-          </div>
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="emb" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="embS" onchange="calc()"></select></div></div>
           <div class="fld">
             <label>الأساس</label>
             <div class="inp pills">
@@ -237,21 +216,14 @@
         <div id="embI" class="muted sm"></div>
       </div>
       
-      <!-- الصبغ -->
       <div class="card collapsed" id="card_mfgDye">
         <h3 onclick="toggleCard('mfgDye')">
           <span>🎨 تكلفة الصبغ</span>
           <span class="collapse-icon" id="tg_mfgDye">▶ فتح</span>
         </h3>
         <div class="g">
-          <div class="fld">
-            <label>المبلغ</label>
-            <div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div>
-          </div>
-          <div class="fld">
-            <label>الاسم</label>
-            <div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div>
-          </div>
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="dye" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="dyeS" onchange="calc()"></select></div></div>
           <div class="fld">
             <label>الأساس</label>
             <div class="inp pills">
@@ -264,21 +236,14 @@
         <div id="dyeI" class="muted sm"></div>
       </div>
       
-      <!-- كلف إضافية -->
       <div class="card collapsed" id="card_mfgOvh">
         <h3 onclick="toggleCard('mfgOvh')">
           <span>🧩 كلف إضافية</span>
           <span class="collapse-icon" id="tg_mfgOvh">▶ فتح</span>
         </h3>
         <div class="g">
-          <div class="fld">
-            <label>المبلغ</label>
-            <div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div>
-          </div>
-          <div class="fld">
-            <label>الاسم</label>
-            <div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div>
-          </div>
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="ovh" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>🏷️</i><select id="ovhS" onchange="calc()"></select></div></div>
           <div class="fld">
             <label>الأساس</label>
             <div class="inp pills">
@@ -291,21 +256,14 @@
         <div id="ovhI" class="muted sm"></div>
       </div>
       
-      <!-- المصنعية -->
       <div class="card collapsed" id="card_mfgLab">
         <h3 onclick="toggleCard('mfgLab')">
           <span>🛠️ المصنعية</span>
           <span class="collapse-icon" id="tg_mfgLab">▶ فتح</span>
         </h3>
         <div class="g">
-          <div class="fld">
-            <label>المبلغ</label>
-            <div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div>
-          </div>
-          <div class="fld">
-            <label>الورشة</label>
-            <div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div>
-          </div>
+          <div class="fld"><label>المبلغ</label><div class="inp"><i>💵</i><input id="lab" type="number" oninput="calc()"></div></div>
+          <div class="fld"><label>الورشة</label><div class="inp"><i>🏷️</i><select id="labS" onchange="calc()"></select></div></div>
           <div class="fld">
             <label>الأساس</label>
             <div class="inp pills">
@@ -318,7 +276,6 @@
         <div id="labI" class="muted sm"></div>
       </div>
       
-      <!-- النتيجة -->
       <div class="card result-card">
         <h3 class="result-title">📊 النتيجة</h3>
         <div class="kpis">
@@ -334,7 +291,7 @@
       <div id="modelList"></div>
     </div>
     
-    <!-- ========== بقايا القماش ========== -->
+    <!-- بقايا القماش -->
     <div class="page" id="pg-fabric">
       <h2>🧵 مخزون القماش</h2>
       <div class="card">
@@ -345,7 +302,7 @@
       <div id="fabricList"></div>
     </div>
     
-    <!-- ========== التوريد ========== -->
+    <!-- التوريد -->
     <div class="page" id="pg-supply">
       <h2>📥 تسجيل توريد</h2>
       <div class="card">
@@ -371,14 +328,14 @@
       <div id="stockTbl"></div>
     </div>
     
-    <!-- ========== الموردين ========== -->
+    <!-- الموردين -->
     <div class="page" id="pg-suppliers">
       <h2>🤝 الموردين</h2>
       <button class="btn" onclick="supplierForm()">➕ جديد</button>
       <div id="supList" style="margin-top:16px;"></div>
     </div>
     
-    <!-- ========== المبيعات ========== -->
+    <!-- المبيعات -->
     <div class="page" id="pg-sales">
       <h2>🧾 فاتورة بيع</h2>
       <div class="card">
@@ -420,35 +377,17 @@
       <div id="salesTbl"></div>
     </div>
     
-    <!-- ========== الشحن ========== -->
+    <!-- الشحن -->
     <div class="page" id="pg-shipping">
       <h2>🚚 طلب شحن / تغليف جديد</h2>
       <div class="card">
         <div class="g">
-          <div class="fld">
-            <label>العميل</label>
-            <div class="inp"><i>👤</i><input id="shCust"></div>
-          </div>
-          <div class="fld">
-            <label>الهاتف</label>
-            <div class="inp"><i>📱</i><input id="shPhone" dir="ltr"></div>
-          </div>
-          <div class="fld">
-            <label>العنوان</label>
-            <div class="inp"><i>📍</i><input id="shAddr"></div>
-          </div>
-          <div class="fld">
-            <label>شركة الشحن</label>
-            <div class="inp"><i>🚛</i><input id="shCarrier"></div>
-          </div>
-          <div class="fld">
-            <label>رقم التتبع</label>
-            <div class="inp"><i>🔢</i><input id="shTrack"></div>
-          </div>
-          <div class="fld">
-            <label>تكلفة الشحن</label>
-            <div class="inp"><i>💵</i><input id="shCost" type="number"></div>
-          </div>
+          <div class="fld"><label>العميل</label><div class="inp"><i>👤</i><input id="shCust"></div></div>
+          <div class="fld"><label>الهاتف</label><div class="inp"><i>📱</i><input id="shPhone" dir="ltr"></div></div>
+          <div class="fld"><label>العنوان</label><div class="inp"><i>📍</i><input id="shAddr"></div></div>
+          <div class="fld"><label>شركة الشحن</label><div class="inp"><i>🚛</i><input id="shCarrier"></div></div>
+          <div class="fld"><label>رقم التتبع</label><div class="inp"><i>🔢</i><input id="shTrack"></div></div>
+          <div class="fld"><label>تكلفة الشحن</label><div class="inp"><i>💵</i><input id="shCost" type="number"></div></div>
           <div class="fld">
             <label>الحالة</label>
             <div class="inp"><i>📦</i>
@@ -467,54 +406,35 @@
       <div id="shipList"></div>
     </div>
     
-    <!-- ========== العملاء ========== -->
+    <!-- العملاء -->
     <div class="page" id="pg-customers">
       <h2>👥 العملاء (CRM)</h2>
       <div class="card">
         <h3>➕ إضافة عميل</h3>
         <p class="muted sm">يظهر تلقائياً في الفواتير والشحن والبحث</p>
         <div class="g">
-          <div class="fld">
-            <label>الاسم</label>
-            <div class="inp"><i>👤</i><input id="qcName"></div>
-          </div>
-          <div class="fld">
-            <label>الهاتف / واتساب</label>
-            <div class="inp"><i>📱</i><input id="qcPhone" dir="ltr"></div>
-          </div>
-          <div class="fld">
-            <label>ملاحظات</label>
-            <div class="inp"><i>📝</i><input id="qcNotes"></div>
-          </div>
+          <div class="fld"><label>الاسم</label><div class="inp"><i>👤</i><input id="qcName"></div></div>
+          <div class="fld"><label>الهاتف / واتساب</label><div class="inp"><i>📱</i><input id="qcPhone" dir="ltr"></div></div>
+          <div class="fld"><label>ملاحظات</label><div class="inp"><i>📝</i><input id="qcNotes"></div></div>
         </div>
         <button class="btn full" onclick="quickAddCustomer()">➕ إضافة عميل</button>
       </div>
       <div id="custList2"></div>
     </div>
     
-    <!-- ========== العروض ========== -->
+    <!-- العروض -->
     <div class="page" id="pg-offers">
       <h2>🏷️ العروض والكوبونات</h2>
       <div class="card">
         <div class="g">
-          <div class="fld">
-            <label>كود الكوبون</label>
-            <div class="inp"><i>🎟️</i><input id="cpCode"></div>
-          </div>
-          <div class="fld">
-            <label>الخصم %</label>
-            <div class="inp"><i>%</i><input id="cpPct" type="number"></div>
-          </div>
-          <div class="fld">
-            <label>تاريخ الانتهاء</label>
-            <div class="inp"><i>📅</i><input id="cpExp" type="date"></div>
-          </div>
+          <div class="fld"><label>كود الكوبون</label><div class="inp"><i>🎟️</i><input id="cpCode"></div></div>
+          <div class="fld"><label>الخصم %</label><div class="inp"><i>%</i><input id="cpPct" type="number"></div></div>
+          <div class="fld"><label>تاريخ الانتهاء</label><div class="inp"><i>📅</i><input id="cpExp" type="date"></div></div>
         </div>
         <button class="btn full" onclick="addCoupon()">➕ إضافة كوبون</button>
       </div>
       <h3>الكوبونات</h3>
       <div id="couponsList"></div>
-      
       <h3>📄 الكتالوج</h3>
       <div class="row">
         <button class="btn" onclick="printCatalog()">🖨️ طباعة كتالوج</button>
@@ -523,19 +443,13 @@
       <div id="catalogPreview" class="catalog-grid"></div>
     </div>
     
-    <!-- ========== التقارير ========== -->
+    <!-- التقارير -->
     <div class="page" id="pg-reports">
       <h2>📈 التقارير</h2>
       <div class="card">
         <div class="g">
-          <div class="fld">
-            <label>من</label>
-            <div class="inp"><i>📅</i><input id="fFrom" type="date"></div>
-          </div>
-          <div class="fld">
-            <label>إلى</label>
-            <div class="inp"><i>📅</i><input id="fTo" type="date"></div>
-          </div>
+          <div class="fld"><label>من</label><div class="inp"><i>📅</i><input id="fFrom" type="date"></div></div>
+          <div class="fld"><label>إلى</label><div class="inp"><i>📅</i><input id="fTo" type="date"></div></div>
         </div>
         <div class="row">
           <button class="btn wa" onclick="sendGeneralReport()">واتساب</button>
@@ -545,42 +459,30 @@
       </div>
       <div id="repKpis" class="kpis"></div>
       <canvas id="chart" style="max-height:300px;background:#fff;border-radius:12px;padding:12px;margin:12px 0;"></canvas>
-      <h3>📦 الموديلات</h3>
-      <div id="repModels"></div>
-      <h3>📐 المقاسات الأكثر مبيعاً</h3>
-      <div id="repSizes"></div>
-      <h3>🚚 الشحن</h3>
-      <div id="repShipping"></div>
-      <h3>🤝 الموردين</h3>
-      <div id="repSup"></div>
-      <h3>💰 الأرباح الحقيقية</h3>
-      <div id="repProfit"></div>
+      <h3>📦 الموديلات</h3><div id="repModels"></div>
+      <h3>📐 المقاسات الأكثر مبيعاً</h3><div id="repSizes"></div>
+      <h3>🚚 الشحن</h3><div id="repShipping"></div>
+      <h3>🤝 الموردين</h3><div id="repSup"></div>
+      <h3>💰 الأرباح الحقيقية</h3><div id="repProfit"></div>
     </div>
     
-    <!-- ========== السجل ========== -->
+    <!-- السجل -->
     <div class="page" id="pg-logs">
       <h2>🧾 سجل المراجعة</h2>
       <div id="logChips" class="chips-row"></div>
       <div id="logList"></div>
     </div>
     
-    <!-- ========== الإعدادات ========== -->
+    <!-- الإعدادات -->
     <div class="page" id="pg-settings">
       <h2>⚙️ الإعدادات</h2>
       <div id="adminBox">
         
-        <!-- المظهر -->
         <div class="settings-group open">
           <header onclick="toggleSettingsGroup(this)">🎨 المظهر</header>
           <div class="content">
-            <div class="fld">
-              <label>اسم المتجر</label>
-              <div class="inp"><i>🏪</i><input id="stName"></div>
-            </div>
-            <div class="fld">
-              <label>العملة</label>
-              <div class="inp"><i>💱</i><input id="stCur"></div>
-            </div>
+            <div class="fld"><label>اسم المتجر</label><div class="inp"><i>🏪</i><input id="stName"></div></div>
+            <div class="fld"><label>العملة</label><div class="inp"><i>💱</i><input id="stCur"></div></div>
             <div class="fld">
               <label>الثيم</label>
               <div id="themeSeg" class="row">
@@ -600,7 +502,6 @@
           </div>
         </div>
         
-        <!-- القوائم والمزايا -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">🧩 إظهار / إخفاء القوائم والمزايا</header>
           <div class="content">
@@ -612,18 +513,21 @@
           </div>
         </div>
         
-        <!-- صلاحيات الأدوار -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">🔐 إدارة صلاحيات الحقول</header>
-          <div class="content">
-            <div id="rolePermsBox"></div>
-          </div>
+          <div class="content"><div id="rolePermsBox"></div></div>
         </div>
         
-        <!-- النسخ الاحتياطي السحابي -->
         <div class="settings-group" id="secBackup">
           <header onclick="toggleSettingsGroup(this)">☁️ النسخ الاحتياطي السحابي (Supabase Storage)</header>
           <div class="content">
+            <div class="mfg-info-bar" style="margin-bottom:12px;">
+              <span class="icon">⚙️</span>
+              <span>لو ظهر خطأ "Bucket not found"، اضغط <b>🔧 إعداد Supabase</b> ونفذ السكربت مرة واحدة.</span>
+            </div>
+            <div class="row" style="margin-bottom:12px;">
+              <button class="btn gh full" onclick="showSqlHelper()">🔧 إعداد Supabase (مرة واحدة)</button>
+            </div>
             <h4>آخر 30 نسخة</h4>
             <div id="cloudSnaps"></div>
             <div class="row">
@@ -638,7 +542,6 @@
           </div>
         </div>
         
-        <!-- تسريع الأداء -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">⚡ تسريع الأداء</header>
           <div class="content">
@@ -659,24 +562,16 @@
           </div>
         </div>
         
-        <!-- الأمان -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">🔐 الأمان</header>
           <div class="content">
-            <div class="fld">
-              <label>PIN سريع</label>
-              <div class="inp"><i>🔢</i><input id="secPin" type="password"></div>
-            </div>
-            <div class="fld">
-              <label>قفل بعد الخمول (دقيقة)</label>
-              <div class="inp"><i>⏱️</i><input id="secIdle" type="number"></div>
-            </div>
+            <div class="fld"><label>PIN سريع</label><div class="inp"><i>🔢</i><input id="secPin" type="password"></div></div>
+            <div class="fld"><label>قفل بعد الخمول (دقيقة)</label><div class="inp"><i>⏱️</i><input id="secIdle" type="number"></div></div>
             <button class="btn full" onclick="saveSecurity()">حفظ</button>
             <button class="btn gh full" onclick="openIdleLock()" style="margin-top:8px;">🔒 قفل الآن</button>
           </div>
         </div>
         
-        <!-- منطقة الخطر -->
         <div class="settings-group" id="secDanger">
           <header onclick="toggleSettingsGroup(this)" style="background:var(--err);">⚠️ منطقة الخطر — حذف كل البيانات</header>
           <div class="content">
@@ -685,7 +580,6 @@
           </div>
         </div>
         
-        <!-- النسخ المحلية -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">💾 نسخ الاسترجاع المحلية</header>
           <div class="content">
@@ -694,21 +588,14 @@
           </div>
         </div>
         
-        <!-- المستخدمون -->
         <div class="settings-group">
           <header onclick="toggleSettingsGroup(this)">👥 المستخدمين</header>
           <div class="content">
             <div id="usersTbl"></div>
             <h4>➕ إضافة مستخدم</h4>
             <div class="g">
-              <div class="fld">
-                <label>اسم المستخدم</label>
-                <div class="inp"><i>👤</i><input id="nuName"></div>
-              </div>
-              <div class="fld">
-                <label>كلمة المرور</label>
-                <div class="inp"><i>🔑</i><input id="nuPass" type="password"></div>
-              </div>
+              <div class="fld"><label>اسم المستخدم</label><div class="inp"><i>👤</i><input id="nuName"></div></div>
+              <div class="fld"><label>كلمة المرور</label><div class="inp"><i>🔑</i><input id="nuPass" type="password"></div></div>
               <div class="fld">
                 <label>الصلاحية</label>
                 <div class="inp"><i>🛡️</i>
@@ -729,7 +616,7 @@
   </div>
 </div>
 
-<!-- ========== نوافذ التعديل ========== -->
+<!-- نوافذ التعديل -->
 <dialog id="edDlg">
   <div class="dlg-body">
     <h3 id="edTitle" style="margin:0 0 16px;"></h3>
@@ -744,18 +631,9 @@
 <dialog id="pwDlg">
   <div class="dlg-body">
     <h3>🔑 تغيير كلمة المرور</h3>
-    <div class="fld">
-      <label>الحالية</label>
-      <div class="inp"><i>🔒</i><input id="cp1" type="password"></div>
-    </div>
-    <div class="fld">
-      <label>الجديدة</label>
-      <div class="inp"><i>🔑</i><input id="cp2" type="password"></div>
-    </div>
-    <div class="fld">
-      <label>تأكيد الجديدة</label>
-      <div class="inp"><i>🔑</i><input id="cp3" type="password"></div>
-    </div>
+    <div class="fld"><label>الحالية</label><div class="inp"><i>🔒</i><input id="cp1" type="password"></div></div>
+    <div class="fld"><label>الجديدة</label><div class="inp"><i>🔑</i><input id="cp2" type="password"></div></div>
+    <div class="fld"><label>تأكيد الجديدة</label><div class="inp"><i>🔑</i><input id="cp3" type="password"></div></div>
     <div class="row">
       <button class="btn full" onclick="changeMyPass()">💾 حفظ</button>
       <button class="btn gh full" onclick="closeEd()">إلغاء</button>
@@ -763,7 +641,7 @@
   </div>
 </dialog>
 
-<!-- ========== نافذة إرسال واتساب ========== -->
+<!-- نافذة إرسال واتساب -->
 <dialog id="waDlg">
   <div class="dlg-body">
     <h3 style="margin:0 0 16px;">📱 إرسال عبر واتساب</h3>
@@ -776,15 +654,15 @@
       <div class="inp"><i>📝</i><textarea id="waText" rows="4" placeholder="اكتب النص..."></textarea></div>
     </div>
     <div class="fld">
-      <label>🖼️ صورة (اختياري)</label>
+      <label>🖼️ صورة إضافية (اختياري)</label>
       <input type="file" id="waImg" accept="image/*" style="padding:8px;border:2px solid var(--line);border-radius:8px;width:100%;">
       <img id="waImgPrev" style="display:none;max-width:200px;max-height:200px;margin-top:8px;border-radius:8px;">
     </div>
-    <div class="fld">
-      <label>🎴 أو أرسل كارت الموديل (صورة + بيانات)</label>
-      <button type="button" class="btn gh full" id="waCardBtn" onclick="generateWaCard()" style="display:none;margin-top:6px;">🎴 توليد كارت الموديل</button>
-      <img id="waCardPrev" style="display:none;max-width:100%;max-height:300px;margin-top:8px;border-radius:8px;border:2px solid var(--line);">
-      <div class="muted sm" style="margin-top:6px;">💡 الكارت بيحتوي على صورة الموديل + السعر + المقاسات + المتاح — جاهز للإرسال للعميل.</div>
+    <div class="fld" id="waCardSection" style="display:none;">
+      <label>🎴 كارت جاهز (يتم توليده تلقائياً)</label>
+      <button type="button" class="btn gh full" id="waCardBtn" onclick="generateWaCard()" style="margin-top:6px;">🔄 إعادة توليد الكارت</button>
+      <img id="waCardPrev" style="display:none;max-width:100%;max-height:400px;margin-top:8px;border-radius:8px;border:2px solid var(--line);">
+      <div class="muted sm" style="margin-top:6px;">💡 الكارت يظهر للعميل كصورة + النص — مثل الطباعة.</div>
     </div>
   </div>
   <div class="dlg-footer">
@@ -793,7 +671,32 @@
   </div>
 </dialog>
 
-<!-- ========== قفل الخمول ========== -->
+<!-- نافذة إعداد SQL -->
+<dialog id="sqlDlg">
+  <div class="dlg-body">
+    <h3 style="margin:0 0 12px;">🔧 إعداد Supabase (مرة واحدة)</h3>
+    <div class="muted sm" style="margin-bottom:12px;">
+      النسخ الاحتياطي والصور تحتاج إنشاء buckets في Supabase مرة واحدة. اتبع الخطوات:
+    </div>
+    <ol style="padding-right:20px;line-height:1.9;margin:12px 0;font-size:14px;">
+      <li>افتح <a href="https://supabase.com/dashboard" target="_blank" rel="noopener">Supabase Dashboard</a></li>
+      <li>اختر مشروعك</li>
+      <li>من القائمة اليسرى → <b>SQL Editor</b></li>
+      <li>اضغط <b>+ New query</b></li>
+      <li>الصق السكربت تحت ← اضغط <b>Run</b></li>
+      <li>ارجع للبرنامج واضغط "🔄 تحديث القائمة"</li>
+    </ol>
+    <textarea id="sqlScript" readonly rows="10" style="width:100%;padding:8px;border:2px solid var(--line);border-radius:8px;font-family:monospace;font-size:11px;direction:ltr;text-align:left;margin-top:8px;"></textarea>
+    <div class="row">
+      <button class="btn full" onclick="copySqlScript()">📋 نسخ السكربت</button>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn gh" onclick="closeSql()">إغلاق</button>
+  </div>
+</dialog>
+
+<!-- قفل الخمول -->
 <div id="idleLock" class="hidden">
   <div class="login-card">
     <h2>🔒 البرنامج مقفول</h2>
@@ -803,13 +706,11 @@
   </div>
 </div>
 
-<!-- ========== شريط التراجع ========== -->
 <div id="undoBar">
   <span id="undoMsg"></span>
   <button class="btn sm" onclick="doUndo()">تراجع</button>
 </div>
 
-<!-- ========== البحث الشامل ========== -->
 <div id="searchBox">
   <div class="search-inner">
     <input type="text" id="searchInput" placeholder="🔍 اكتب للبحث..." oninput="runSearch(this.value)">
@@ -817,16 +718,10 @@
   </div>
 </div>
 
-<!-- ========== منطقة الطباعة ========== -->
 <div id="printArea"></div>
-
-<!-- ========== التوست ========== -->
 <div id="toasts"></div>
 
-<!-- ========== التطبيق ========== -->
 <script src="app.js?v=20261221"></script>
-
-<!-- ========== سكربت ربط زر الاستيراد ========== -->
 <script>
 document.addEventListener('DOMContentLoaded', function(){
   const importBtn = document.getElementById('importBackupBtn');
