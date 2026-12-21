@@ -51,6 +51,12 @@
         <label>كلمة المرور</label>
         <div class="inp"><i>🔑</i><input type="password" id="lp" required autocomplete="current-password" placeholder="••••••"></div>
       </div>
+      <div class="fld login-fld remember-fld">
+        <label class="remember-label">
+          <input type="checkbox" id="rememberMe">
+          <span>🔒 تذكرني على هذا الجهاز</span>
+        </label>
+      </div>
       <button type="submit" class="btn full login-btn">دخول</button>
     </form>
     <p class="login-hint">
@@ -773,7 +779,12 @@
       <label>🖼️ صورة (اختياري)</label>
       <input type="file" id="waImg" accept="image/*" style="padding:8px;border:2px solid var(--line);border-radius:8px;width:100%;">
       <img id="waImgPrev" style="display:none;max-width:200px;max-height:200px;margin-top:8px;border-radius:8px;">
-      <div class="muted sm" style="margin-top:6px;">💡 على الموبايل: الصورة + النص هيتبعتوا مع بعض. على الكمبيوتر: النص هيتفتح في واتساب والصورة هتحتاج ترفعها يدوياً (أو هتُرفع للسحابة ويتم إرسال رابطها).</div>
+    </div>
+    <div class="fld">
+      <label>🎴 أو أرسل كارت الموديل (صورة + بيانات)</label>
+      <button type="button" class="btn gh full" id="waCardBtn" onclick="generateWaCard()" style="display:none;margin-top:6px;">🎴 توليد كارت الموديل</button>
+      <img id="waCardPrev" style="display:none;max-width:100%;max-height:300px;margin-top:8px;border-radius:8px;border:2px solid var(--line);">
+      <div class="muted sm" style="margin-top:6px;">💡 الكارت بيحتوي على صورة الموديل + السعر + المقاسات + المتاح — جاهز للإرسال للعميل.</div>
     </div>
   </div>
   <div class="dlg-footer">
