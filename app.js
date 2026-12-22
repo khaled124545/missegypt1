@@ -412,7 +412,8 @@ if(th==='auto'){th=window.matchMedia('(prefers-color-scheme: dark)').matches?'da
 document.body.className='theme-'+th;
 document.documentElement.style.setProperty('--ff',s.font==='system'?'system-ui,sans-serif':`'${s.font}',system-ui,sans-serif`);
 const brand=`${s.logo?`<img class="logo" src="${resolveImg(s.logo)}">`:''}<span>${esc(s.storeName)}</span>`;
-$('lgBrand').innerHTML=brand;$('hBrand').innerHTML=brand;
+const lgB=$('lgBrand');if(lgB)lgB.innerHTML=brand;
+const hB=$('hBrand');if(hB)hB.innerHTML=brand;
 document.title=s.storeName;
 }
 function setS(k,v){
