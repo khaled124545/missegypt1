@@ -150,7 +150,35 @@ function showError(msg) {
 }
 </script>
 
-<script src="https://khaled124545.github.io/missegypt1/store/store-app.js"></script>
+<script>
+/* ============================================================
+   إعدادات كتالوج Miss Egypt — مدمجة داخل HTML
+   ============================================================ */
+
+/* ⚠️ غيّر هذه القيم لبياناتك الحقيقية */
+const SUPABASE_URL = 'https://xxxxx.supabase.co';  // ← ضع رابطك هنا
+const SUPABASE_KEY = 'eyJhbGci...';                // ← ضع مفتاح anon key هنا
+const ADMIN_PASS   = '123456';                      // ← كلمة مرور الأدمن
+const WA_ADMIN     = '201012345678';                // ← رقمك بكود الدولة (بدون +)
+const STORE_NAME   = 'Miss Egypt';
+const STORE_TAG    = 'كتالوج الموديلات';
+const CURRENCY     = 'ج';
+const CATS         = ['الكل','فساتين','عبايات','حجاب','إكسسوارات'];
+const SIZES        = ['S','M','L','XL','XXL'];
+
+/* إنشاء عميل Supabase */
+if (typeof supabase !== 'undefined') {
+  try {
+    window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('✅ Supabase client created');
+  } catch (err) {
+    console.error('❌ Supabase error:', err);
+    alert('خطأ في إعدادات Supabase');
+  }
+} else {
+  console.error('❌ Supabase SDK not loaded');
+}
+</script>
 
 <script src="store-app.js"></script>
 </body>
