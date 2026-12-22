@@ -1,6 +1,5 @@
 /* ============================================================
    store-app.js — منطق واجهة العميل (كتالوج Miss Egypt)
-   مستقل تماماً عن app.js الأصلي
    ============================================================ */
 (function(){
 'use strict';
@@ -12,9 +11,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=v=>(Math.round(v*100)/100).toLocaleString('en-US')+' '+CURRENCY;
 
 function toast(m,t='success'){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('pg-'+p).classList.add('active');window.scrollTo(0,0);}
-function goAdmin(){location.href='admin.html';}
-function openWA(phone,text){const p=String(phone||'').replace(/\D/g,'');window.open('https://wa.me/'+(p||STORE_WA)+'?text='+encodeURIComponent(text),'_blank');}
+window.showPage=function(p){document.querySelectorAll('.page').forEach(x=>x.style.display='none');$('pg-'+p).style.display='block';window.scrollTo(0,0);};
+window.goAdmin=function(){location.href='admin.html';};
+window.openWA=function(phone,text){const p=String(phone||'').replace(/\D/g,'');window.open('https://wa.me/'+(p||STORE_WA)+'?text='+encodeURIComponent(text),'_blank');};
 
 /* الحسابات */
 function colorTotal(c){return SIZES.reduce((a,s)=>a+(parseInt((c.stock||{})[s])||0),0);}
@@ -32,18 +31,19 @@ function timeAgo(d){
 }
 
 /* التحميل */
-async function loadAll(){
+window.loadAll=async function(){
   $('brandName').textContent=STORE_NAME;$('brandTag').textContent=STORE_TAG;
   const {data,error}=await sb.from('products').select('*').eq('active',true).order('updated_at',{ascending:false});
-  if(error){toast('خطأ في تحميل البيانات','error');return;}
+  if(error){toast('خطأ في تحميل البيانات','error');console.error(error);return;}
   PRODUCTS=data||[];buildCats();renderCatalog();
-}
+  console.log('✅ Loaded',PRODUCTS.length,'products');
+};
 let curCat='الكل';
 function buildCats(){$('catBar').innerHTML=CATS.map(c=>`<button class="cat-btn ${c===curCat?'active':''}" onclick="window._setCat('${c}')">${c}</button>`).join('');}
 window._setCat=function(c){curCat=c;buildCats();renderCatalog();};
 
 /* الكتالوج */
-function renderCatalog(){
+window.renderCatalog=function(){
   const q=($('searchInp').value||'').trim();
   let list=PRODUCTS.filter(m=>(curCat==='الكل'||m.category===curCat)&&(!q||m.name.includes(q)));
   $('catEmpty').style.display=list.length?'none':'block';
@@ -73,13 +73,13 @@ function renderCatalog(){
         </div>
       </div></div>`;
   }).join('');
-}
+};
 window._quickWA=function(i){const m=PRODUCTS[i];openWA(STORE_WA,`*${STORE_NAME}*\nأرغب في طلب: ${m.name}\nالسعر: ${money(m.price)}\nالمتاح: ${modelTotalAvail(m)} قطعة\n${(m.colors||[]).map(c=>`• ${c.name}: ${colorTotal(c)}`).join('\n')}`);};
 
 /* التفاصيل */
 window._openModel=function(i){curModel=PRODUCTS[i];curColor=0;curSize=null;curQty=1;curImg=0;renderDetail();showPage('detail');};
-function shareModel(){const t=curModel?`👗 ${curModel.name} — ${money(curModel.price)}\n${location.href.split('?')[0]}?m=${curModel.id}`:'';
-  if(navigator.share)navigator.share({title:STORE_NAME,text:t}).catch(()=>{});else openWA(STORE_WA,t);}
+window.shareModel=function(){const t=curModel?`👗 ${curModel.name} — ${money(curModel.price)}\n${location.href.split('?')[0]}?m=${curModel.id}`:'';
+  if(navigator.share)navigator.share({title:STORE_NAME,text:t}).catch(()=>{});else openWA(STORE_WA,t);};
 function renderDetail(){
   const m=curModel,colors=m.colors||[];
   const imgs=[m.main_image,...colors.map(c=>c.image)].filter(Boolean);
@@ -173,6 +173,12 @@ window._cancelRes=async function(id){
 
 /* رابط مباشر ?m=id */
 const params=new URLSearchParams(location.search);
-loadAll().then(()=>{if(params.get('m')){const i=PRODUCTS.findIndex(x=>String(x.id)===params.get('m'));if(i>=0)window._openModel(i);}});
+if(params.get('m')){
+  window.addEventListener('load',()=>{
+    const i=PRODUCTS.findIndex(x=>String(x.id)===params.get('m'));
+    if(i>=0)window._openModel(i);
+  });
+}
 
+console.log('✅ store-app.js loaded');
 })();
