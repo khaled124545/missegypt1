@@ -1,6 +1,5 @@
 /* ============================================================
    store-admin.js — منطق لوحة الأدمن (كتالوج Miss Egypt)
-   مستقل تماماً عن أي ملف في البرنامج الأصلي
    ============================================================ */
 (function(){
 'use strict';
@@ -10,19 +9,19 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=v=>(Math.round(v*100)/100).toLocaleString('en-US')+' '+CURRENCY;
 
 function toast(m,t='success'){const d=document.createElement('div');d.className='toast '+t;d.textContent=m;$('toasts').appendChild(d);setTimeout(()=>d.remove(),3000);}
-function openWA(phone,text){const p=String(phone||'').replace(/\D/g,'');window.open('https://wa.me/'+(p||WA_ADMIN)+'?text='+encodeURIComponent(text),'_blank');}
+window.openWA=function(phone,text){const p=String(phone||'').replace(/\D/g,'');window.open('https://wa.me/'+(p||WA_ADMIN)+'?text='+encodeURIComponent(text),'_blank');};
 
 let PRODUCTS=[],RES=[],resFilter='all',editingId=null;
 
 /* الدخول */
 window.admLogin=function(){if($('admPass').value===ADMIN_PASS){sessionStorage.setItem('me_store_adm','1');enterAdmin();}else toast('كلمة مرور خاطئة','error');};
 window.admLogout=function(){sessionStorage.removeItem('me_store_adm');location.reload();};
-function enterAdmin(){$('pg-login').classList.remove('active');$('pg-admin').classList.add('active');$('admDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});loadData();}
-if(sessionStorage.getItem('me_store_adm')==='1')enterAdmin();
+function enterAdmin(){$('pg-login').style.display='none';$('pg-admin').style.display='block';$('admDate').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});loadData();}
 
 async function loadData(){
   const [p,r]=await Promise.all([sb.from('products').select('*').order('updated_at',{ascending:false}),sb.from('reservations').select('*').order('created_at',{ascending:false})]);
   PRODUCTS=p.data||[];RES=r.data||[];renderRes();renderMsgs();renderModels();
+  console.log('✅ Admin loaded:',PRODUCTS.length,'products,',RES.length,'reservations');
 }
 window.setTab=function(t){document.querySelectorAll('.admin-tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));['res','entry','msg'].forEach(x=>{$('tab-'+x).style.display=x===t?'block':'none';});};
 
@@ -127,7 +126,7 @@ window._openModelForm=function(id){
   $('modelDlg').showModal();
 };
 window.closeModelDlg=function(){$('modelDlg').close();};
-function addColorRow(c){
+window.addColorRow=function(c){
   c=c||{name:'',hex:'#7a1f3d',stock:{},image:''};
   const row=document.createElement('div');row.className='color-row';
   row.innerHTML=`<div class="color-row-head">
@@ -141,8 +140,7 @@ function addColorRow(c){
     try{const url=await uploadImg(f);row.dataset.imgUrl=url;const p=row.querySelector('.c-prev');p.src=url;p.style.display='block';toast('تم رفع الصورة ✔');}catch(x){toast('فشل رفع الصورة','error');}};
   if(c.image)row.dataset.imgUrl=c.image;
   $('colorRows').appendChild(row);
-}
-window.addColorRow=addColorRow;
+};
 $('mMainImg').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const url=await uploadImg(f);$('modelDlg').dataset.mainUrl=url;const p=$('mMainPrev');p.src=url;p.style.display='block';toast('تم رفع الصورة ✔');}catch(x){toast('فشل الرفع','error');}};
 window.saveModel=async function(){
@@ -166,4 +164,5 @@ window._delModel=async function(id){
   toast('تم الحذف');loadData();
 };
 
+console.log('✅ store-admin.js loaded');
 })();
