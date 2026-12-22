@@ -3,7 +3,7 @@
    يُحمَّل أولاً قبل باقي ملفات store/
    ============================================================ */
 
-/* ⚠️ غيّر هذه القيم لبياناتك الحقيقية */
+/* ⚠️ غيّر هذه القيم لبياناتك الحقيقية */ 
 const SUPABASE_URL = 'https://eeqzzsmkpiqndxezjazp.supabase.co';  // ← ضع رابطك هنا
 const SUPABASE_KEY = 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90';                // ← ضع مفتاحك هنا
 const ADMIN_PASS   = '123456';                      // ← كلمة مرور الأدمن
