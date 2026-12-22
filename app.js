@@ -1170,20 +1170,45 @@ ${cap('del')?`<button class="ib del" onclick="delRec(${r.id})">🗑️</button>`
 </div>`;
 }).join(''):empty('لا يوجد');
 }
-const stockTable=()=>S.models.length?tbl(['الموديل','الإجمالي','موصّل','عند المورد','بالمخزن','المباع'],S.models.map(m=>[esc(m.name),modelTotal(m),delivered(m),atSup(m),inWh(m),sold(m)])):empty('لا يوجد');
+const stockTable=()=>S.models.length?tbl(['الموديل','الإجمالي','موصّل','عند المورد','بالمخزن','المباع'],S.models.map(m=>{
+const imgHtml=m.img?`<img src="${resolveImg(m.img)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;vertical-align:middle;"> `:'';
+return [imgHtml+esc(m.name),modelTotal(m),delivered(m),atSup(m),inWh(m),sold(m)];
+})):empty('لا يوجد');
+
+/* ✅ دالة عرض جدول حالة الموديلات */
+function renderStockTable(){
+const stb=$('stockTbl');
+if(stb)stb.innerHTML=stockTable();
+}
 
 /* ✅ إحصائيات التوريد الشاملة */
+/* ✅ إحصائيات التوريد الشاملة مع تفاصيل كل مورد في الأسفل */
 function renderSupplyStats(){
 const statsEl=$('supplyStats');
 if(!statsEl)return;
-if(!S.suppliers.length&&!S.rec.length){
-statsEl.innerHTML=empty('لا بيانات توريد بعد');
-return;
-}
+
+/* إحصائيات عامة */
 const totalRecs=S.rec.length;
 const totalQty=S.rec.reduce((a,r)=>a+(r.qty||0),0);
 const todayRecs=S.rec.filter(r=>r.date===today());
 const todayQty=todayRecs.reduce((a,r)=>a+(r.qty||0),0);
+
+/* حساب إجمالي الموصّل والمتبقي لكل الموردين */
+const totalDelivered=S.models.reduce((a,m)=>a+delivered(m),0);
+const totalAtSup=S.models.reduce((a,m)=>a+atSup(m),0);
+const totalDue=S.suppliers.reduce((a,s)=>a+Math.max(0,owed(s.id)),0);
+
+let html=`
+<div class="kpis" style="margin-bottom:16px;">
+<div class="kpi">إجمالي التوريدات<b>${totalRecs}</b></div>
+<div class="kpi">إجمالي الكميات المورّدة<b>${totalQty} قطعة</b></div>
+<div class="kpi">توريدات اليوم<b>${todayQty} قطعة</b></div>
+<div class="kpi" style="background:linear-gradient(135deg,#059669,#047857);">إجمالي الموصّل لنا<b>${totalDelivered} قطعة</b></div>
+<div class="kpi" style="background:linear-gradient(135deg,#d97706,#b45309);">إجمالي المتبقي عند الموردين<b>${totalAtSup} قطعة</b></div>
+<div class="kpi" style="background:linear-gradient(135deg,#dc2626,#b91c1c);">مستحقات للموردين<b>${money(totalDue)}</b></div>
+</div>`;
+
+/* تفاصيل كل مورد */
 const supStats=S.suppliers.map(s=>{
 const supModels=modelsOfSup(s.id);
 const supRecs=S.rec.filter(r=>{
@@ -1194,51 +1219,96 @@ const recQty=supRecs.reduce((a,r)=>a+(r.qty||0),0);
 const totalExpected=supModels.reduce((a,m)=>a+modelTotal(m),0);
 const totalDelivered=supModels.reduce((a,m)=>a+delivered(m),0);
 const totalAtSup=supModels.reduce((a,m)=>a+atSup(m),0);
+const ow=owed(s.id);
 return {
-id:s.id,name:s.name,phone:s.phone||'',type:TYPES[sType(s)]||sType(s),icon:TICON[sType(s)]||'🏷️',
+id:s.id,name:s.name,phone:s.phone||'',
+type:TYPES[sType(s)]||sType(s),icon:TICON[sType(s)]||'🏷️',
 modelsCount:supModels.length,recsCount:supRecs.length,recQty:recQty,
 expected:totalExpected,delivered:totalDelivered,atSup:totalAtSup,
-earned:earned(s.id),paid:paidTo(s.id),owed:owed(s.id)
+earned:earned(s.id),paid:paidTo(s.id),owed:ow,
+models:supModels
 };
 }).filter(s=>s.modelsCount>0||s.recsCount>0);
-let html=`
-<div class="kpis" style="margin-bottom:16px;">
-<div class="kpi">إجمالي التوريدات<b>${totalRecs}</b></div>
-<div class="kpi">إجمالي الكميات<b>${totalQty} قطعة</b></div>
-<div class="kpi">توريدات اليوم<b>${todayQty} قطعة</b></div>
-<div class="kpi">موردين نشطين<b>${supStats.length}</b></div>
-</div>`;
+
 if(supStats.length){
-html+=`<h4 style="margin:16px 0 8px;">📊 تفاصيل التوريد لكل مورد</h4>`;
-html+=supStats.map(s=>`
-<div class="item" style="margin-bottom:12px;">
+html+=`<h4 style="margin:16px 0 8px;">📋 تفاصيل كل مورد (الموصّل لنا والمتبقي عنده)</h4>`;
+html+=supStats.map(s=>{
+const pct=s.expected?Math.min(100,Math.round(s.delivered/s.expected*100)):0;
+const barColor=pct>=100?'var(--ok)':pct>=50?'var(--warn)':'var(--err)';
+
+/* قائمة الموديلات مع صور مصغرة */
+const modelsList=s.models.length?s.models.map(m=>{
+const imgHtml=m.img?`<img src="${resolveImg(m.img)}" style="width:40px;height:40px;border-radius:6px;object-fit:cover;flex-shrink:0;">`:`<div style="width:40px;height:40px;border-radius:6px;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">👗</div>`;
+const mPct=modelTotal(m)?Math.min(100,Math.round(delivered(m)/modelTotal(m)*100)):0;
+return `<div style="display:flex;align-items:center;gap:10px;padding:8px;background:var(--bg);border-radius:8px;margin-top:6px;">
+${imgHtml}
+<div style="flex:1;min-width:0;">
+<b style="font-size:13px;">${esc(m.name)}</b>
+<div style="display:flex;gap:8px;font-size:12px;flex-wrap:wrap;">
+<span style="color:var(--ok);font-weight:700;">🟢 ${delivered(m)}</span>
+<span style="color:var(--warn);font-weight:700;">🟠 ${atSup(m)}</span>
+<span class="muted sm">من ${modelTotal(m)}</span>
+</div>
+<div style="height:4px;background:var(--line);border-radius:2px;margin-top:4px;overflow:hidden;">
+<div style="height:100%;width:${mPct}%;background:${mPct>=100?'var(--ok)':mPct>=50?'var(--warn)':'var(--err)'};"></div>
+</div>
+</div>
+</div>`;
+}).join(''):'';
+
+return `
+<div class="item" style="margin-bottom:12px;border-right:4px solid ${barColor};">
 <div class="ihead">
-<div class="avatar">${s.icon}</div>
+<div class="avatar" style="background:${barColor};">${s.icon}</div>
 <div class="grow">
 <b>${esc(s.name)}</b>
-<div class="muted sm">📋 ${s.type} · 📱 ${esc(s.phone||'—')}</div>
+<div class="muted sm">📋 ${s.type} · 📱 ${esc(s.phone||'—')} · ${s.modelsCount} موديل</div>
 </div>
 <div class="acts" style="margin:0;">
-<button class="btn sm gh" onclick="supplierDetail(${s.id})">📄 التفاصيل</button>
+<button class="btn sm gh" onclick="supplierDetail(${s.id})">📄 التفاصيل الكاملة</button>
 <button class="btn sm wa" onclick="waSupplierStatement(${s.id})">📱 واتساب</button>
 </div>
 </div>
-<div class="mstats f4">
-<div><small>الموديلات</small><b>${s.modelsCount}</b></div>
-<div><small>المتوقع</small><b>${s.expected}</b></div>
-<div><small>الموصّل</small><b>${s.delivered}</b></div>
-<div><small>المتبقي عنده</small><b>${s.atSup}</b></div>
+
+<div class="mstats f4" style="margin-top:10px;">
+<div style="background:rgba(5,150,105,0.1);border:1px solid var(--ok);">
+<small>🟢 الموصّل لنا</small>
+<b style="color:var(--ok);">${s.delivered}</b>
 </div>
-<div class="bar"><i style="width:${s.expected?Math.min(100,Math.round(s.delivered/s.expected*100)):0}%"></i></div>
-<div class="muted sm" style="margin-top:6px;">
-💰 المستحق: <b>${money(s.earned)}</b> · ✅ المدفوع: <b>${money(s.paid)}</b> · ⚠️ المتبقي: <b>${money(s.owed)}</b>
+<div style="background:rgba(217,119,6,0.1);border:1px solid var(--warn);">
+<small>🟠 المتبقي عنده</small>
+<b style="color:var(--warn);">${s.atSup}</b>
+</div>
+<div>
+<small>الإجمالي المطلوب</small>
+<b>${s.expected}</b>
+</div>
+<div>
+<small>عدد التوريدات</small>
+<b>${s.recsCount}</b>
 </div>
 </div>
-`).join('');
-}
-statsEl.innerHTML=html;
+
+<div class="bar" style="height:8px;margin:10px 0;">
+<i style="width:${pct}%;background:${barColor};"></i>
+</div>
+<div class="muted sm" style="text-align:center;margin-bottom:8px;">نسبة الإنجاز: <b style="color:${barColor};">${pct}%</b></div>
+
+<div class="kpis" style="grid-template-columns:repeat(3,1fr);margin:8px 0;">
+<div class="kpi" style="padding:10px;font-size:12px;">💰 المستحق<b style="font-size:16px;">${money(s.earned)}</b></div>
+<div class="kpi" style="padding:10px;font-size:12px;">✅ المدفوع<b style="font-size:16px;">${money(s.paid)}</b></div>
+<div class="kpi" style="padding:10px;font-size:12px;${s.owed>0?'background:linear-gradient(135deg,#dc2626,#b91c1c);':''}">⚠️ المتبقي المالي<b style="font-size:16px;">${money(s.owed)}</b></div>
+</div>
+
+${modelsList?`<h5 style="margin:10px 0 4px;font-size:13px;">👗 تفاصيل الموديلات:</h5>${modelsList}`:''}
+</div>`;
+}).join('');
+} else {
+html+=empty('لا يوجد موردين نشطين بعد — أضف موديلاً واربطه بمورد');
 }
 
+statsEl.innerHTML=html;
+}
 /* ==== الموردين - مع تصفية وصفحة تفاصيل ==== */
 function renderSuppliers(){
 const sl=$('supList');if(!sl)return;
@@ -2198,7 +2268,7 @@ S.sales.forEach(s=>{if((s.no||'').toLowerCase().includes(q)||(s.cust||'').toLowe
 S.shipments.forEach(x=>{if((x.no||'').toLowerCase().includes(q)||(x.cust||'').toLowerCase().includes(q))results.push({t:'شحن',n:x.no||'—',d:x.cust,go:()=>showPage('shipping')});});
 (S.fabrics||[]).forEach(f=>{if(f.name.toLowerCase().includes(q))results.push({t:'قماش',n:f.name,d:f.meters+'م',go:()=>showPage('fabric')});});
 S.coupons.forEach(c=>{if(c.code.toLowerCase().includes(q))results.push({t:'كوبون',n:c.code,d:c.pct+'%',go:()=>showPage('offers')});});
-(S.customers||[]).forEach(c=>{if(c.name.toLowerCase().includes(q))results.push({t:'عميل',n:c.name,d:c.phone||'',go:()=>showPage('customers')});});
+(S.customers||[]).forEach(c=>{if(c.name.toLowerCase().includes(q))results.push({t:'عميل',n:c.name,d:c.phone||'',go:()=>('customers')});});
 sr.innerHTML=results.length?results.slice(0,30).map((r,i)=>`<div class="sr-item" onclick="goSearch(${i})"><span class="chip xs">${r.t}</span><div class="grow"><b>${esc(r.n)}</b><div class="muted sm">${esc(r.d)}</div></div></div>`).join(''):'<div class="empty">لا نتائج</div>';
 window.__sr=results;
 }
@@ -2445,12 +2515,12 @@ if(p==='customers')renderCustomers();
 if(p==='offers'){renderCoupons();renderCatalogPreview();}
 if(p==='suppliers')renderSuppliers();
 if(p==='shipping')renderShipments();
-if(p==='supply'){supplyInfo();renderSupplyStats();}
+/* ✅ الترتيب الجديد للتوريد: نموذج → سجل → حالة → إحصائيات */
+if(p==='supply'){supplyInfo();renderSupRecs();renderStockTable();renderSupplyStats();}
 if(p==='manufacturing'){renderModels();applyCardStates();applyFieldVisibility();}
 if(p==='sales')renderSales();
 applyFeatureVisibility();
 }
-
 /* ==== لوحة التحكم ==== */
 function renderDashboard(){
 const dk=$('dashKpis');if(!dk)return;
