@@ -7,31 +7,50 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="store.css">
+<style>
+/* تنسيق مؤقت حتى يُحمّل store.css */
+body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;text-align:center}
+.loading{padding:40px;color:#666}
+.error-box{background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px auto;max-width:500px}
+</style>
 </head>
 <body>
+
+<div id="loadingMsg" class="loading">
+  <h2>🌸 جاري تحميل الكتالوج...</h2>
+  <p>يرجى الانتظار</p>
+</div>
+
+<div id="errorMsg" class="error-box" style="display:none">
+  <h3>⚠️ حدث خطأ في التحميل</h3>
+  <p id="errorText"></p>
+  <button onclick="location.reload()" style="padding:10px 20px;background:#7a1f3d;color:#fff;border:0;border-radius:8px;cursor:pointer;margin-top:10px">🔄 إعادة المحاولة</button>
+</div>
+
 <div id="toasts"></div>
 
 <!-- شاشة العميل -->
-<div id="pg-catalog" class="page active">
+<div id="pg-catalog" class="page" style="display:none">
   <div class="top-bar">
-  <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
-  <div class="top-icons">
-    <button onclick="window.open('../', '_blank')" title="البرنامج الأصلي">🏭</button>
-    <button onclick="goAdmin()" title="لوحة الأدمن">⚙️</button>
+    <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
+    <div class="top-icons">
+      <button onclick="location.href='../'" title="البرنامج الأصلي">🏭</button>
+      <button onclick="goAdmin()" title="لوحة الأدمن">⚙️</button>
+    </div>
   </div>
-</div>
   <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
   <div class="cats" id="catBar"></div>
   <div class="products" id="prodGrid"></div>
   <div class="empty" id="catEmpty" style="display:none">لا توجد موديلات حالياً</div>
-<div class="bottom-nav">
-  <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
-  <div class="nav-item" onclick="window.open('../', '_blank')"><span class="icon">🏭</span><span class="label">الإدارة</span></div>
-  <div class="nav-item active"><span class="icon">⚙️</span><span class="label">الأدمن</span></div>
-  <div class="nav-item" onclick="admLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
+    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">حجوزاتي</span></div>
+    <div class="nav-item" onclick="openWA(STORE_WA,'مرحباً '+STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
+  </div>
 </div>
+
 <!-- تفاصيل الموديل -->
-<div id="pg-detail" class="page">
+<div id="pg-detail" class="page" style="display:none">
   <div class="detail-header">
     <button onclick="showPage('catalog')">→</button>
     <h2>تفاصيل الموديل</h2>
@@ -61,7 +80,7 @@
 </div>
 
 <!-- نجاح الحجز -->
-<div id="pg-success" class="page">
+<div id="pg-success" class="page" style="display:none">
   <div class="success-page">
     <div class="success-icon">✓</div>
     <h1 class="success-title">تم الحجز<br>بنجاح</h1>
@@ -75,7 +94,7 @@
 </div>
 
 <!-- حجوزاتي -->
-<div id="pg-myres" class="page">
+<div id="pg-myres" class="page" style="display:none">
   <div class="my-res-header"><h2>📋 حجوزاتي وطلباتي</h2><p>أدخلي رقم هاتفك لعرض حجوزاتك</p></div>
   <div class="search-box"><div class="phone-input"><span class="code">+20</span><input id="myPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div>
     <button class="btn-confirm" style="margin-top:10px" onclick="loadMyRes()">🔍 عرض حجوزاتي</button></div>
@@ -86,6 +105,50 @@
     <div class="nav-item" onclick="openWA(STORE_WA,'مرحباً '+STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
   </div>
 </div>
+
+<script>
+// تحقق من تحميل الملفات
+window.addEventListener('load', function() {
+  console.log('✅ HTML loaded');
+  
+  if (typeof supabase === 'undefined') {
+    showError('❌ لم يتم تحميل Supabase SDK. تحقق من اتصال الإنترنت.');
+    return;
+  }
+  console.log('✅ Supabase SDK loaded');
+  
+  if (typeof sb === 'undefined') {
+    showError('❌ لم يتم تحميل store-config.js. تأكد من وجود الملف.');
+    return;
+  }
+  console.log('✅ store-config.js loaded');
+  
+  if (typeof renderCatalog === 'undefined') {
+    showError('❌ لم يتم تحميل store-app.js. تأكد من وجود الملف.');
+    return;
+  }
+  console.log('✅ store-app.js loaded');
+  
+  // إخفاء رسالة التحميل وإظهار الصفحة
+  document.getElementById('loadingMsg').style.display = 'none';
+  document.getElementById('pg-catalog').style.display = 'block';
+  
+  // بدء تحميل البيانات
+  if (typeof loadAll === 'function') {
+    loadAll().catch(err => {
+      console.error('Error loading data:', err);
+      showError('⚠️ فشل تحميل البيانات: ' + err.message);
+    });
+  }
+});
+
+function showError(msg) {
+  document.getElementById('loadingMsg').style.display = 'none';
+  document.getElementById('errorMsg').style.display = 'block';
+  document.getElementById('errorText').textContent = msg;
+  console.error(msg);
+}
+</script>
 
 <script src="store-config.js"></script>
 <script src="store-app.js"></script>
