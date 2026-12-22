@@ -4,10 +4,10 @@
    ============================================================ */
 
 /* ⚠️ غيّر هذه القيم لبياناتك الحقيقية */
-const SUPABASE_URL = 'https://xxxxx.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOi...';
-const ADMIN_PASS   = '123456';
-const WA_ADMIN     = '201012345678';
+const SUPABASE_URL = 'https://eeqzzsmkpiqndxezjazp.supabase.co';  // ← ضع رابطك هنا
+const SUPABASE_KEY = 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90';                // ← ضع مفتاحك هنا
+const ADMIN_PASS   = '123456';                      // ← كلمة مرور الأدمن
+const WA_ADMIN     = '201551164109';                // ← رقمك بكود الدولة
 const STORE_NAME   = 'Miss Egypt';
 const STORE_TAG    = 'كتالوج الموديلات';
 const CURRENCY     = 'ج';
@@ -15,7 +15,13 @@ const CATS         = ['الكل','فساتين','عبايات','حجاب','إك�
 const SIZES        = ['S','M','L','XL','XXL'];
 
 /* إنشاء عميل Supabase */
-window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+try {
+  window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log('✅ Supabase client created');
+} catch (err) {
+  console.error('❌ Failed to create Supabase client:', err);
+  alert('خطأ في إعدادات Supabase. تحقق من SUPABASE_URL و SUPABASE_KEY في store-config.js');
+}
 
 /* SQL — نفّذه مرة واحدة في Supabase SQL Editor */
 const SQL_CREATE = `
@@ -55,3 +61,5 @@ create policy c_sel on storage.objects for select using(bucket_id='catalog');
 drop policy if exists c_ins on storage.objects;
 create policy c_ins on storage.objects for insert with check(bucket_id='catalog');
 `;
+
+console.log('✅ store-config.201551164109
