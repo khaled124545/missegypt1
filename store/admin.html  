@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miss Egypt — لوحة الأدمن</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="store.css">
+</head>
+<body>
+<div id="toasts"></div>
+
+<!-- تسجيل دخول الأدمن -->
+<div id="pg-login" class="page active">
+  <div class="login-wrap">
+    <div class="login-box">
+      <h2>⚙️ لوحة الأدمن</h2>
+      <div class="form-group"><input id="admPass" type="password" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')admLogin()"></div>
+      <button class="btn-confirm" onclick="admLogin()">دخول</button>
+      <button class="btn-back" style="margin-top:10px" onclick="location.href='index.html'">🔙 الكتالوج</button>
+    </div>
+  </div>
+</div>
+
+<!-- لوحة التحكم -->
+<div id="pg-admin" class="page">
+  <div class="admin-header"><h2>📊 لوحة تحكم الأدمن</h2><p id="admDate"></p></div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الحجوزات <span id="badgeNew"></span></button>
+    <button class="admin-tab" data-tab="entry" onclick="setTab('entry')">✏️ الموديلات والمخزون</button>
+    <button class="admin-tab" data-tab="msg" onclick="setTab('msg')">💬 الرسائل والردود</button>
+  </div>
+
+  <div id="tab-res">
+    <div class="stats-row">
+      <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
+      <div class="stat-card confirmed"><div class="num" id="stOk">0</div><div class="lbl">✓ مؤكدة</div></div>
+      <div class="stat-card cancelled"><div class="num" id="stNo">0</div><div class="lbl">✗ ملغاة</div></div>
+    </div>
+    <div class="filter-chips" id="resFilters">
+      <button class="filter-chip active" data-f="all" onclick="setResFilter('all')">الكل</button>
+      <button class="filter-chip" data-f="pending" onclick="setResFilter('pending')">جديدة</button>
+      <button class="filter-chip" data-f="confirmed" onclick="setResFilter('confirmed')">مؤكدة</button>
+      <button class="filter-chip" data-f="cancelled" onclick="setResFilter('cancelled')">ملغاة</button>
+    </div>
+    <div class="booking-list" id="resList"></div>
+  </div>
+
+  <div id="tab-entry" style="display:none">
+    <div class="entry-header"><h2>✏️ الموديلات والمخزون</h2>
+      <button class="btn-add-model" onclick="openModelForm()">➕ موديل جديد</button></div>
+    <div class="entry-body" id="modelList"></div>
+  </div>
+
+  <div id="tab-msg" style="display:none"><div class="booking-list" id="msgList"></div></div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
+    <div class="nav-item active"><span class="icon">⚙️</span><span class="label">الأدمن</span></div>
+    <div class="nav-item" onclick="admLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
+  </div>
+</div>
+
+<!-- نافذة الموديل -->
+<dialog id="modelDlg"><div class="dlg-body">
+  <h3 id="mdlTitle">موديل جديد</h3>
+  <div class="form-group"><label>اسم الموديل *</label><input id="mName"></div>
+  <div class="form-group"><label>السعر (جنيه) *</label><input id="mPrice" type="number"></div>
+  <div class="form-group"><label>التصنيف</label><select id="mCat"></select></div>
+  <div class="form-group"><label>الوصف</label><textarea id="mDesc"></textarea></div>
+  <div class="form-group"><label>📷 الصورة الرئيسية</label>
+    <input type="file" id="mMainImg" accept="image/*">
+    <img id="mMainPrev" class="img-prev"></div>
+  <div class="colors-editor">
+    <h4>🎨 الألوان (صورة + كميات لكل مقاس)</h4>
+    <div id="colorRows"></div>
+    <button class="btn-add-color" onclick="addColorRow()">➕ إضافة لون</button>
+  </div>
+</div>
+<div class="dlg-footer">
+  <button class="btn-cancel-entry" onclick="closeModelDlg()">إلغاء</button>
+  <button class="btn-save" onclick="saveModel()">💾 حفظ</button>
+</div></dialog>
+
+<script src="store-config.js"></script>
+<script src="store-admin.js"></script>
+</body>
+</html>
