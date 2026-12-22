@@ -14,20 +14,22 @@
 <!-- شاشة العميل -->
 <div id="pg-catalog" class="page active">
   <div class="top-bar">
-    <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
-    <div class="top-icons"><button onclick="goAdmin()">⚙️</button></div>
+  <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
+  <div class="top-icons">
+    <button onclick="window.open('../', '_blank')" title="البرنامج الأصلي">🏭</button>
+    <button onclick="goAdmin()" title="لوحة الأدمن">⚙️</button>
   </div>
+</div>
   <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
   <div class="cats" id="catBar"></div>
   <div class="products" id="prodGrid"></div>
   <div class="empty" id="catEmpty" style="display:none">لا توجد موديلات حالياً</div>
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">حجوزاتي</span></div>
-    <div class="nav-item" onclick="openWA(STORE_WA,'مرحباً '+STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
-  </div>
+<div class="bottom-nav">
+  <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
+  <div class="nav-item" onclick="window.open('../', '_blank')"><span class="icon">🏭</span><span class="label">الإدارة</span></div>
+  <div class="nav-item active"><span class="icon">⚙️</span><span class="label">الأدمن</span></div>
+  <div class="nav-item" onclick="admLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
 </div>
-
 <!-- تفاصيل الموديل -->
 <div id="pg-detail" class="page">
   <div class="detail-header">
