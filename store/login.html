@@ -8,23 +8,19 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="store.css">
 <style>
-  body{padding:0;margin:0}
-  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--burg),var(--burg-d));padding:20px}
-  .login-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-  .login-logo{text-align:center;margin-bottom:24px}
-  .login-logo h1{color:var(--burg);font-size:26px;font-weight:900;margin-bottom:4px}
-  .login-logo p{color:var(--mut);font-size:12px}
-  .login-field{margin-bottom:14px}
-  .login-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--tx)}
-  .login-field input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;outline:none}
-  .login-field input:focus{border-color:var(--burg)}
-  .btn-login{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
-  .btn-login:hover{background:var(--grn-d)}
-  .btn-login:disabled{opacity:.6;cursor:not-allowed}
-  .login-error{background:#fee2e2;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
-  .login-error.show{display:block}
-  .login-info{background:#eff6ff;border-right:3px solid var(--blu);padding:10px;border-radius:8px;font-size:11px;color:var(--blu);margin-top:14px;text-align:center}
-  .login-footer{text-align:center;margin-top:16px;font-size:10px;color:var(--mut)}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--burg),var(--burg-d));padding:20px}
+.login-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-logo{text-align:center;margin-bottom:24px}
+.login-logo h1{color:var(--burg);font-size:26px;font-weight:900}
+.login-logo p{color:var(--mut);font-size:12px}
+.login-field{margin-bottom:14px}
+.login-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
+.login-field input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+.login-field input:focus{border-color:var(--burg)}
+.btn-login{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+.login-error.show{display:block}
+.login-info{background:#eff6ff;border-right:3px solid var(--blu);padding:10px;border-radius:8px;font-size:11px;color:var(--blu);margin-top:14px;text-align:center}
 </style>
 </head>
 <body>
@@ -35,29 +31,19 @@
       <h1>🔐 تسجيل الدخول</h1>
       <p>Miss Egypt — كتالوج الموديلات</p>
     </div>
-
     <div id="loginError" class="login-error"></div>
-
     <form id="loginForm" onsubmit="return handleLogin(event)">
       <div class="login-field">
-        <label for="loginEmail">📧 البريد الإلكتروني</label>
-        <input id="loginEmail" type="email" placeholder="example@mail.com" autocomplete="email" required>
+        <label>📧 البريد الإلكتروني</label>
+        <input id="loginEmail" type="email" placeholder="example@mail.com" required>
       </div>
       <div class="login-field">
-        <label for="loginPass">🔒 كلمة المرور</label>
-        <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" required>
+        <label>🔒 كلمة المرور</label>
+        <input id="loginPass" type="password" placeholder="••••••••" required>
       </div>
       <button type="submit" class="btn-login" id="btnLogin">🔓 دخول</button>
     </form>
-
-    <div class="login-info">
-      ℹ️ الحسابات تُنشأ من قِبل الإدارة فقط.<br>
-      إذا لم يكن لديك حساب، تواصل مع الإدارة.
-    </div>
-
-    <div class="login-footer">
-      © 2026 Miss Egypt — جميع الحقوق محفوظة
-    </div>
+    <div class="login-info">ℹ️ الحسابات تُنشأ من قِبل الإدارة فقط<br>تواصل مع الإدارة إذا لم يكن لديك حساب</div>
   </div>
 </div>
 
@@ -69,51 +55,36 @@
 <script src="js/04-auth.js"></script>
 
 <script>
-  // إذا مسجل دخول بالفعل → حوّل حسب الدور
-  (function() {
-    const user = getCurrentUser();
-    if (user) {
-      if (user.role === 'super_admin' || user.role === 'admin') {
-        window.location.href = 'admin.html';
-      } else {
-        window.location.href = 'index.html';
-      }
-    }
-  })();
-
-  async function handleLogin(e) {
-    e.preventDefault();
-    const email = document.getElementById('loginEmail').value.trim();
-    const pass = document.getElementById('loginPass').value;
-    const errBox = document.getElementById('loginError');
-    const btn = document.getElementById('btnLogin');
-
-    errBox.classList.remove('show');
-    btn.disabled = true;
-    btn.textContent = '⏳ جاري التحقق...';
-
-    const result = await login(email, pass);
-
-    if (result.success) {
-      toast('مرحباً ' + result.user.name + ' 🌸');
-      setTimeout(() => {
-        if (result.user.role === 'super_admin' || result.user.role === 'admin') {
-          window.location.href = 'admin.html';
-        } else {
-          window.location.href = 'index.html';
-        }
-      }, 500);
-    } else {
-      errBox.textContent = '❌ ' + result.message;
-      errBox.classList.add('show');
-      btn.disabled = false;
-      btn.textContent = '🔓 دخول';
-    }
+(function(){
+  const user = getCurrentUser();
+  if (user) {
+    if (user.role === 'super_admin' || user.role === 'admin') window.location.href = 'admin.html';
+    else window.location.href = 'index.html';
   }
+})();
 
-  document.getElementById('loginPass').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') handleLogin(e);
-  });
+async function handleLogin(e) {
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const errBox = document.getElementById('loginError');
+  const btn = document.getElementById('btnLogin');
+  errBox.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري التحقق...';
+  const result = await login(email, pass);
+  if (result.success) {
+    toast('مرحباً ' + result.user.name + ' 🌸');
+    setTimeout(() => {
+      window.location.href = (result.user.role === 'super_admin' || result.user.role === 'admin') ? 'admin.html' : 'index.html';
+    }, 500);
+  } else {
+    errBox.textContent = '❌ ' + result.message;
+    errBox.classList.add('show');
+    btn.disabled = false;
+    btn.textContent = '🔓 دخول';
+  }
+}
 </script>
 
 </body>
