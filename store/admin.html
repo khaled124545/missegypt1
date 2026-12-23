@@ -349,11 +349,12 @@ async function loadData() {
 // ===== التبويبات =====
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-  ['res', 'entry', 'msg', 'invoices', 'users', 'sizes', 'settings'].forEach(x => {
+  ['res', 'entry', 'msg', 'invoices', 'users', 'customers', 'sizes', 'settings'].forEach(x => {
     const el = document.getElementById('tab-' + x);
     if (el) el.style.display = x === t ? 'block' : 'none';
   });
   if (t === 'users') renderUsersTable();
+  if (t === 'customers') renderCustomersTable();  // ← أضف هذا السطر
   if (t === 'sizes') renderSizesTable();
   if (t === 'invoices') loadInvoices();
 };
