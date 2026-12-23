@@ -6,14 +6,8 @@
 <title>Miss Egypt — الكتالوج</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <link rel="stylesheet" href="store.css">
-<style>
-  body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;text-align:center}
-  .loading{padding:40px;color:#666}
-  .error-box{background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px auto;max-width:500px}
-  .price-ref{display:flex;align-items:center;gap:4px}
-  .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 4px;border-radius:4px;font-size:8px;font-weight:700}
-</style>
 </head>
 <body>
 
@@ -35,9 +29,7 @@
   <div class="top-bar">
     <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
     <div class="top-icons">
-      <button onclick="location.href='customer-login.html'" title="دخول حسابي">👤</button>
-      <button onclick="location.href='../'" title="البرنامج الأصلي">🏭</button>
-      <button onclick="location.href='admin.html'" title="لوحة الأدمن">⚙️</button>
+      <button onclick="location.href='login.html'" title="حسابي">👤</button>
     </div>
   </div>
   <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
@@ -51,32 +43,47 @@
   </div>
 </div>
 
-<!-- تفاصيل الموديل -->
+<!-- تفاصيل الموديل (محسّنة) -->
 <div id="pg-detail" class="page" style="display:none">
   <div class="detail-header">
     <button onclick="showPage('catalog')">→</button>
     <h2>تفاصيل الموديل</h2>
     <button onclick="shareModel()">🔗</button>
   </div>
-  <div class="detail-img" id="dImg"><span class="img-counter" id="dCounter"></span><span class="price-tag" id="dPriceTag"></span></div>
-  <div class="d-thumbs" id="dThumbs"></div>
-  <div class="detail-body">
-    <h1 class="detail-title" id="dName"></h1>
-    <div id="dPriceContainer"></div>
-    <p class="detail-desc" id="dDesc"></p>
-    <div class="color-section"><h3 class="section-title">🎨 اختاري اللون</h3><div class="color-options" id="dColors"></div></div>
-    <h3 class="section-title" id="dSizesTitle">📐 المقاسات المتاحة</h3>
-    <div class="sizes-grid" id="dSizes"></div>
-    <div class="qty-row"><label>الكمية:</label><div class="qty-ctrl"><button onclick="chgQty(-1)">−</button><span id="dQty">1</span><button onclick="chgQty(1)">+</button></div></div>
-    <div class="update-note" id="dUpdate"></div>
-    <h3 class="section-title">📝 نموذج الحجز / الطلب</h3>
-    <div class="booking-form">
-      <div class="form-group"><label>الاسم *</label><input id="fName" placeholder="أدخلي اسمك الكامل"></div>
-      <div class="form-group"><label>رقم الهاتف *</label><div class="phone-input"><span class="code">+20</span><input id="fPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div></div>
-      <div class="form-group"><label>ملاحظات (اختياري — تُرسل للأدمن)</label><textarea id="fNotes" placeholder="أي تفاصيل إضافية..."></textarea></div>
+
+  <!-- محتوى قابل للطباعة/التصوير -->
+  <div id="printableArea">
+    <div class="detail-img" id="dImg"><span class="img-counter" id="dCounter"></span><span class="price-tag" id="dPriceTag"></span></div>
+    <div class="d-thumbs" id="dThumbs"></div>
+    <div class="detail-body">
+      <h1 class="detail-title" id="dName"></h1>
+      <div id="dPriceContainer"></div>
+      <p class="detail-desc" id="dDesc"></p>
+
+      <!-- جدول المخزون المحسّن -->
+      <div id="stockMatrix" style="margin:14px 0"></div>
+
+      <div class="color-section"><h3 class="section-title">🎨 اختاري اللون</h3><div class="color-options" id="dColors"></div></div>
+      <h3 class="section-title" id="dSizesTitle">📐 المقاسات المتاحة</h3>
+      <div class="sizes-grid" id="dSizes"></div>
+      <div class="qty-row"><label>الكمية:</label><div class="qty-ctrl"><button onclick="chgQty(-1)">−</button><span id="dQty">1</span><button onclick="chgQty(1)">+</button></div></div>
+      <div class="update-note" id="dUpdate"></div>
+
+      <h3 class="section-title">📝 نموذج الحجز / الطلب</h3>
+      <div class="booking-form" id="bookingForm">
+        <div class="form-group"><label>الاسم *</label><input id="fName" placeholder="أدخلي اسمك الكامل"></div>
+        <div class="form-group"><label>رقم الهاتف *</label><div class="phone-input"><span class="code">+20</span><input id="fPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div></div>
+        <div class="form-group"><label>ملاحظات (اختياري)</label><textarea id="fNotes" placeholder="أي تفاصيل إضافية..."></textarea></div>
+      </div>
     </div>
+  </div>
+
+  <!-- أزرار الإجراءات (خارج منطقة الطباعة) -->
+  <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:8px">
     <button class="btn-confirm" onclick="submitReservation()">✓ تأكيد الحجز / الطلب</button>
-    <button class="btn-confirm wa" style="background:#25d366;margin-top:8px" onclick="orderViaWA()">📱 اطلبي عبر واتساب مباشرة</button>
+    <button class="btn-confirm wa" style="background:#25d366" onclick="sendBookingWA()">📱 إرسال عبر واتساب (صورة + نص)</button>
+    <button class="btn-confirm" style="background:var(--blu)" onclick="printBooking()">🖨️ طباعة / حفظ PDF</button>
+    <button class="btn-confirm" style="background:var(--burg)" onclick="orderViaWA()">📱 اطلبي عبر واتساب مباشرة</button>
     <p class="terms">الحجز لا يعني الدفع — سيتم التواصل معك للتأكيد</p>
   </div>
 </div>
@@ -119,11 +126,25 @@
 <script src="js/12-catalog.js"></script>
 
 <script>
+  // ===== فحص الجلسة — دخول إجباري =====
+  (function() {
+    const user = getCurrentUser();
+    if (!user) {
+      window.location.href = 'login.html';
+      return;
+    }
+    // التحقق من صلاحية رؤية الكتالوج
+    if (user.role !== 'super_admin' && user.role !== 'admin') {
+      if (user.permissions && user.permissions.can_view_catalog === false) {
+        document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:20px;text-align:center"><div><h2 style="color:var(--burg)">🚫 لا صلاحية</h2><p style="color:var(--mut);margin-top:10px">ليس لديك صلاحية لعرض الكتالوج</p><button onclick="logout()" style="margin-top:16px;padding:10px 20px;background:var(--burg);color:#fff;border:0;border-radius:8px;cursor:pointer">تسجيل الخروج</button></div></div>';
+        return;
+      }
+    }
+  })();
+
   window.addEventListener('load', function() {
     console.log('✅ HTML loaded');
-    if (typeof loadAll === 'function') {
-      loadAll();
-    }
+    if (typeof loadAll === 'function') loadAll();
   });
 </script>
 
