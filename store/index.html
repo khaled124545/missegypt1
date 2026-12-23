@@ -14,25 +14,28 @@
 <div id="errorMsg" style="display:none;background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px;text-align:center"><h3>⚠️ خطأ</h3><p id="errorText"></p></div>
 <div id="toasts"></div>
 
+<!-- صفحة الكتالوج -->
 <div id="pg-catalog" class="page" style="display:none">
   <div class="top-bar">
     <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
-    <div class="top-icons"><button onclick="location.href='login.html'" title="حسابي">👤</button></div>
+    <div class="top-icons"><button onclick="showPage('messages')" title="الرسائل">🔔</button></div>
   </div>
-  <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي..." oninput="renderCatalog()"></div>
+  <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
   <div class="cats" id="catBar"></div>
   <div class="products" id="prodGrid"></div>
   <div class="empty" id="catEmpty" style="display:none">لا توجد موديلات</div>
   <div class="bottom-nav">
     <div class="nav-item active" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">طلباتي</span></div>
-    <div class="nav-item" onclick="openWA(CFG.WA_ADMIN,'مرحباً 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
+    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
+    <div class="nav-item" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
+    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
   </div>
 </div>
 
+<!-- صفحة تفاصيل الموديل -->
 <div id="pg-detail" class="page" style="display:none">
   <div class="detail-header">
-    <button onclick="showPage('catalog')">→</button>
+    <button onclick="showPage('catalog')">→ رجوع</button>
     <h2>تفاصيل الموديل</h2>
   </div>
   <div class="detail-img" id="dImg"></div>
@@ -54,28 +57,46 @@
       <div class="form-group"><label>ملاحظات</label><textarea id="fNotes"></textarea></div>
     </div>
     <button class="btn-confirm" onclick="submitReservation()">✓ تأكيد الحجز</button>
-    <button class="btn-confirm wa" style="background:#25d366;margin-top:8px" onclick="orderViaWA()">📱 واتساب</button>
+    <button class="btn-confirm wa" style="background:#25d366;margin-top:8px" onclick="orderViaWA()">📱 طلب عبر واتساب</button>
   </div>
 </div>
 
+<!-- صفحة نجاح الحجز -->
 <div id="pg-success" class="page" style="display:none">
   <div class="success-page">
     <div class="success-icon">✓</div>
-    <h1 class="success-title">تم الحجز بنجاح</h1>
+    <h1 class="success-title">تم إرسال طلبك بنجاح</h1>
     <div class="success-card" id="succCard"></div>
     <div class="success-total"><div class="lbl">الإجمالي</div><div class="val" id="succTotal"></div></div>
-    <button class="btn-back" onclick="showPage('catalog')">🔙 الكتالوج</button>
+    <button class="btn-back" onclick="showPage('catalog')">🔙 العودة للكتالوج</button>
   </div>
 </div>
 
+<!-- صفحة طلباتي -->
 <div id="pg-myres" class="page" style="display:none">
-  <div class="my-res-header"><h2>📋 طلباتي</h2><p>أدخلي رقم هاتفك</p></div>
-  <div class="search-box"><div class="phone-input"><span class="code">+20</span><input id="myPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div>
-    <button class="btn-confirm" style="margin-top:10px" onclick="loadMyRes()">🔍 عرض</button></div>
-  <div class="res-list" id="myResList"></div>
+  <div class="my-res-header"><h2>📦 طلباتي وفواتيري</h2><p>متابعة حالة طلباتك مباشرة من الإدارة</p></div>
+  <div class="search-box" style="padding:0 14px">
+    <div class="phone-input"><span class="code">+20</span><input id="myPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div>
+    <button class="btn-confirm" style="margin-top:10px;width:100%" onclick="loadMyRes()">🔍 تحديث الطلبات</button>
+  </div>
+  <div class="res-list" id="myResList" style="padding:14px"></div>
   <div class="bottom-nav">
     <div class="nav-item" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item active" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">طلباتي</span></div>
+    <div class="nav-item active" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
+    <div class="nav-item" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
+    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
+  </div>
+</div>
+
+<!-- صفحة الرسائل -->
+<div id="pg-messages" class="page" style="display:none">
+  <div class="my-res-header"><h2>🔔 الرسائل والإشعارات</h2><p>ملاحظات وتعليمات الإدارة بخصوص طلباتك</p></div>
+  <div id="myMessagesList" style="padding:14px"></div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
+    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
+    <div class="nav-item active" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
+    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
   </div>
 </div>
 
@@ -88,12 +109,12 @@
 <script src="js/11-realtime.js"></script>
 
 <script>
-// ===== فحص الجلسة - دخول إجباري =====
+// ===== فحص الجلسة: دخول إجباري =====
 (function(){
   const user = getCurrentUser();
   if (!user) { window.location.href = 'login.html'; return; }
   if (user.role !== 'super_admin' && user.role !== 'admin' && user.permissions && user.permissions.can_view_catalog === false) {
-    document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center"><div><h2>🚫 لا صلاحية</h2><p>ليس لديك صلاحية لعرض الكتالوج</p><button onclick="logout()" style="margin-top:16px;padding:10px 20px;background:var(--burg);color:#fff;border:0;border-radius:8px;cursor:pointer">خروج</button></div></div>';
+    document.body.innerHTML = '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center"><div><h2>🚫 لا توجد صلاحية</h2><p>ليس لديك صلاحية لعرض الكتالوج</p><button onclick="doLogout()" style="margin-top:16px;padding:10px 20px;background:var(--burg);color:#fff;border:0;border-radius:8px;cursor:pointer">خروج</button></div></div>';
   }
 })();
 
@@ -138,7 +159,14 @@ window.renderCatalog=function(){
   }).join('');
 };
 
-window.showPage=function(p){document.querySelectorAll('.page').forEach(x=>x.style.display='none');const el=document.getElementById('pg-'+p);if(el)el.style.display='block';window.scrollTo(0,0);};
+window.showPage=function(p){
+  document.querySelectorAll('.page').forEach(x=>x.style.display='none');
+  const el=document.getElementById('pg-'+p);
+  if(el)el.style.display='block';
+  window.scrollTo(0,0);
+  if(p==='myres') loadMyRes();
+  if(p==='messages') loadMyMessages();
+};
 
 window._openModel=function(i){curModel=PRODUCTS[i];curColor=0;curSize=null;curQty=1;curImg=0;renderDetail();showPage('detail');};
 
@@ -179,39 +207,73 @@ window.submitReservation=async function(){
   const m=curModel,c=(m.colors||[])[curColor];
   const name=document.getElementById('fName').value.trim(),phone=document.getElementById('fPhone').value.trim(),notes=document.getElementById('fNotes').value.trim();
   if(!name)return toast('أدخلي الاسم','warn');
-  if(!/^01[0-9]{9}$/.test(phone))return toast('رقم غير صحيح','warn');
+  if(!/^01[0-9]{9}$/.test(phone))return toast('رقم هاتف غير صحيح','warn');
   if(!c)return toast('اختاري لوناً','warn');
   if(!curSize)return toast('اختاري مقاساً','warn');
   const st=(c.stock||{})[curSize]||{type:'exact',value:0};
   let av=0;
   if(st.type==='unlimited')av=999;else if(st.type==='range10')av=10;else if(st.type==='range20')av=20;else if(st.type==='range50')av=50;else{const v=parseInt(st.value)||0;const used=await reservedFor(m.id,c.name,curSize);av=Math.max(0,v-used);}
-  if(av<=0)return toast('غير متاح','error');
+  if(av<=0)return toast('غير متاح حالياً','error');
   const id=Date.now(),fp=m.price_user||m.price;
   const rec={id,product_id:m.id,product_name:m.name,color_name:c.name,size:curSize,qty:curQty,price:m.price,final_price:fp,customer_name:name,customer_phone:phone,notes,status:'pending',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
   const{error}=await window.sb.from('reservations').insert([rec]);
-  if(error)return toast('فشل: '+error.message,'error');
+  if(error)return toast('فشل الحجز: '+error.message,'error');
   lastRes=rec;
-  document.getElementById('succCard').innerHTML=`<div class="success-row"><div><div class="lbl">رقم الحجز</div><div class="val">#RES-${id}</div></div></div><div class="success-row"><div><div class="lbl">المنتج</div><div class="val">${esc(m.name)} — ${esc(c.name)}</div></div></div><div class="success-row"><div><div class="lbl">المقاس/الكمية</div><div class="val">${curSize} · ${curQty}</div></div></div><div class="success-row"><div><div class="lbl">العميل</div><div class="val">${esc(name)}</div></div></div>`;
+  document.getElementById('succCard').innerHTML=`<div class="success-row"><div><div class="lbl">رقم الطلب</div><div class="val">#REQ-${id}</div></div></div><div class="success-row"><div><div class="lbl">المنتج</div><div class="val">${esc(m.name)} — ${esc(c.name)}</div></div></div><div class="success-row"><div><div class="lbl">المقاس/الكمية</div><div class="val">${curSize} · ${curQty}</div></div></div><div class="success-row"><div><div class="lbl">العميل</div><div class="val">${esc(name)}</div></div></div>`;
   document.getElementById('succTotal').textContent=money(fp*curQty);
   showPage('success');
-  openWA(CFG.WA_ADMIN,`🔔 حجز جديد\n📋 #RES-${id}\n👗 ${m.name}\n🎨 ${c.name}\n📐 ${curSize} · ${curQty}\n💰 ${money(fp*curQty)}\n👤 ${name}\n📱 2${phone}`);
+  openWA(CFG.WA_ADMIN,`🔔 طلب جديد من الموقع\n📋 #REQ-${id}\n👗 ${m.name}\n🎨 ${c.name}\n📐 ${curSize} · ${curQty}\n💰 ${money(fp*curQty)}\n👤 ${name}\n📱 2${phone}`);
 };
 
-window.orderViaWA=function(){const m=curModel,c=(m.colors||[])[curColor];openWA(CFG.WA_ADMIN,`أرغب في:\n👗 ${m.name}\n🎨 ${c?c.name:'—'}\n📐 ${curSize||'—'}\n💰 ${money(m.price_user||m.price)}`);};
+window.orderViaWA=function(){const m=curModel,c=(m.colors||[])[curColor];openWA(CFG.WA_ADMIN,`أرغب في الاستفسار عن:\n👗 ${m.name}\n🎨 ${c?c.name:'—'}\n📐 ${curSize||'—'}\n💰 ${money(m.price_user||m.price)}`);};
 
 window.loadMyRes=async function(){
-  const ph=document.getElementById('myPhone').value.trim();
-  if(!/^01[0-9]{9}$/.test(ph))return toast('رقم غير صحيح','warn');
+  const user = getCurrentUser();
+  let ph = document.getElementById('myPhone').value.trim();
+  if (!ph && user && user.phone) {
+    ph = user.phone;
+    document.getElementById('myPhone').value = ph;
+  }
+  if(!/^01[0-9]{9}$/.test(ph)) {
+    document.getElementById('myResList').innerHTML = '<div class="empty">يرجى إدخال رقم الهاتف الصحيح (مثال: 01xxxxxxxx) لعرض الطلبات</div>';
+    return;
+  }
   const{data}=await window.sb.from('reservations').select('*').eq('customer_phone',ph).order('created_at',{ascending:false});
   const list=data||[];
-  const sm={pending:'🕐 انتظار',confirmed:'✓ مؤكد',cancelled:'✗ ملغى',client_edit:'✏️ تعديل مطلوب'};
-  document.getElementById('myResList').innerHTML=list.length?list.map(r=>`<div class="res-card"><div class="res-top"><div><div class="res-id">#RES-${r.id} · ${sm[r.status]||r.status}</div><div class="res-product">${esc(r.product_name)} — ${esc(r.color_name)}</div></div></div><div class="res-details"><div><b>المقاس:</b> ${r.size} · <b>الكمية:</b> ${r.qty}</div><div><b>السعر:</b> ${money(r.final_price||r.price)}</div></div>${r.admin_notes?`<div class="reply-box from-admin">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div>`:''}<div class="res-actions"><button style="background:#25d366;color:#fff" onclick="openWA(CFG.WA_ADMIN,'بخصوص #RES-${r.id}')">📱 واتساب</button>${r.status==='pending'?`<button style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="window._cancelRes(${r.id})">✗ إلغاء</button>`:''}</div></div>`).join(''):'<div class="empty">لا توجد حجوزات</div>';
+  const sm={pending:'🕐 قيد المراجعة',confirmed:'✅ مقبول (فاتورة)',cancelled:'❌ ملغى',client_edit:'✏️ مطلوب تعديل'};
+  document.getElementById('myResList').innerHTML=list.length?list.map(r=>{
+    const total = (r.final_price || r.price) * r.qty;
+    return `<div class="res-card"><div class="res-top"><div><div class="res-id">#REQ-${r.id} · ${sm[r.status]||r.status}</div><div class="res-product">${esc(r.product_name)} — ${esc(r.color_name)}</div></div></div><div class="res-details"><div><b>المقاس:</b> ${r.size} · <b>الكمية:</b> ${r.qty}</div><div><b>الإجمالي:</b> ${money(total)}</div></div>${r.admin_notes?`<div class="reply-box from-admin">📩 <b>ملاحظة الإدارة:</b> ${esc(r.admin_notes)}</div>`:''}<div class="res-actions"><button style="background:#25d366;color:#fff" onclick="openWA(CFG.WA_ADMIN,'بخصوص طلب رقم #REQ-${r.id}')">📱 واتساب</button>${r.status==='pending'?`<button style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="window._cancelRes(${r.id})">✗ إلغاء</button>`:''}</div></div>`;
+  }).join(''):'<div class="empty">لا توجد طلبات حتى الآن</div>';
 };
 
-window._cancelRes=async function(id){if(!confirm('إلغاء؟'))return;await window.sb.from('reservations').update({status:'cancelled'}).eq('id',id);toast('تم الإلغاء ✔');loadMyRes();};
+window.loadMyMessages=async function(){
+  const user = getCurrentUser();
+  if (!user || !user.phone) {
+    document.getElementById('myMessagesList').innerHTML = '<div class="empty">لا توجد رسائل</div>';
+    return;
+  }
+  const { data } = await window.sb.from('reservations').select('*').eq('customer_phone', user.phone).not('admin_notes', 'is', null).neq('admin_notes', '').order('updated_at', { ascending: false });
+  const list = data || [];
+  document.getElementById('myMessagesList').innerHTML = list.length ? list.map(r => `
+    <div class="booking-card" style="margin-bottom:10px">
+      <div style="font-size:11px;color:var(--mut);margin-bottom:4px">بخصوص: ${esc(r.product_name)} (#REQ-${r.id})</div>
+      <div class="booking-msg" style="background:#f0f9ff;border-right-color:var(--blu)">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div>
+      <div style="margin-top:8px;text-align:left">
+        <button style="background:#25d366;color:#fff;padding:6px 12px;border-radius:6px;border:0;cursor:pointer;font-size:12px" onclick="openWA(CFG.WA_ADMIN,'مرحباً، بخصوص ملاحظة طلب #REQ-${r.id}')">الرد عبر واتساب</button>
+      </div>
+    </div>
+  `).join('') : '<div class="empty">لا توجد رسائل جديدة من الإدارة</div>';
+};
+
+window._cancelRes=async function(id){if(!confirm('هل أنت متأكد من إلغاء هذا الطلب؟'))return;await window.sb.from('reservations').update({status:'cancelled', updated_at:new Date().toISOString()}).eq('id',id);toast('تم الإلغاء ✔');loadMyRes();};
+
+window.doLogout = function() {
+  if (typeof logout === 'function') logout();
+  else { localStorage.removeItem('miss_egypt_user'); window.location.href = 'login.html'; }
+};
 
 window.addEventListener('load',()=>{if(typeof loadAll==='function')loadAll();});
 </script>
-
 </body>
 </html>
