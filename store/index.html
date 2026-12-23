@@ -157,16 +157,15 @@ function showError(msg) {
 
 /* ⚠️ غيّر هذه القيم لبياناتك الحقيقية */
 const CFG = {
-  const SUPABASE_URL = 'https://eeqzzsmkpiqndxezjazp.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90';
+  SUPABASE_URL: 'https://eeqzzsmkpiqndxezjazp.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90',
   ADMIN_PASS: '123456',
   WA_ADMIN: '201551164109',
   STORE_NAME: 'Miss Egypt',
   CURRENCY: 'ج',
   CATS: ['الكل','فساتين','عبايات','حجاب','إكسسوارات'],
   SIZES: ['S','M','L','XL','XXL']
-};
-/* إنشاء عميل Supabase */
+};/* إنشاء عميل Supabase */
 if (typeof supabase !== 'undefined') {
   try {
     window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
