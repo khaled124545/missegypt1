@@ -6,13 +6,13 @@
 <title>Miss Egypt — الكتالوج</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="store-config.js"></script>  
 <link rel="stylesheet" href="store.css">
 <style>
-/* تنسيق مؤقت حتى يُحمّل store.css */
-body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;text-align:center}
-.loading{padding:40px;color:#666}
-.error-box{background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px auto;max-width:500px}
+  body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;text-align:center}
+  .loading{padding:40px;color:#666}
+  .error-box{background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px auto;max-width:500px}
+  .price-ref{display:flex;align-items:center;gap:4px}
+  .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 4px;border-radius:4px;font-size:8px;font-weight:700}
 </style>
 </head>
 <body>
@@ -30,13 +30,13 @@ body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;tex
 
 <div id="toasts"></div>
 
-<!-- شاشة العميل -->
+<!-- شاشة الكتالوج -->
 <div id="pg-catalog" class="page" style="display:none">
   <div class="top-bar">
     <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
     <div class="top-icons">
       <button onclick="location.href='../'" title="البرنامج الأصلي">🏭</button>
-      <button onclick="goAdmin()" title="لوحة الأدمن">⚙️</button>
+      <button onclick="location.href='admin.html'" title="لوحة الأدمن">⚙️</button>
     </div>
   </div>
   <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
@@ -45,8 +45,8 @@ body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;tex
   <div class="empty" id="catEmpty" style="display:none">لا توجد موديلات حالياً</div>
   <div class="bottom-nav">
     <div class="nav-item active" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">حجوزاتي</span></div>
-    <div class="nav-item" onclick="openWA(STORE_WA,'مرحباً '+STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
+    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">طلباتي</span></div>
+    <div class="nav-item" onclick="openWA(CFG.WA_ADMIN,'مرحباً '+CFG.STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
   </div>
 </div>
 
@@ -61,7 +61,7 @@ body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;tex
   <div class="d-thumbs" id="dThumbs"></div>
   <div class="detail-body">
     <h1 class="detail-title" id="dName"></h1>
-    <div class="detail-price" id="dPrice"></div>
+    <div id="dPriceContainer"></div>
     <p class="detail-desc" id="dDesc"></p>
     <div class="color-section"><h3 class="section-title">🎨 اختاري اللون</h3><div class="color-options" id="dColors"></div></div>
     <h3 class="section-title" id="dSizesTitle">📐 المقاسات المتاحة</h3>
@@ -89,68 +89,42 @@ body{font-family:'Cairo',sans-serif;background:#f9fafb;margin:0;padding:20px;tex
     <div class="success-total"><div class="lbl">السعر الإجمالي</div><div class="val" id="succTotal"></div></div>
     <div class="info-box">ℹ️ تم إرسال طلبك للأدمن، وسنرد عليك خلال 24 ساعة</div>
     <button class="btn-wa-big" onclick="sendSuccWA()">📱 إرسال تفاصيل الحجز واتساب</button>
-    <button class="btn-back" onclick="showPage('myres')">📋 متابعة حجوزاتي</button>
+    <button class="btn-back" onclick="showPage('myres')">📋 متابعة طلباتي</button>
     <button class="btn-back" style="margin-top:8px" onclick="showPage('catalog')">🔙 العودة للكتالوج</button>
   </div>
 </div>
 
-<!-- حجوزاتي -->
+<!-- طلباتي -->
 <div id="pg-myres" class="page" style="display:none">
-  <div class="my-res-header"><h2>📋 حجوزاتي وطلباتي</h2><p>أدخلي رقم هاتفك لعرض حجوزاتك</p></div>
+  <div class="my-res-header"><h2>📋 طلباتي وحجوزاتي</h2><p>أدخلي رقم هاتفك لعرض طلباتك</p></div>
   <div class="search-box"><div class="phone-input"><span class="code">+20</span><input id="myPhone" placeholder="01xxxxxxxx" dir="ltr" maxlength="11"></div>
-    <button class="btn-confirm" style="margin-top:10px" onclick="loadMyRes()">🔍 عرض حجوزاتي</button></div>
+    <button class="btn-confirm" style="margin-top:10px" onclick="loadMyRes()">🔍 عرض طلباتي</button></div>
   <div class="res-list" id="myResList"></div>
   <div class="bottom-nav">
     <div class="nav-item" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item active" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">حجوزاتي</span></div>
-    <div class="nav-item" onclick="openWA(STORE_WA,'مرحباً '+STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
+    <div class="nav-item active" onclick="showPage('myres')"><span class="icon">📋</span><span class="label">طلباتي</span></div>
+    <div class="nav-item" onclick="openWA(CFG.WA_ADMIN,'مرحباً '+CFG.STORE_NAME+' 🌸')"><span class="icon">💬</span><span class="label">تواصل</span></div>
   </div>
 </div>
 
-<script>
-// تحقق من تحميل الملفات
-window.addEventListener('load', function() {
-  console.log('✅ HTML loaded');
-  
-  if (typeof supabase === 'undefined') {
-    showError('❌ لم يتم تحميل Supabase SDK. تحقق من اتصال الإنترنت.');
-    return;
-  }
-  console.log('✅ Supabase SDK loaded');
-  
-  if (typeof sb === 'undefined') {
-    showError('❌ لم يتم تحميل store-config.js. تأكد من وجود الملف.');
-    return;
-  }
-  console.log('✅ store-config.js loaded');
-  
-  if (typeof renderCatalog === 'undefined') {
-    showError('❌ لم يتم تحميل store-app.js. تأكد من وجود الملف.');
-    return;
-  }
-  console.log('✅ store-app.js loaded');
-  
-  // إخفاء رسالة التحميل وإظهار الصفحة
-  document.getElementById('loadingMsg').style.display = 'none';
-  document.getElementById('pg-catalog').style.display = 'block';
-  
-  // بدء تحميل البيانات
-  if (typeof loadAll === 'function') {
-    loadAll().catch(err => {
-      console.error('Error loading data:', err);
-      showError('⚠️ فشل تحميل البيانات: ' + err.message);
-    });
-  }
-});
+<!-- ترتيب التحميل -->
+<script src="js/01-config.js"></script>
+<script src="js/02-supabase.js"></script>
+<script src="js/03-helpers.js"></script>
+<script src="js/04-auth.js"></script>
+<script src="js/05-notifications.js"></script>
+<script src="js/10-sizes.js"></script>
+<script src="js/11-realtime.js"></script>
+<script src="js/12-catalog.js"></script>
 
-function showError(msg) {
-  document.getElementById('loadingMsg').style.display = 'none';
-  document.getElementById('errorMsg').style.display = 'block';
-  document.getElementById('errorText').textContent = msg;
-  console.error(msg);
-}
+<script>
+  window.addEventListener('load', function() {
+    console.log('✅ HTML loaded');
+    if (typeof loadAll === 'function') {
+      loadAll();
+    }
+  });
 </script>
 
-<script src="store-app.js"></script>
 </body>
 </html>
