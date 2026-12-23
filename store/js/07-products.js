@@ -1,12 +1,15 @@
 /* ============================================================
-   07-products.js — إدارة الموديلات (CRUD + السعرين + المخزون)
+   07-products.js — إدارة الموديلات (مُحسّن مع debugging)
    ============================================================ */
 
 let PRODUCTS = [], editingId = null;
 
 // ===== تحميل الموديلات =====
 window.loadProducts = async function() {
-  if (!window.sb) return [];
+  if (!window.sb) {
+    console.error('❌ Supabase غير متصل');
+    return [];
+  }
   try {
     const { data, error } = await window.sb
       .from('products')
@@ -14,19 +17,21 @@ window.loadProducts = async function() {
       .order('updated_at', { ascending: false });
     if (error) throw error;
     PRODUCTS = data || [];
-    renderModels();
+    console.log('✅ Products loaded:', PRODUCTS.length);
+    if (typeof renderModels === 'function') renderModels();
     return PRODUCTS;
   } catch (err) {
     console.error('❌ loadProducts error:', err);
-    toast('فشل تحميل الموديلات', 'error');
+    if (typeof toast === 'function') toast('فشل تحميل الموديلات', 'error');
     return [];
   }
 };
 
 // ===== حسابات المخزون =====
 window.colorTotal = function(c) {
-  if (typeof SIZES === 'undefined' || !SIZES.length) return 0;
-  return SIZES.reduce((a, s) => {
+  const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
+  if (!sizes.length) return 0;
+  return sizes.reduce((a, s) => {
     const stock = (c.stock || {})[s.name];
     if (!stock) return a;
     if (stock.type === 'unlimited') return a + 999;
@@ -50,15 +55,16 @@ window.renderModels = function() {
   const container = document.getElementById('modelList');
   if (!container) return;
 
+  const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
+
   if (!PRODUCTS.length) {
     container.innerHTML = '<div class="empty">لا موديلات — اضغط "➕ موديل جديد"</div>';
     return;
   }
 
   container.innerHTML = PRODUCTS.map(m => {
-    // صفوف الألوان
     const rows = (m.colors || []).map(c => {
-      const cells = SIZES.map(s => {
+      const cells = sizes.map(s => {
         const stock = (c.stock || {})[s.name] || { type: 'exact', value: 0 };
         let display = '0', cls = 'out';
         if (stock.type === 'unlimited') { display = '∞'; cls = 'ok'; }
@@ -67,10 +73,8 @@ window.renderModels = function() {
         else if (stock.type === 'range50') { display = '50+'; cls = 'ok'; }
         else {
           const v = parseInt(stock.value) || 0;
-          const res = reservedQty(m.id, c.name, s.name);
-          const av = Math.max(0, v - res);
-          display = av;
-          cls = av === 0 ? 'out' : av <= 2 ? 'low' : 'ok';
+          display = v;
+          cls = v === 0 ? 'out' : v <= 2 ? 'low' : 'ok';
         }
         return `<td class="${cls}">${display}</td>`;
       }).join('');
@@ -80,7 +84,6 @@ window.renderModels = function() {
       return `<tr><td>${imgHtml} ${esc(c.name)}</td>${cells}<td><b>${colorTotal(c)}</b></td></tr>`;
     }).join('');
 
-    // السعران
     let priceHtml = `<div class="price-row"><span class="price-main">${money(m.price)}</span>`;
     if (m.price_user) {
       priceHtml += `<span style="font-size:11px;color:var(--grn);font-weight:700">🏷️ ${money(m.price_user)}</span>`;
@@ -112,7 +115,7 @@ window.renderModels = function() {
         </div>
       </div>
       <table class="stock-table">
-        <tr><th>اللون</th>${SIZES.map(s => `<th>${s.name}</th>`).join('')}<th>الإجمالي</th></tr>
+        <tr><th>اللون</th>${sizes.map(s => `<th>${s.name}</th>`).join('')}<th>الإجمالي</th></tr>
         ${rows}
       </table>
     </div>`;
@@ -135,6 +138,9 @@ window.uploadImg = async function(file) {
 window.openModelForm = function(id) {
   editingId = id || null;
   const m = id ? PRODUCTS.find(x => x.id === id) : null;
+
+  const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
+  console.log('🔍 Opening model form. SIZES:', sizes);
 
   document.getElementById('mdlTitle').textContent = m ? 'تعديل: ' + m.name : 'موديل جديد';
   document.getElementById('mName').value = m ? m.name : '';
@@ -179,7 +185,9 @@ window.addColorRow = function(c) {
   const row = document.createElement('div');
   row.className = 'color-row';
 
-  const sizeInputs = SIZES.map(s => {
+  const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
+
+  const sizeInputs = sizes.map(s => {
     const stock = c.stock[s.name] || { type: 'exact', value: 0 };
     return `<div class="size-input" style="flex-direction:column;align-items:flex-start;gap:4px">
       <label style="font-size:10px;font-weight:700;color:var(--mut)">${s.name}</label>
@@ -219,9 +227,9 @@ window.addColorRow = function(c) {
       row.dataset.imgUrl = url;
       imgPreview.src = url;
       imgPreview.style.display = 'block';
-      toast('تم رفع الصورة ✔');
+      if (typeof toast === 'function') toast('تم رفع الصورة ✔');
     } catch (err) {
-      toast('فشل رفع الصورة', 'error');
+      if (typeof toast === 'function') toast('فشل رفع الصورة', 'error');
     }
   };
   if (c.image) row.dataset.imgUrl = c.image;
@@ -243,76 +251,133 @@ window.initMainImgHandler = function() {
       p.src = url;
       p.style.display = 'block';
       p.dataset.localUrl = url;
-      toast('تم رفع الصورة ✔');
+      if (typeof toast === 'function') toast('تم رفع الصورة ✔');
     } catch (err) {
-      toast('فشل الرفع', 'error');
+      if (typeof toast === 'function') toast('فشل الرفع', 'error');
     }
   };
 };
 
-// ===== حفظ الموديل =====
+// ===== حفظ الموديل (مُحسّن مع debugging) =====
 window.saveModel = async function() {
+  console.log('🔵 saveModel called');
   const dbg = document.getElementById('saveDebug');
   dbg.style.display = 'block';
   dbg.textContent = '⏳ جاري الحفظ...';
   dbg.style.background = '#fef3c7';
   dbg.style.color = '#92400e';
 
-  const name = document.getElementById('mName').value.trim();
-  const price = parseFloat(document.getElementById('mPrice').value) || 0;
-  if (!name) { dbg.textContent = '❌ الاسم مطلوب'; return toast('أدخلي الاسم', 'warn'); }
-  if (!price) { dbg.textContent = '❌ السعر مطلوب'; return toast('أدخلي السعر', 'warn'); }
-
-  const colors = [...document.querySelectorAll('.color-row')].map((r, idx) => {
-    const stock = {};
-    SIZES.forEach(s => {
-      const type = r.querySelector('.stock-type-' + s.name)?.value || 'exact';
-      const value = parseInt(r.querySelector('.stock-value-' + s.name)?.value) || 0;
-      stock[s.name] = { type, value };
-    });
-    return {
-      name: r.querySelector('.c-name').value.trim() || ('لون ' + (idx + 1)),
-      hex: r.querySelector('.c-hex').value,
-      stock: stock,
-      image: r.dataset.imgUrl || ''
-    };
-  });
-
-  const mainImg = document.getElementById('modelDlg').dataset.mainUrl ||
-    document.getElementById('mMainPrev').dataset.localUrl ||
-    (editingId ? (PRODUCTS.find(x => x.id === editingId) || {}).main_image || '' : '');
-
-  const rec = {
-    id: editingId || Date.now(),
-    name,
-    price,
-    price_user: parseFloat(document.getElementById('mPriceUser').value) || null,
-    price_telegram: parseFloat(document.getElementById('mPriceTelegram').value) || null,
-    telegram_flag: document.getElementById('mTelegramFlag').checked,
-    telegram_note: document.getElementById('mTelegramNote').value.trim(),
-    category: document.getElementById('mCat').value,
-    description: document.getElementById('mDesc').value.trim(),
-    main_image: mainImg,
-    colors,
-    active: true,
-    updated_at: new Date().toISOString()
-  };
-
   try {
-    const { error } = await window.sb.from('products').upsert([rec], { onConflict: 'id' });
-    if (error) throw error;
+    // التحقق من العناصر
+    const nameEl = document.getElementById('mName');
+    const priceEl = document.getElementById('mPrice');
+    if (!nameEl || !priceEl) {
+      throw new Error('عناصر الفورم غير موجودة');
+    }
 
+    const name = nameEl.value.trim();
+    const price = parseFloat(priceEl.value) || 0;
+
+    console.log('🔵 Name:', name, 'Price:', price);
+
+    if (!name) {
+      dbg.textContent = '❌ الاسم مطلوب';
+      if (typeof toast === 'function') toast('أدخلي الاسم', 'warn');
+      return;
+    }
+    if (!price) {
+      dbg.textContent = '❌ السعر مطلوب';
+      if (typeof toast === 'function') toast('أدخلي السعر', 'warn');
+      return;
+    }
+
+    const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
+    console.log('🔵 SIZES:', sizes);
+
+    // جمع الألوان
+    const colorRows = document.querySelectorAll('.color-row');
+    console.log('🔵 Color rows found:', colorRows.length);
+
+    const colors = [...colorRows].map((r, idx) => {
+      const stock = {};
+      sizes.forEach(s => {
+        const typeEl = r.querySelector('.stock-type-' + s.name);
+        const valueEl = r.querySelector('.stock-value-' + s.name);
+        const type = typeEl ? typeEl.value : 'exact';
+        const value = valueEl ? (parseInt(valueEl.value) || 0) : 0;
+        stock[s.name] = { type, value };
+      });
+      const nameEl = r.querySelector('.c-name');
+      const hexEl = r.querySelector('.c-hex');
+      return {
+        name: nameEl ? nameEl.value.trim() : ('لون ' + (idx + 1)),
+        hex: hexEl ? hexEl.value : '#7a1f3d',
+        stock: stock,
+        image: r.dataset.imgUrl || ''
+      };
+    });
+
+    console.log('🔵 Colors:', colors);
+
+    // الصورة الرئيسية
+    const mainImg = document.getElementById('modelDlg').dataset.mainUrl ||
+      document.getElementById('mMainPrev').dataset.localUrl ||
+      (editingId ? (PRODUCTS.find(x => x.id === editingId) || {}).main_image || '' : '');
+
+    const priceUserEl = document.getElementById('mPriceUser');
+    const priceTelegramEl = document.getElementById('mPriceTelegram');
+    const telegramFlagEl = document.getElementById('mTelegramFlag');
+    const telegramNoteEl = document.getElementById('mTelegramNote');
+    const catEl = document.getElementById('mCat');
+    const descEl = document.getElementById('mDesc');
+
+    const rec = {
+      id: editingId || Date.now(),
+      name,
+      price,
+      price_user: priceUserEl ? (parseFloat(priceUserEl.value) || null) : null,
+      price_telegram: priceTelegramEl ? (parseFloat(priceTelegramEl.value) || null) : null,
+      telegram_flag: telegramFlagEl ? telegramFlagEl.checked : false,
+      telegram_note: telegramNoteEl ? telegramNoteEl.value.trim() : '',
+      category: catEl ? catEl.value : '',
+      description: descEl ? descEl.value.trim() : '',
+      main_image: mainImg,
+      colors,
+      active: true,
+      updated_at: new Date().toISOString()
+    };
+
+    console.log('🔵 Record to save:', rec);
+    console.log('🔵 Supabase available:', !!window.sb);
+
+    if (!window.sb) {
+      throw new Error('Supabase غير متصل');
+    }
+
+    dbg.textContent = '⏳ إرسال البيانات...';
+
+    const { data, error } = await window.sb
+      .from('products')
+      .upsert([rec], { onConflict: 'id' });
+
+    if (error) {
+      console.error('❌ Save error:', error);
+      throw error;
+    }
+
+    console.log('✅ Save success:', data);
     dbg.textContent = '✅ تم الحفظ بنجاح';
     dbg.style.background = '#d1fae5';
     dbg.style.color = '#065f46';
 
     closeModelDlg();
-    toast(editingId ? 'تم التعديل ✔' : 'تمت الإضافة ✔');
+    if (typeof toast === 'function') toast(editingId ? 'تم التعديل ✔' : 'تمت الإضافة ✔');
     await loadProducts();
+
   } catch (e) {
-    console.error('❌ Save error:', e);
+    console.error('❌ saveModel error:', e);
     dbg.textContent = '❌ ' + e.message;
-    toast('فشل: ' + e.message, 'error');
+    if (typeof toast === 'function') toast('فشل: ' + e.message, 'error');
   }
 };
 
@@ -322,10 +387,10 @@ window.delModel = async function(id) {
   try {
     const { error } = await window.sb.from('products').update({ active: false }).eq('id', id);
     if (error) throw error;
-    toast('تم الحذف ✔');
+    if (typeof toast === 'function') toast('تم الحذف ✔');
     await loadProducts();
   } catch (e) {
-    toast('فشل: ' + e.message, 'error');
+    if (typeof toast === 'function') toast('فشل: ' + e.message, 'error');
   }
 };
 
