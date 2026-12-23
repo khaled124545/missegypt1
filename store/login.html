@@ -8,143 +8,31 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="store.css">
 <style>
-  body { padding: 0; }
-  .login-container {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, var(--burg), var(--burg-d));
-    padding: 20px;
-  }
-  .login-card {
-    background: #fff;
-    border-radius: 20px;
-    padding: 32px 24px;
-    width: 100%;
-    max-width: 400px;
-    box-shadow: 0 20px 60px rgba(0,0,0,.3);
-  }
-  .login-logo {
-    text-align: center;
-    margin-bottom: 24px;
-  }
-  .login-logo h1 {
-    color: var(--burg);
-    font-size: 26px;
-    font-weight: 900;
-    margin-bottom: 4px;
-  }
-  .login-logo p {
-    color: var(--mut);
-    font-size: 12px;
-  }
-  .login-field {
-    margin-bottom: 14px;
-  }
-  .login-field label {
-    display: block;
-    font-size: 12px;
-    font-weight: 700;
-    margin-bottom: 6px;
-    color: var(--tx);
-  }
-  .login-field input {
-    width: 100%;
-    padding: 12px 14px;
-    border: 2px solid var(--line);
-    border-radius: 10px;
-    font-size: 14px;
-    font-family: inherit;
-    outline: none;
-    transition: border-color .2s;
-  }
-  .login-field input:focus {
-    border-color: var(--burg);
-  }
-  .btn-login {
-    width: 100%;
-    padding: 14px;
-    background: var(--grn);
-    color: #fff;
-    border: 0;
-    border-radius: 11px;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    margin-top: 8px;
-    transition: background .2s;
-  }
-  .btn-login:hover {
-    background: var(--grn-d);
-  }
-  .btn-login:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-  }
-  .login-error {
-    background: #fee2e2;
-    color: #991b1b;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    margin-bottom: 12px;
-    display: none;
-  }
-  .login-error.show {
-    display: block;
-  }
-  .login-divider {
-    text-align: center;
-    margin: 18px 0 12px;
-    color: var(--mut);
-    font-size: 11px;
-    position: relative;
-  }
-  .login-divider::before,
-  .login-divider::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 40%;
-    height: 1px;
-    background: var(--line);
-  }
-  .login-divider::before { right: 0; }
-  .login-divider::after { left: 0; }
-  .btn-quick {
-    width: 100%;
-    padding: 11px;
-    background: #fff;
-    color: var(--burg);
-    border: 2px solid var(--burg);
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .btn-quick:hover {
-    background: #fdf2f5;
-  }
-  .login-footer {
-    text-align: center;
-    margin-top: 18px;
-    font-size: 10px;
-    color: var(--mut);
-  }
-  .login-footer a {
-    color: var(--burg);
-    text-decoration: none;
-    font-weight: 700;
-  }
+  body{padding:0;margin:0}
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--burg),var(--burg-d));padding:20px}
+  .login-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .login-logo{text-align:center;margin-bottom:24px}
+  .login-logo h1{color:var(--burg);font-size:26px;font-weight:900;margin-bottom:4px}
+  .login-logo p{color:var(--mut);font-size:12px}
+  .login-field{margin-bottom:14px}
+  .login-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px;color:var(--tx)}
+  .login-field input{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+  .login-field input:focus{border-color:var(--burg)}
+  .btn-login{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
+  .btn-login:hover{background:var(--grn-d)}
+  .btn-login:disabled{opacity:.6;cursor:not-allowed}
+  .login-error{background:#fee2e2;color:#991b1b;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+  .login-error.show{display:block}
+  .login-info{background:#eff6ff;border-right:3px solid var(--blu);padding:10px;border-radius:8px;font-size:11px;color:var(--blu);margin-top:14px;text-align:center}
+  .login-footer{text-align:center;margin-top:16px;font-size:10px;color:var(--mut)}
 </style>
 </head>
 <body>
 
-<div class="login-container">
+<div class="login-wrap">
   <div class="login-card">
     <div class="login-logo">
-      <h1>⚙️ لوحة الأدمن</h1>
+      <h1>🔐 تسجيل الدخول</h1>
       <p>Miss Egypt — كتالوج الموديلات</p>
     </div>
 
@@ -153,41 +41,43 @@
     <form id="loginForm" onsubmit="return handleLogin(event)">
       <div class="login-field">
         <label for="loginEmail">📧 البريد الإلكتروني</label>
-        <input id="loginEmail" type="email" placeholder="admin@missegypt.com" autocomplete="email" required>
+        <input id="loginEmail" type="email" placeholder="example@mail.com" autocomplete="email" required>
       </div>
-
       <div class="login-field">
         <label for="loginPass">🔒 كلمة المرور</label>
         <input id="loginPass" type="password" placeholder="••••••••" autocomplete="current-password" required>
       </div>
-
       <button type="submit" class="btn-login" id="btnLogin">🔓 دخول</button>
     </form>
 
-    <div class="login-divider">أو</div>
-
-    <button class="btn-quick" onclick="handleQuickLogin()">⚡ دخول سريع (تطوير)</button>
+    <div class="login-info">
+      ℹ️ الحسابات تُنشأ من قِبل الإدارة فقط.<br>
+      إذا لم يكن لديك حساب، تواصل مع الإدارة.
+    </div>
 
     <div class="login-footer">
-      <a href="index.html">🔙 العودة للكتالوج</a>
+      © 2026 Miss Egypt — جميع الحقوق محفوظة
     </div>
   </div>
 </div>
 
 <div id="toasts"></div>
 
-<!-- ترتيب التحميل مهم -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
 <script src="js/04-auth.js"></script>
 
 <script>
-  // إذا كان مسجل دخول بالفعل → حوّل للوحة الأدمن
+  // إذا مسجل دخول بالفعل → حوّل حسب الدور
   (function() {
     const user = getCurrentUser();
     if (user) {
-      window.location.href = 'admin.html';
+      if (user.role === 'super_admin' || user.role === 'admin') {
+        window.location.href = 'admin.html';
+      } else {
+        window.location.href = 'index.html';
+      }
     }
   })();
 
@@ -207,7 +97,11 @@
     if (result.success) {
       toast('مرحباً ' + result.user.name + ' 🌸');
       setTimeout(() => {
-        window.location.href = 'admin.html';
+        if (result.user.role === 'super_admin' || result.user.role === 'admin') {
+          window.location.href = 'admin.html';
+        } else {
+          window.location.href = 'index.html';
+        }
       }, 500);
     } else {
       errBox.textContent = '❌ ' + result.message;
@@ -217,21 +111,8 @@
     }
   }
 
-  function handleQuickLogin() {
-    const result = quickLogin();
-    if (result.success) {
-      toast('⚡ دخول سريع (وضع التطوير)');
-      setTimeout(() => {
-        window.location.href = 'admin.html';
-      }, 500);
-    }
-  }
-
-  // Enter key support
   document.getElementById('loginPass').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') {
-      handleLogin(e);
-    }
+    if (e.key === 'Enter') handleLogin(e);
   });
 </script>
 
