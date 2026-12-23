@@ -6,8 +6,6 @@
 <title>Miss Egypt — لوحة الأدمن</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <link rel="stylesheet" href="store.css">
 <style>
   .notif-wrap{position:relative}
@@ -40,6 +38,10 @@
   .role-badge.role-viewer{background:#f3f4f6;color:#6b7280}
   .status-badge.active{background:#d1fae5;color:#065f46}
   .status-badge.inactive{background:#f3f4f6;color:#6b7280}
+  .status-badge.draft{background:#f3f4f6;color:#6b7280}
+  .status-badge.issued{background:#dbeafe;color:#1e40af}
+  .status-badge.paid{background:#d1fae5;color:#065f46}
+  .status-badge.cancelled{background:#f8d7da;color:#721c24}
   .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .perm-item{display:flex;align-items:center;gap:6px;font-size:11px}
   .perm-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--burg)}
@@ -48,9 +50,6 @@
   .price-main{font-size:20px;font-weight:900;color:var(--grn)}
   .price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
   .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
-  .stock-type-select{padding:6px;border:1.5px solid var(--line);border-radius:7px;font-size:11px;font-family:inherit}
-  .stock-value-input{width:60px;padding:6px;border:1.5px solid var(--line);border-radius:7px;font-size:11px;text-align:center}
-  .chart-container{height:200px;margin-top:12px;background:#fff;border-radius:10px;padding:10px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -86,12 +85,13 @@
     <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الحجوزات <span id="badgeNew" class="tab-badge"></span></button>
     <button class="admin-tab" data-tab="entry" onclick="setTab('entry')">👗 الموديلات</button>
     <button class="admin-tab" data-tab="msg" onclick="setTab('msg')">💬 الرسائل</button>
+    <button class="admin-tab" data-tab="invoices" onclick="setTab('invoices')">🧾 الفواتير</button>
     <button class="admin-tab" data-tab="users" onclick="setTab('users')">👥 المستخدمون</button>
     <button class="admin-tab" data-tab="sizes" onclick="setTab('sizes')">📐 المقاسات</button>
-    <button class="admin-tab" data-tab="invoices" onclick="setTab('invoices')">🧾 الفواتير</button>
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
 
+  <!-- تبويب الحجوزات -->
   <div id="tab-res">
     <div class="stats-row">
       <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
@@ -108,6 +108,7 @@
     <div id="resList" style="padding:0 14px"></div>
   </div>
 
+  <!-- تبويب الموديلات -->
   <div id="tab-entry" style="display:none">
     <div class="entry-header">
       <h2>👗 الموديلات والمخزون</h2>
@@ -116,26 +117,12 @@
     <div class="entry-body" id="modelList"></div>
   </div>
 
+  <!-- تبويب الرسائل -->
   <div id="tab-msg" style="display:none">
     <div id="msgList" style="padding:14px"></div>
   </div>
 
-  <div id="tab-users" style="display:none">
-    <div class="entry-header">
-      <h2>👥 إدارة المستخدمين</h2>
-      <button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button>
-    </div>
-    <div class="entry-body" id="usersTable"></div>
-  </div>
-
-  <div id="tab-sizes" style="display:none">
-    <div class="entry-header">
-      <h2>📐 إدارة المقاسات</h2>
-      <button class="btn-add-model" onclick="openSizeForm()">➕ مقاس جديد</button>
-    </div>
-    <div class="entry-body" id="sizesTable"></div>
-  </div>
-
+  <!-- تبويب الفواتير -->
   <div id="tab-invoices" style="display:none">
     <div class="entry-header">
       <h2>🧾 الفواتير</h2>
@@ -144,6 +131,25 @@
     <div class="entry-body" id="invoicesList"></div>
   </div>
 
+  <!-- تبويب المستخدمين -->
+  <div id="tab-users" style="display:none">
+    <div class="entry-header">
+      <h2>👥 إدارة المستخدمين</h2>
+      <button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button>
+    </div>
+    <div class="entry-body" id="usersTable"></div>
+  </div>
+
+  <!-- تبويب المقاسات -->
+  <div id="tab-sizes" style="display:none">
+    <div class="entry-header">
+      <h2>📐 إدارة المقاسات</h2>
+      <button class="btn-add-model" onclick="openSizeForm()">➕ مقاس جديد</button>
+    </div>
+    <div class="entry-body" id="sizesTable"></div>
+  </div>
+
+  <!-- تبويب الإعدادات -->
   <div id="tab-settings" style="display:none">
     <div class="entry-body" style="padding:14px">
       <div class="model-card">
@@ -169,6 +175,7 @@
   </div>
 </div>
 
+<!-- نافذة الموديل -->
 <dialog id="modelDlg">
   <div class="dlg-body">
     <h3 id="mdlTitle">موديل جديد</h3>
@@ -203,6 +210,7 @@
   </div>
 </dialog>
 
+<!-- نافذة المستخدم -->
 <dialog id="userModal">
   <div class="dlg-body">
     <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
@@ -237,6 +245,7 @@
   </div>
 </dialog>
 
+<!-- نافذة المقاس -->
 <dialog id="sizeModal">
   <div class="dlg-body">
     <h3 id="sizeModalTitle">إضافة مقاس</h3>
@@ -250,9 +259,12 @@
   </div>
 </dialog>
 
+<!-- نافذة الفاتورة -->
 <dialog id="invoiceModal">
   <div class="dlg-body">
-    <h3>🧾 فاتورة جديدة</h3>
+    <h3>🧾 فاتورة</h3>
+    <input type="hidden" id="invId">
+    <input type="hidden" id="invReservationId">
     <div class="form-group"><label>رقم الفاتورة (اختياري — يُولّد تلقائياً)</label><input id="invNumber" placeholder="INV-2026-0001"></div>
     <div class="form-group"><label>اسم العميل *</label><input id="invName"></div>
     <div class="form-group"><label>هاتف العميل *</label><input id="invPhone"></div>
@@ -269,6 +281,7 @@
   </div>
 </dialog>
 
+<!-- ترتيب التحميل -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
@@ -276,10 +289,14 @@
 <script src="js/05-notifications.js"></script>
 <script src="js/06-users.js"></script>
 <script src="js/07-products.js"></script>
+<script src="js/09-invoices.js"></script>
 <script src="js/10-sizes.js"></script>
 <script src="js/11-realtime.js"></script>
 
 <script>
+let RES = [], resFilter = 'all', SIZES = [];
+
+// ===== تهيئة =====
 window.addEventListener('load', async function() {
   const user = getCurrentUser();
   if (!user) {
@@ -293,10 +310,9 @@ window.addEventListener('load', async function() {
   SIZES = await loadSizes();
   if (SIZES.length === 0) SIZES = [{ name: 'مقاس واحد' }, { name: 'مقاس 2' }, { name: 'مقاس سايز' }];
 
-  // تهيئة وحدة الموديلات
   initProductsModule();
-
   await loadData();
+  await loadInvoices();
   initRealtime();
   renderNotificationsBadge();
   renderNotificationsList();
@@ -304,20 +320,17 @@ window.addEventListener('load', async function() {
   renderSizesTable();
 });
 
+// ===== تحميل البيانات =====
 async function loadData() {
   if (!window.sb) return;
   try {
-    // تحميل المنتجات عبر الوحدة الجديدة
     await loadProducts();
-
-    // تحميل الحجوزات
     const { data: r, error: re } = await window.sb
       .from('reservations')
       .select('*')
       .order('created_at', { ascending: false });
     if (re) throw re;
     RES = r || [];
-
     renderRes();
     renderMsgs();
   } catch (e) {
@@ -325,9 +338,11 @@ async function loadData() {
     toast('فشل تحميل البيانات', 'error');
   }
 }
+
+// ===== التبويبات =====
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-  ['res', 'entry', 'msg', 'users', 'sizes', 'invoices', 'settings'].forEach(x => {
+  ['res', 'entry', 'msg', 'invoices', 'users', 'sizes', 'settings'].forEach(x => {
     const el = document.getElementById('tab-' + x);
     if (el) el.style.display = x === t ? 'block' : 'none';
   });
@@ -336,6 +351,7 @@ window.setTab = function(t) {
   if (t === 'invoices') loadInvoices();
 };
 
+// ===== الإشعارات =====
 window.toggleNotifDropdown = function() {
   const dd = document.getElementById('notifDropdown');
   dd.classList.toggle('show');
@@ -353,6 +369,7 @@ document.addEventListener('click', function(e) {
   }
 });
 
+// ===== الحجوزات =====
 function reservedQty(pid, cn, sz) {
   return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0);
 }
@@ -403,6 +420,7 @@ function renderRes() {
         ${r.status !== 'confirmed' ? `<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓ تأكيد</button>` : ''}
         ${r.status !== 'client_edit' && r.status !== 'cancelled' ? `<button style="background:var(--yel);color:#000" onclick="requestEdit(${r.id})">✏️ طلب تعديل</button>` : ''}
         ${r.status !== 'cancelled' ? `<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗ إلغاء</button>` : ''}
+        ${r.status === 'confirmed' ? `<button style="background:var(--blu)" onclick="openInvoiceForm(${r.id})">🧾 فاتورة</button>` : ''}
       </div>
     </div>`;
   }).join('') : '<div class="empty">لا توجد حجوزات</div>';
@@ -454,6 +472,7 @@ window.saveAdminNotes = async function(id) {
   toast('تم حفظ الملاحظة ✔');
 };
 
+// ===== الرسائل =====
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
   document.getElementById('msgList').innerHTML = list.length ? list.map(r => `
@@ -474,86 +493,12 @@ function renderMsgs() {
     </div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
 }
 
-
-
-
-window.openInvoiceForm = function() {
-  document.getElementById('invoiceModal').showModal();
+// ===== الإعدادات =====
+window.saveSettings = function() {
+  toast('تم حفظ الإعدادات ✔');
 };
 
-window.saveInvoice = async function() {
-  const name = document.getElementById('invName').value.trim();
-  const phone = document.getElementById('invPhone').value.trim();
-  const itemsText = document.getElementById('invItems').value.trim();
-  if (!name || !phone) return toast('الاسم والهاتف مطلوبان', 'warn');
-
-  const items = itemsText.split('\n').filter(Boolean).map(line => {
-    const parts = line.split('،').map(p => p.trim());
-    return { product_name: parts[0] || '', color: parts[1] || '', size: parts[2] || '', qty: parseInt(parts[3]) || 1, price: parseFloat(parts[4]) || 0 };
-  });
-
-  const subtotal = items.reduce((a, i) => a + i.price * i.qty, 0);
-  const discount = parseFloat(document.getElementById('invDiscount').value) || 0;
-  const tax = parseFloat(document.getElementById('invTax').value) || 0;
-  const total = subtotal - discount + tax;
-
-  try {
-    const { error } = await window.sb.from('invoices').insert([{
-      invoice_number: document.getElementById('invNumber').value.trim() || null,
-      customer_name: name,
-      customer_phone: phone,
-      items,
-      subtotal,
-      discount,
-      tax,
-      total,
-      status: 'issued',
-      notes: document.getElementById('invNotes').value.trim()
-    }]);
-    if (error) throw error;
-    document.getElementById('invoiceModal').close();
-    toast('تم إنشاء الفاتورة ✔');
-    loadInvoices();
-  } catch (e) {
-    toast('فشل: ' + e.message, 'error');
-  }
-};
-
-async function loadInvoices() {
-  if (!window.sb) return;
-  try {
-    const { data } = await window.sb.from('invoices').select('*').order('created_at', { ascending: false });
-    const list = data || [];
-    document.getElementById('invoicesList').innerHTML = list.length ? list.map(inv => `
-      <div class="model-card">
-        <div class="model-head">
-          <div>
-            <div class="mname">🧾 ${esc(inv.invoice_number)}</div>
-            <div class="mprice">${money(inv.total)} · ${esc(inv.customer_name)}</div>
-            <div class="mupd">🕐 ${new Date(inv.created_at).toLocaleString('ar-EG')}</div>
-          </div>
-          <div class="mact">
-            <button onclick="sendInvoiceWA('${inv.id}')">📱 واتساب</button>
-            <button onclick="deleteInvoice('${inv.id}')">🗑️</button>
-          </div>
-        </div>
-      </div>`).join('') : '<div class="empty">لا فواتير بعد</div>';
-  } catch (e) { console.error(e); }
-}
-
-window.sendInvoiceWA = async function(id) {
-  const { data } = await window.sb.from('invoices').select('*').eq('id', id).single();
-  if (!data) return;
-  openWA('2' + data.customer_phone, formatInvoiceText(data));
-};
-
-window.deleteInvoice = async function(id) {
-  if (!confirm('حذف الفاتورة؟')) return;
-  await window.sb.from('invoices').delete().eq('id', id);
-  toast('تم الحذف ✔');
-  loadInvoices();
-};
-
+// ===== النسخ الاحتياطي =====
 window.exportBackup = async function() {
   if (!window.sb) return;
   try {
@@ -599,10 +544,6 @@ window.importBackup = async function(event) {
   } catch (e) {
     toast('فشل الاستيراد: ' + e.message, 'error');
   }
-};
-
-window.saveSettings = function() {
-  toast('تم حفظ الإعدادات ✔');
 };
 </script>
 
