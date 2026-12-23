@@ -10,7 +10,6 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <link rel="stylesheet" href="store.css">
 <style>
-  /* ===== إضافات جديدة ===== */
   .notif-wrap{position:relative}
   .notif-btn{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:17px;width:34px;height:34px;border-radius:50%;cursor:pointer;position:relative}
   .notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a}
@@ -29,8 +28,6 @@
   .notif-time{font-size:9px;color:var(--mut)}
   .notif-delete{background:none;border:0;color:var(--mut);font-size:14px;cursor:pointer;align-self:flex-start}
   .notif-empty{text-align:center;padding:30px;color:var(--mut);font-size:12px}
-
-  /* ===== جدول المستخدمين ===== */
   .users-table,.sizes-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
   .users-table th,.sizes-table th{background:var(--bg);padding:8px;border:1px solid var(--line);font-weight:700;text-align:right}
   .users-table td,.sizes-table td{padding:7px;border:1px solid var(--line)}
@@ -43,26 +40,16 @@
   .role-badge.role-viewer{background:#f3f4f6;color:#6b7280}
   .status-badge.active{background:#d1fae5;color:#065f46}
   .status-badge.inactive{background:#f3f4f6;color:#6b7280}
-
-  /* ===== صلاحيات checkboxes ===== */
   .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .perm-item{display:flex;align-items:center;gap:6px;font-size:11px}
   .perm-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--burg)}
-
-  /* ===== تبويبات إضافية ===== */
   .admin-tab .tab-badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:7px;margin-right:4px}
-
-  /* ===== سعران ===== */
   .price-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .price-main{font-size:20px;font-weight:900;color:var(--grn)}
   .price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
   .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
-
-  /* ===== نوع المخزون ===== */
   .stock-type-select{padding:6px;border:1.5px solid var(--line);border-radius:7px;font-size:11px;font-family:inherit}
   .stock-value-input{width:60px;padding:6px;border:1.5px solid var(--line);border-radius:7px;font-size:11px;text-align:center}
-
-  /* ===== chart container ===== */
   .chart-container{height:200px;margin-top:12px;background:#fff;border-radius:10px;padding:10px;border:1px solid var(--line)}
 </style>
 </head>
@@ -70,7 +57,6 @@
 
 <div id="toasts"></div>
 
-<!-- ===== لوحة التحكم ===== -->
 <div id="pg-admin" class="page active">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
     <div>
@@ -79,7 +65,6 @@
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <span id="admUserName" style="font-size:11px;opacity:.8"></span>
-      <!-- أيقونة الإشعارات -->
       <div class="notif-wrap">
         <button class="notif-btn" onclick="toggleNotifDropdown()">🔔
           <span id="notifBadge" class="notif-badge" style="display:none"></span>
@@ -97,7 +82,6 @@
     </div>
   </div>
 
-  <!-- التبويبات -->
   <div class="admin-tabs">
     <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الحجوزات <span id="badgeNew" class="tab-badge"></span></button>
     <button class="admin-tab" data-tab="entry" onclick="setTab('entry')">👗 الموديلات</button>
@@ -108,7 +92,6 @@
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
 
-  <!-- تبويب الحجوزات -->
   <div id="tab-res">
     <div class="stats-row">
       <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
@@ -125,7 +108,6 @@
     <div id="resList" style="padding:0 14px"></div>
   </div>
 
-  <!-- تبويب الموديلات -->
   <div id="tab-entry" style="display:none">
     <div class="entry-header">
       <h2>👗 الموديلات والمخزون</h2>
@@ -134,12 +116,10 @@
     <div class="entry-body" id="modelList"></div>
   </div>
 
-  <!-- تبويب الرسائل -->
   <div id="tab-msg" style="display:none">
     <div id="msgList" style="padding:14px"></div>
   </div>
 
-  <!-- تبويب المستخدمين -->
   <div id="tab-users" style="display:none">
     <div class="entry-header">
       <h2>👥 إدارة المستخدمين</h2>
@@ -148,7 +128,6 @@
     <div class="entry-body" id="usersTable"></div>
   </div>
 
-  <!-- تبويب المقاسات -->
   <div id="tab-sizes" style="display:none">
     <div class="entry-header">
       <h2>📐 إدارة المقاسات</h2>
@@ -157,7 +136,6 @@
     <div class="entry-body" id="sizesTable"></div>
   </div>
 
-  <!-- تبويب الفواتير -->
   <div id="tab-invoices" style="display:none">
     <div class="entry-header">
       <h2>🧾 الفواتير</h2>
@@ -166,7 +144,6 @@
     <div class="entry-body" id="invoicesList"></div>
   </div>
 
-  <!-- تبويب الإعدادات -->
   <div id="tab-settings" style="display:none">
     <div class="entry-body" style="padding:14px">
       <div class="model-card">
@@ -184,7 +161,6 @@
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي -->
   <div class="bottom-nav">
     <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
     <div class="nav-item" onclick="window.open('../','_blank')"><span class="icon">🏭</span><span class="label">الإدارة</span></div>
@@ -193,7 +169,6 @@
   </div>
 </div>
 
-<!-- ===== نافذة الموديل ===== -->
 <dialog id="modelDlg">
   <div class="dlg-body">
     <h3 id="mdlTitle">موديل جديد</h3>
@@ -228,7 +203,6 @@
   </div>
 </dialog>
 
-<!-- ===== نافذة المستخدم ===== -->
 <dialog id="userModal">
   <div class="dlg-body">
     <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
@@ -263,7 +237,6 @@
   </div>
 </dialog>
 
-<!-- ===== نافذة المقاس ===== -->
 <dialog id="sizeModal">
   <div class="dlg-body">
     <h3 id="sizeModalTitle">إضافة مقاس</h3>
@@ -277,7 +250,6 @@
   </div>
 </dialog>
 
-<!-- ===== نافذة الفاتورة ===== -->
 <dialog id="invoiceModal">
   <div class="dlg-body">
     <h3>🧾 فاتورة جديدة</h3>
@@ -297,7 +269,6 @@
   </div>
 </dialog>
 
-<!-- ===== تحميل ملفات JS بالترتيب الصحيح ===== -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
@@ -307,13 +278,10 @@
 <script src="js/10-sizes.js"></script>
 <script src="js/11-realtime.js"></script>
 
-<!-- ===== منطق لوحة الأدمن ===== -->
 <script>
 let PRODUCTS = [], RES = [], resFilter = 'all', editingId = null, SIZES = [];
 
-// ===== تهيئة =====
 window.addEventListener('load', async function() {
-  // التحقق من المصادقة
   const user = getCurrentUser();
   if (!user) {
     window.location.href = 'login.html';
@@ -323,27 +291,18 @@ window.addEventListener('load', async function() {
   document.getElementById('admUserName').textContent = user.name + ' • ' + (CFG.ROLES[user.role] || user.role);
   document.getElementById('admDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  // تحميل المقاسات من قاعدة البيانات
   SIZES = await loadSizes();
   if (SIZES.length === 0) SIZES = [{ name: 'مقاس واحد' }, { name: 'مقاس 2' }, { name: 'مقاس سايز' }];
   console.log('📐 Sizes loaded:', SIZES.map(s => s.name));
 
-  // تحميل البيانات
   await loadData();
-
-  // تفعيل Realtime
   initRealtime();
-
-  // تحميل الإشعارات
   renderNotificationsBadge();
   renderNotificationsList();
-
-  // تحميل المستخدمين والمقاسات
   renderUsersTable();
   renderSizesTable();
 });
 
-// ===== تحميل البيانات =====
 async function loadData() {
   if (!window.sb) return;
   try {
@@ -362,7 +321,6 @@ async function loadData() {
   }
 }
 
-// ===== التبويبات =====
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
   ['res', 'entry', 'msg', 'users', 'sizes', 'invoices', 'settings'].forEach(x => {
@@ -371,9 +329,9 @@ window.setTab = function(t) {
   });
   if (t === 'users') renderUsersTable();
   if (t === 'sizes') renderSizesTable();
+  if (t === 'invoices') loadInvoices();
 };
 
-// ===== الإشعارات Dropdown =====
 window.toggleNotifDropdown = function() {
   const dd = document.getElementById('notifDropdown');
   dd.classList.toggle('show');
@@ -383,7 +341,6 @@ window.toggleNotifDropdown = function() {
   }
 };
 
-// إغلاق الـ dropdown عند النقر خارجه
 document.addEventListener('click', function(e) {
   const dd = document.getElementById('notifDropdown');
   const wrap = document.querySelector('.notif-wrap');
@@ -392,7 +349,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// ===== الحجوزات =====
 function reservedQty(pid, cn, sz) {
   return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0);
 }
@@ -438,11 +394,11 @@ function renderRes() {
       ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ملاحظة الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
       <textarea class="reply-input" id="rp-${r.id}" placeholder="اكتبي ملاحظة للعميل...">${esc(r.admin_notes || '')}</textarea>
       <div class="booking-actions">
-        <button style="background:#25d366;color:#fff" onclick="openWA('2${r.customer_phone}','${esc(formatReservationText(r))}')">📱 واتساب</button>
-        <button style="background:var(--burg);color:#fff" onclick="saveAdminNotes(${r.id})">💾 حفظ الملاحظة</button>
-        ${r.status !== 'confirmed' ? `<button style="background:var(--grn);color:#fff" onclick="setStatus(${r.id},'confirmed')">✓ تأكيد</button>` : ''}
+        <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','${esc(formatReservationText(r))}')">📱 واتساب</button>
+        <button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">💾 حفظ الملاحظة</button>
+        ${r.status !== 'confirmed' ? `<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓ تأكيد</button>` : ''}
         ${r.status !== 'client_edit' && r.status !== 'cancelled' ? `<button style="background:var(--yel);color:#000" onclick="requestEdit(${r.id})">✏️ طلب تعديل</button>` : ''}
-        ${r.status !== 'cancelled' ? `<button style="background:var(--red);color:#fff" onclick="setStatus(${r.id},'cancelled')">✗ إلغاء</button>` : ''}
+        ${r.status !== 'cancelled' ? `<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗ إلغاء</button>` : ''}
       </div>
     </div>`;
   }).join('') : '<div class="empty">لا توجد حجوزات</div>';
@@ -494,7 +450,6 @@ window.saveAdminNotes = async function(id) {
   toast('تم حفظ الملاحظة ✔');
 };
 
-// ===== الرسائل =====
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
   document.getElementById('msgList').innerHTML = list.length ? list.map(r => `
@@ -509,13 +464,12 @@ function renderMsgs() {
       ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>رد الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
       <textarea class="reply-input" id="mr-${r.id}" placeholder="رد جديد...">${esc(r.admin_notes || '')}</textarea>
       <div class="booking-actions">
-        <button style="background:#25d366;color:#fff" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
-        <button style="background:var(--burg);color:#fff" onclick="saveAdminNotes(${r.id})">✓ حفظ وإرسال</button>
+        <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
+        <button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓ حفظ وإرسال</button>
       </div>
     </div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
 }
 
-// ===== الموديلات =====
 function colorTotal(c) {
   return SIZES.reduce((a, s) => {
     const stock = (c.stock || {})[s.name];
@@ -581,7 +535,6 @@ function renderModels() {
   }).join('') : '<div class="empty">لا موديلات — اضغط "➕ موديل جديد"</div>';
 }
 
-// ===== رفع الصور =====
 async function uploadImg(file) {
   const path = 'p_' + Date.now() + '_' + Math.round(Math.random() * 9999) + '.jpg';
   const { data, error } = await window.sb.storage.from('catalog').upload(path, file, { contentType: file.type, upsert: true });
@@ -590,7 +543,6 @@ async function uploadImg(file) {
   return urlData.publicUrl;
 }
 
-// ===== فورم الموديل =====
 window.openModelForm = function(id) {
   editingId = id || null;
   const m = id ? PRODUCTS.find(x => x.id === id) : null;
@@ -755,7 +707,6 @@ window.delModel = async function(id) {
   loadData();
 };
 
-// ===== الفواتير =====
 window.openInvoiceForm = function() {
   document.getElementById('invoiceModal').showModal();
 };
@@ -833,7 +784,6 @@ window.deleteInvoice = async function(id) {
   loadInvoices();
 };
 
-// ===== النسخ الاحتياطي =====
 window.exportBackup = async function() {
   if (!window.sb) return;
   try {
@@ -883,13 +833,6 @@ window.importBackup = async function(event) {
 
 window.saveSettings = function() {
   toast('تم حفظ الإعدادات ✔');
-};
-
-// تحميل الفواتير عند فتح التبويب
-const origSetTab = window.setTab;
-window.setTab = function(t) {
-  origSetTab(t);
-  if (t === 'invoices') loadInvoices();
 };
 </script>
 
