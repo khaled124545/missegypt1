@@ -1,5 +1,5 @@
 /* ============================================================
-   07-products.js — إدارة الموديلات (مُحسّن مع debugging)
+   07-products.js — إدارة الموديلات (مُصلح — data attributes)
    ============================================================ */
 
 let PRODUCTS = [], editingId = null;
@@ -179,7 +179,7 @@ window.closeModelDlg = function() {
   editingId = null;
 };
 
-// ===== إضافة صف لون =====
+// ===== إضافة صف لون (مُصلح — data attributes) =====
 window.addColorRow = function(c) {
   c = c || { name: '', hex: '#7a1f3d', stock: {}, image: '' };
   const row = document.createElement('div');
@@ -187,19 +187,20 @@ window.addColorRow = function(c) {
 
   const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
 
-  const sizeInputs = sizes.map(s => {
+  const sizeInputs = sizes.map((s, idx) => {
     const stock = c.stock[s.name] || { type: 'exact', value: 0 };
-    return `<div class="size-input" style="flex-direction:column;align-items:flex-start;gap:4px">
+    // استخدام data-size بدلاً من class names معقدة
+    return `<div class="size-input" style="flex-direction:column;align-items:flex-start;gap:4px" data-size-name="${esc(s.name)}">
       <label style="font-size:10px;font-weight:700;color:var(--mut)">${s.name}</label>
       <div style="display:flex;gap:4px;align-items:center">
-        <select class="stock-type stock-type-${s.name}" style="font-size:10px;padding:4px;border:1px solid var(--line);border-radius:5px;font-family:inherit">
+        <select class="stock-type-select" data-size="${idx}" style="font-size:10px;padding:4px;border:1px solid var(--line);border-radius:5px;font-family:inherit">
           <option value="exact" ${stock.type === 'exact' ? 'selected' : ''}>عدد</option>
           <option value="range10" ${stock.type === 'range10' ? 'selected' : ''}>10+</option>
           <option value="range20" ${stock.type === 'range20' ? 'selected' : ''}>20+</option>
           <option value="range50" ${stock.type === 'range50' ? 'selected' : ''}>50+</option>
           <option value="unlimited" ${stock.type === 'unlimited' ? 'selected' : ''}>∞</option>
         </select>
-        <input type="number" min="0" class="stock-value stock-value-${s.name}" value="${stock.value || 0}" style="width:50px;padding:4px;border:1px solid var(--line);border-radius:5px;font-size:11px;text-align:center">
+        <input type="number" min="0" class="stock-value-input" data-size="${idx}" value="${stock.value || 0}" style="width:50px;padding:4px;border:1px solid var(--line);border-radius:5px;font-size:11px;text-align:center">
       </div>
     </div>`;
   }).join('');
@@ -258,7 +259,7 @@ window.initMainImgHandler = function() {
   };
 };
 
-// ===== حفظ الموديل (مُحسّن مع debugging) =====
+// ===== حفظ الموديل (مُصلح — data attributes) =====
 window.saveModel = async function() {
   console.log('🔵 saveModel called');
   const dbg = document.getElementById('saveDebug');
@@ -268,7 +269,6 @@ window.saveModel = async function() {
   dbg.style.color = '#92400e';
 
   try {
-    // التحقق من العناصر
     const nameEl = document.getElementById('mName');
     const priceEl = document.getElementById('mPrice');
     if (!nameEl || !priceEl) {
@@ -294,19 +294,25 @@ window.saveModel = async function() {
     const sizes = (typeof SIZES !== 'undefined' && Array.isArray(SIZES)) ? SIZES : [];
     console.log('🔵 SIZES:', sizes);
 
-    // جمع الألوان
     const colorRows = document.querySelectorAll('.color-row');
     console.log('🔵 Color rows found:', colorRows.length);
 
     const colors = [...colorRows].map((r, idx) => {
       const stock = {};
-      sizes.forEach(s => {
-        const typeEl = r.querySelector('.stock-type-' + s.name);
-        const valueEl = r.querySelector('.stock-value-' + s.name);
-        const type = typeEl ? typeEl.value : 'exact';
-        const value = valueEl ? (parseInt(valueEl.value) || 0) : 0;
-        stock[s.name] = { type, value };
+      // استخدام data-size-name للحصول على اسم المقاس
+      const sizeInputs = r.querySelectorAll('.size-input');
+      sizeInputs.forEach((si, sIdx) => {
+        const sizeName = si.dataset.sizeName;
+        const typeSelect = si.querySelector('.stock-type-select');
+        const valueInput = si.querySelector('.stock-value-input');
+        if (sizeName && typeSelect && valueInput) {
+          stock[sizeName] = {
+            type: typeSelect.value,
+            value: parseInt(valueInput.value) || 0
+          };
+        }
       });
+
       const nameEl = r.querySelector('.c-name');
       const hexEl = r.querySelector('.c-hex');
       return {
@@ -319,7 +325,6 @@ window.saveModel = async function() {
 
     console.log('🔵 Colors:', colors);
 
-    // الصورة الرئيسية
     const mainImg = document.getElementById('modelDlg').dataset.mainUrl ||
       document.getElementById('mMainPrev').dataset.localUrl ||
       (editingId ? (PRODUCTS.find(x => x.id === editingId) || {}).main_image || '' : '');
