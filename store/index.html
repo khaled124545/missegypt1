@@ -65,18 +65,30 @@
 /* نافذة واتساب */
 .wa-modal,.profile-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)}
 .wa-modal.show,.profile-modal.show{display:flex;animation:fadeIn 0.3s}
-.wa-modal-content,.profile-modal-content{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto;animation:bounceIn 0.4s}
+.wa-modal-content,.profile-modal-content{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;animation:bounceIn 0.4s}
 .wa-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .wa-modal-header h3{font-size:17px;font-weight:800;color:#333}
 .wa-close{background:#f3f4f6;border:0;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
 .wa-product-preview{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;background:#f9fafb;border-radius:12px}
-.wa-product-img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.wa-product-img{width:64px;height:80px;border-radius:10px;object-fit:cover}
+.wa-sizes-box{background:#fafafa;border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:12px}
+.wa-sizes-box h4{font-size:13px;font-weight:800;margin-bottom:8px;color:#7a1f3d}
+.wa-color-line{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #e5e7eb}
+.wa-color-line:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.wa-color-img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.12);flex-shrink:0}
+.wa-color-name{font-size:12px;font-weight:800;min-width:40px}
+.wa-size-chips{display:flex;gap:5px;flex-wrap:wrap}
+.wa-size-chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}
+.wa-size-chip.high{background:#d1fae5;color:#065f46}
+.wa-size-chip.medium{background:#fef3c7;color:#92400e}
+.wa-size-chip.low{background:#fee2e2;color:#991b1b}
 .wa-upload-btn{background:#f3f4f6;border:2px dashed #d1d5db;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;color:#666;text-align:center;transition:all 0.3s;margin-bottom:12px;display:block}
 .wa-upload-btn:hover{background:#e5e7eb;border-color:#9ca3af}
 .wa-upload-btn input{display:none}
 .wa-message-box{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-size:13px;line-height:1.8;margin-bottom:14px;max-height:200px;overflow-y:auto;white-space:pre-wrap}
 .wa-send-btn{width:100%;padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(37,211,102,0.3)}
 .wa-send-btn:active{transform:scale(0.97)}
+.wa-attach-note{font-size:11px;color:#15803d;text-align:center;margin-bottom:10px;display:none}
 .profile-form-group{margin-bottom:14px}
 .profile-form-group label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#333}
 .profile-form-group input,.profile-form-group textarea{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
@@ -140,7 +152,7 @@
 .booking-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
 .booking-msg{background:#f0f9ff;border-right:3px solid #3b82f6;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
 
-/* ===== بطاقة المنتج في الرئيسية (تصميم جديد) ===== */
+/* بطاقة المنتج في الرئيسية */
 .product-card-new{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,0.08);animation:fadeIn 0.4s ease-out;overflow:hidden}
 .pc-top{display:flex;gap:12px;margin-bottom:12px}
 .pc-img{width:110px;height:140px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#f3f4f6}
@@ -261,7 +273,9 @@ body{padding-bottom:70px}
       <img id="waProductImg" class="wa-product-img" src="" alt="المنتج">
       <div><div style="font-weight:800;font-size:14px" id="waProductName"></div><div style="font-size:12px;color:#666" id="waProductDetails"></div></div>
     </div>
-    <label class="wa-upload-btn">📷 إرفاق صورة المنتج<input type="file" id="waImageUpload" accept="image/*" onchange="handleImageUpload(event)"></label>
+    <div class="wa-sizes-box"><h4>🎨 الألوان والمقاسات المتوفرة</h4><div id="waSizesBox"></div></div>
+    <label class="wa-upload-btn">📷 إرفاق صورة إضافية<input type="file" id="waImageUpload" accept="image/*" onchange="handleImageUpload(event)"></label>
+    <div class="wa-attach-note" id="waAttachNote">🖼️ سيتم إرفاق صورة الموديل تلقائياً</div>
     <div class="wa-message-box" id="waMessage"></div>
     <button class="wa-send-btn" onclick="sendWhatsApp()"><span>📲</span> إرسال للأدمن</button>
   </div>
@@ -331,7 +345,6 @@ let PRODUCTS=[], curModel=null, curColor=0, curSize=null, curQty=1, curImg=0, SI
 
 function getSizes(){ return (SIZES && SIZES.length) ? SIZES : [{name:'مقاس واحد'},{name:'مقاس 2'},{name:'مقاس سايز'}]; }
 function formatStock(v){ if(v>=999)return'∞';if(v===10)return'10+';if(v===20)return'20+';if(v===50)return'50+';return v; }
-// حساب متوفر مخزون لون+مقاس من البيانات مباشرة (بدون async)
 function availFromStock(st){
   if(!st) return 0;
   if(st.type==='unlimited') return 999;
@@ -345,6 +358,20 @@ async function reservedFor(pid,cn,sz){
     const{data}=await window.sb.from('reservations').select('qty,status').eq('product_id',pid).eq('color_name',cn).eq('size',sz).neq('status','cancelled');
     return(data||[]).reduce((a,r)=>a+(r.qty||0),0);
   }catch(e){return 0;}
+}
+
+/* ===== دالة الحفظ الذكية: تحذف الحقول الناقصة تلقائياً ===== */
+async function tryInsertReservation(rec){
+  const optional=['order_type','customer_address'];
+  let cur={...rec};
+  for(let i=0;i<optional.length+1;i++){
+    const {error}=await window.sb.from('reservations').insert([cur]);
+    if(!error) return {success:true};
+    const miss=optional.find(f=>error.message && error.message.includes(f));
+    if(miss){ delete cur[miss]; continue; }
+    return {success:false,message:error.message};
+  }
+  return {success:false,message:'تعذر الحفظ'};
 }
 
 async function loadUserProfile(){
@@ -412,7 +439,6 @@ let curCat='الكل';
 function buildCats(){document.getElementById('catBar').innerHTML=CFG.CATS.map(c=>`<button class="cat-btn ${c===curCat?'active':''}" onclick="window._setCat('${c}')">${c}</button>`).join('');}
 window._setCat=function(c){curCat=c;buildCats();renderCatalog();};
 
-// ===== الصفحة الرئيسية بالتصميم الجديد (سعران + ألوان/مقاسات) =====
 window.renderCatalog=function(){
   const q=(document.getElementById('searchInp').value||'').trim();
   let list=PRODUCTS.filter(m=>(curCat==='الكل'||m.category===curCat)&&(!q||m.name.includes(q)));
@@ -421,7 +447,6 @@ window.renderCatalog=function(){
     const colors=m.colors||[];
     const regPrice=m.price_user||m.price;
     const tgPrice=m.price_telegram;
-    // صفوف الألوان مع مقاساتها (حساب مباشر بدون async)
     let colorLines='';
     colors.forEach(c=>{
       let chips='';
@@ -529,8 +554,8 @@ window.submitOrder=async function(type){
     if(av<=0)return toast('غير متاح حالياً','error');
     const id=Date.now(),fp=m.price_user||m.price;
     const rec={id,product_id:m.id,product_name:m.name,color_name:c.name,size:curSize,qty:curQty,price:m.price,final_price:fp,customer_name:userProfile.name,customer_phone:userProfile.phone,customer_address:userProfile.address||'',notes:'',order_type:type,status:'pending',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
-    const{error}=await window.sb.from('reservations').insert([rec]);
-    if(error)return toast('فشل: '+error.message,'error');
+    const res=await tryInsertReservation(rec);
+    if(!res.success)return toast('فشل: '+res.message,'error');
     document.getElementById('successTitle').textContent=type==='order'?'تم إرسال طلبك بنجاح':'تم الحجز بنجاح';
     document.getElementById('succCard').innerHTML=`<div class="success-row"><div><div class="lbl">رقم الطلب</div><div class="val">#REQ-${id}</div></div></div><div class="success-row"><div><div class="lbl">المنتج</div><div class="val">${esc(m.name)} — ${esc(c.name)}</div></div></div><div class="success-row"><div><div class="lbl">المقاس/الكمية</div><div class="val">${curSize} · ${curQty}</div></div></div><div class="success-row"><div><div class="lbl">العميل</div><div class="val">${esc(userProfile.name)}</div></div></div>`;
     document.getElementById('succTotal').textContent=money(fp*curQty);
@@ -539,6 +564,7 @@ window.submitOrder=async function(type){
   }catch(e){toast('خطأ: '+e.message,'error');}
 };
 
+/* ===== نافذة واتساب مع صورة الموديل + المقاسات ===== */
 window.openWhatsAppModal=function(){
   const m=curModel,c=(m.colors||[])[curColor];
   if(!c)return toast('اختاري لوناً','warn');
@@ -546,20 +572,62 @@ window.openWhatsAppModal=function(){
   document.getElementById('waProductImg').src=m.main_image||'';
   document.getElementById('waProductName').textContent=m.name;
   document.getElementById('waProductDetails').textContent=`${c.name} · ${curSize} · ${curQty}`;
-  const msg=`🌸 طلب جديد\n👗 المنتج: ${m.name}\n🎨 اللون: ${c.name}\n📐 المقاس: ${curSize}\n🔢 الكمية: ${curQty}\n💰 السعر العادي: ${money(m.price_user||m.price)}${m.price_telegram?'\n💰 سعر تليجرام: '+money(m.price_telegram):''}\n👤 الاسم: ${userProfile?.name||''}\n📱 الهاتف: ${userProfile?.phone||''}\n📍 العنوان: ${userProfile?.address||''}\n📝 ملاحظات: `;
+  // بناء قائمة الألوان والمقاسات (صورة + نص)
+  const colors=m.colors||[];
+  let sizesHtml='';
+  colors.forEach(cc=>{
+    let chips='';
+    getSizes().forEach(s=>{
+      const av=availFromStock((cc.stock||{})[s.name]);
+      const cls=av===0?'low':av<=5?'medium':'high';
+      chips+=`<span class="wa-size-chip ${cls}">${s.name}: ${formatStock(av)}</span>`;
+    });
+    const img=cc.image?`<img class="wa-color-img" src="${cc.image}" onerror="this.style.background='${cc.hex||'#ccc'}'">`:`<div class="wa-color-img" style="background:${cc.hex||'#ccc'}"></div>`;
+    sizesHtml+=`<div class="wa-color-line">${img}<span class="wa-color-name">${esc(cc.name||'لون')}</span><div class="wa-size-chips">${chips}</div></div>`;
+  });
+  document.getElementById('waSizesBox').innerHTML=sizesHtml||'<div style="font-size:12px;color:#999">لا توجد ألوان</div>';
+  // الرسالة الكاملة
+  let msg=`🌸 طلب جديد من ${CFG.STORE_NAME}\n`;
+  msg+=`👗 المنتج: ${m.name}\n`;
+  msg+=`🎨 اللون المختار: ${c.name}\n`;
+  msg+=`📐 المقاس: ${curSize}\n`;
+  msg+=`🔢 الكمية: ${curQty}\n`;
+  msg+=`💰 السعر العادي: ${money(m.price_user||m.price)}\n`;
+  if(m.price_telegram) msg+=`💰 سعر تليجرام: ${money(m.price_telegram)}\n`;
+  msg+=`👤 الاسم: ${userProfile?.name||''}\n`;
+  msg+=`📱 الهاتف: ${userProfile?.phone||''}\n`;
+  msg+=`📍 العنوان: ${userProfile?.address||''}\n`;
+  msg+=`📝 ملاحظات: `;
   document.getElementById('waMessage').textContent=msg;
   waImageData=null;
+  document.getElementById('waAttachNote').style.display = m.main_image ? 'block' : 'none';
   document.getElementById('waModal').classList.add('show');
 };
 window.closeWhatsAppModal=function(){document.getElementById('waModal').classList.remove('show');};
 window.handleImageUpload=function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{waImageData=ev.target.result;toast('تم إرفاق الصورة ✔');};r.readAsDataURL(f);};
-window.sendWhatsApp=function(){
+
+window.sendWhatsApp=async function(){
   const msg=document.getElementById('waMessage').textContent;
   const url=`https://wa.me/${CFG.WA_ADMIN}?text=${encodeURIComponent(msg)}`;
-  if(waImageData&&navigator.share){
-    fetch(waImageData).then(r=>r.blob()).then(b=>{const f=new File([b],'product.jpg',{type:'image/jpeg'});navigator.share({files:[f],text:msg}).catch(()=>window.open(url,'_blank'));});
-  }else{window.open(url,'_blank');}
-  closeWhatsAppModal();toast('تم فتح واتساب ✔');
+  const mainImg=curModel?.main_image;
+  // نحاول إرفاق صورة الموديل فعلياً عبر navigator.share
+  let file=null;
+  try{
+    if(waImageData){
+      const b=await (await fetch(waImageData)).blob();
+      file=new File([b],'product.jpg',{type:'image/jpeg'});
+    } else if(mainImg && typeof imageToBase64==='function'){
+      const b64=await imageToBase64(mainImg);
+      if(b64){ const b=await (await fetch(b64)).blob(); file=new File([b],'product.jpg',{type:'image/jpeg'}); }
+    }
+  }catch(e){console.warn('image attach fail',e);}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],text:msg}); closeWhatsAppModal(); toast('تم الإرسال ✔'); return; }
+    catch(err){ /* المستخدم ألغى أو غير مدعوم -> نفتح النص فقط */ }
+  }
+  window.open(url,'_blank');
+  closeWhatsAppModal();
+  toast(file?'تم فتح واتساب (الصورة قد تُرفق يدوياً)':'تم فتح واتساب ✔');
 };
 
 window.loadMyRes=async function(){
