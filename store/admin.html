@@ -294,7 +294,9 @@ window.addEventListener('load', async function() {
 
   SIZES = await loadSizes();
   if (SIZES.length === 0) SIZES = [{ name: 'مقاس واحد' }, { name: 'مقاس 2' }, { name: 'مقاس سايز' }];
-  console.log('📐 Sizes loaded:', SIZES.map(s => s.name));
+
+  // تهيئة وحدة الموديلات
+  initProductsModule();
 
   await loadData();
   initRealtime();
@@ -307,21 +309,24 @@ window.addEventListener('load', async function() {
 async function loadData() {
   if (!window.sb) return;
   try {
-    const [p, r] = await Promise.all([
-      window.sb.from('products').select('*').order('updated_at', { ascending: false }),
-      window.sb.from('reservations').select('*').order('created_at', { ascending: false })
-    ]);
-    PRODUCTS = p.data || [];
-    RES = r.data || [];
+    // تحميل المنتجات عبر الوحدة الجديدة
+    await loadProducts();
+
+    // تحميل الحجوزات
+    const { data: r, error: re } = await window.sb
+      .from('reservations')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (re) throw re;
+    RES = r || [];
+
     renderRes();
     renderMsgs();
-    renderModels();
   } catch (e) {
     console.error('❌ Load error:', e);
     toast('فشل تحميل البيانات', 'error');
   }
 }
-
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
   ['res', 'entry', 'msg', 'users', 'sizes', 'invoices', 'settings'].forEach(x => {
