@@ -8,64 +8,72 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="store.css">
 <style>
-  .notif-wrap{position:relative}
-  .notif-btn{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:17px;width:34px;height:34px;border-radius:50%;cursor:pointer;position:relative}
-  .notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a}
-  .notif-dropdown{position:absolute;top:44px;left:0;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.2);width:320px;max-height:400px;overflow-y:auto;display:none;z-index:100;border:1px solid var(--line)}
-  .notif-dropdown.show{display:block}
-  .notif-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
-  .notif-header button{background:none;border:0;color:var(--burg);font-size:11px;font-weight:700;cursor:pointer}
-  .notif-item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-  .notif-item:hover{background:var(--bg)}
-  .notif-item.unread{background:#f0f9ff}
-  .notif-item.read{opacity:.7}
-  .notif-icon{font-size:18px}
-  .notif-content{flex:1}
-  .notif-title{font-size:12px;font-weight:700}
-  .notif-message{font-size:11px;color:var(--mut);margin-top:2px}
-  .notif-time{font-size:9px;color:var(--mut);margin-top:3px}
-  .notif-delete{background:none;border:0;color:var(--mut);font-size:14px;cursor:pointer}
-  .notif-empty{text-align:center;padding:30px;color:var(--mut);font-size:12px}
-  .users-table,.sizes-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
-  .users-table th,.sizes-table th{background:var(--bg);padding:8px;border:1px solid var(--line);font-weight:700;text-align:right}
-  .users-table td,.sizes-table td{padding:7px;border:1px solid var(--line)}
-  .users-table .actions,.sizes-table .actions{display:flex;gap:4px}
-  .users-table .actions button,.sizes-table .actions button{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:11px}
-  .role-badge{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
-  .role-badge.role-super_admin{background:#fef3c7;color:#92400e}
-  .role-badge.role-admin{background:#dbeafe;color:#1e40af}
-  .role-badge.role-editor{background:#d1fae5;color:#065f46}
-  .role-badge.role-viewer{background:#f3f4f6;color:#6b7280}
-  .role-badge.role-customer{background:#ede9fe;color:#5b21b6}
-  .status-badge.active{background:#d1fae5;color:#065f46}
-  .status-badge.inactive{background:#f3f4f6;color:#6b7280}
-  .perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-  .perm-item{display:flex;align-items:center;gap:6px;font-size:11px}
-  .perm-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--burg)}
-  .admin-tab .tab-badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:7px;margin-right:4px}
-  .price-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .price-main{font-size:20px;font-weight:900;color:var(--grn)}
-  .price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
-  .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
+.notif-wrap{position:relative}
+.notif-btn{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:17px;width:34px;height:34px;border-radius:50%;cursor:pointer;position:relative}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a}
+.notif-dropdown{position:absolute;top:44px;left:0;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.2);width:320px;max-height:400px;overflow-y:auto;display:none;z-index:100;border:1px solid var(--line)}
+.notif-dropdown.show{display:block}
+.notif-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
+.notif-header button{background:none;border:0;color:var(--burg);font-size:11px;font-weight:700;cursor:pointer}
+.notif-item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-item:hover{background:var(--bg)}
+.notif-item.unread{background:#f0f9ff}
+.notif-item.read{opacity:.7}
+.notif-icon{font-size:18px}
+.notif-content{flex:1}
+.notif-title{font-size:12px;font-weight:700}
+.notif-message{font-size:11px;color:var(--mut);margin-top:2px}
+.notif-time{font-size:9px;color:var(--mut);margin-top:3px}
+.notif-delete{background:none;border:0;color:var(--mut);font-size:14px;cursor:pointer}
+.notif-empty{text-align:center;padding:30px;color:var(--mut);font-size:12px}
+.users-table,.sizes-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
+.users-table th,.sizes-table th{background:var(--bg);padding:8px;border:1px solid var(--line);font-weight:700;text-align:right}
+.users-table td,.sizes-table td{padding:7px;border:1px solid var(--line)}
+.users-table .actions,.sizes-table .actions{display:flex;gap:4px}
+.users-table .actions button,.sizes-table .actions button{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:11px}
+.role-badge{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
+.role-badge.role-super_admin{background:#fef3c7;color:#92400e}
+.role-badge.role-admin{background:#dbeafe;color:#1e40af}
+.role-badge.role-editor{background:#d1fae5;color:#065f46}
+.role-badge.role-viewer{background:#f3f4f6;color:#6b7280}
+.role-badge.role-customer{background:#ede9fe;color:#5b21b6}
+.status-badge.active{background:#d1fae5;color:#065f46}
+.status-badge.inactive{background:#f3f4f6;color:#6b7280}
+.perm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.perm-item{display:flex;align-items:center;gap:6px;font-size:11px}
+.perm-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--burg)}
+.admin-tab .tab-badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:7px;margin-right:4px}
+.price-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.price-main{font-size:20px;font-weight:900;color:var(--grn)}
+.price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
+.login-box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center}
+.login-box h2{color:var(--burg);margin-bottom:16px}
+.login-box input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center}
+.btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
+.btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
+.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
 </style>
 </head>
 <body>
 
 <div id="toasts"></div>
 
+<!-- صفحة تسجيل الدخول -->
 <div id="pg-login" class="page active">
   <div class="login-wrap">
-    <div class="login-box" style="background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center">
-      <h2 style="color:var(--burg);margin-bottom:16px">⚙️ لوحة الأدمن</h2>
-      <div id="loginError" style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none"></div>
-      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" style="width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn-confirm" onclick="doLogin()" style="width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px">🔓 دخول</button>
-      <button class="btn-back" onclick="location.href='index.html'" style="width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer">🔙 العودة للكتالوج</button>
+    <div class="login-box">
+      <h2>⚙️ لوحة الأدمن</h2>
+      <div id="loginError" class="login-error"></div>
+      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-confirm" onclick="doLogin()">🔓 دخول</button>
+      <button class="btn-back" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
       <p style="margin-top:16px;font-size:11px;color:var(--mut)">كلمة المرور: <b id="hintPass">—</b></p>
     </div>
   </div>
 </div>
 
+<!-- لوحة التحكم -->
 <div id="pg-admin" class="page">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
     <div>
