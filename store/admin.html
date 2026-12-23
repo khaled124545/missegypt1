@@ -6,26 +6,129 @@
 <title>Miss Egypt — لوحة الأدمن</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="store.css">
+<style>
+:root{
+ --burg:#7a1f3d;--burg-d:#5a1530;--burg-l:#c77d9a;
+ --grn:#15803d;--grn-d:#14532d;--grn-l:#4ade80;
+ --bg:#f9fafb;--card:#fff;--tx:#1f2937;--mut:#6b7280;--line:#e5e7eb;
+ --red:#dc2626;--yel:#f59e0b;--blu:#0d6efd;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:76px}
+.page{display:none}.page.active{display:block;animation:fi .3s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--burg),var(--burg-d));padding:20px}
+.login-box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.login-box h2{color:var(--burg);margin-bottom:16px;font-size:22px}
+.login-box .form-group{margin-bottom:12px}
+.login-box input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;text-align:center}
+.login-box input:focus{outline:none;border-color:var(--burg)}
+.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
+
+.btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:8px}
+.btn-confirm:hover{background:var(--grn-d)}
+.btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+
+.admin-header{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:18px}
+.admin-header h2{font-size:20px}.admin-header p{font-size:11px;opacity:.8}
+.admin-tabs{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tab{padding:8px 14px;border:1.5px solid var(--line);border-radius:18px;background:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.admin-tab.active{background:var(--burg);color:#fff;border-color:var(--burg)}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px}
+.stat-card{background:#fff;padding:12px;border-radius:11px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.stat-card .num{font-size:24px;font-weight:900}.stat-card .lbl{font-size:10px;color:var(--mut)}
+.stat-card.new{border-right:4px solid var(--blu)}.stat-card.new .num{color:var(--blu)}
+.stat-card.confirmed{border-right:4px solid var(--grn)}.stat-card.confirmed .num{color:var(--grn)}
+.stat-card.cancelled{border-right:4px solid var(--red)}.stat-card.cancelled .num{color:var(--red)}
+.filter-chips{display:flex;gap:6px;padding:0 14px 12px;overflow-x:auto}
+.filter-chip{padding:6px 14px;border:1.5px solid var(--line);border-radius:16px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap}
+.filter-chip.active{background:#0f172a;color:#fff;border-color:#0f172a}
+.booking-card{background:#fff;border-radius:11px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:1px solid var(--line)}
+.booking-top{display:flex;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:8px}
+.booking-name{font-size:15px;font-weight:800}.booking-phone{font-size:11px;color:var(--mut)}
+.booking-details{font-size:11px;color:var(--mut);line-height:1.7;margin-bottom:8px}.booking-details b{color:var(--tx)}
+.booking-msg{background:#f0fdf4;padding:7px;border-radius:6px;font-size:11px;margin-bottom:8px;border-right:3px solid var(--grn)}
+.booking-actions{display:flex;gap:5px;flex-wrap:wrap}
+.booking-actions button{flex:1;min-width:70px;padding:8px;border:0;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;color:#fff}
+.reply-input{width:100%;padding:9px;border:1.5px solid var(--line);border-radius:8px;font-size:12px;font-family:inherit;margin-bottom:8px}
+.entry-header{background:linear-gradient(135deg,var(--grn),var(--grn-d));color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.entry-header h2{font-size:17px}
+.btn-add-model{background:#fff;color:var(--grn);border:0;padding:9px 14px;border-radius:9px;font-weight:800;font-size:12px;cursor:pointer}
+.entry-body{padding:14px}
+.model-card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:1px solid var(--line)}
+.model-head{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.model-head img{width:54px;height:54px;border-radius:10px;object-fit:cover;background:#eee}
+.model-head .mname{font-size:14px;font-weight:800}.model-head .mprice{font-size:12px;color:var(--grn);font-weight:800}
+.model-head .mupd{font-size:10px;color:var(--mut)}
+.model-head .mact{margin-right:auto;display:flex;gap:5px}
+.model-head .mact button{padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:11px;cursor:pointer}
+.stock-table{width:100%;border-collapse:collapse;font-size:11px}
+.stock-table th{background:var(--bg);padding:6px;border:1px solid var(--line);font-weight:700}
+.stock-table td{padding:5px;border:1px solid var(--line);text-align:center}
+.stock-table td.ok{color:var(--grn);font-weight:800}.stock-table td.low{color:var(--yel);font-weight:800}.stock-table td.out{color:var(--red);font-weight:800}
+.stock-table .cimg{width:30px;height:30px;border-radius:6px;object-fit:cover;vertical-align:middle}
+dialog{border:0;border-radius:16px;padding:0;max-width:560px;width:calc(100% - 30px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dlg-body{padding:18px;max-height:72vh;overflow-y:auto}
+.dlg-body h3{color:var(--burg);margin-bottom:14px}
+.dlg-footer{padding:12px 18px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.img-prev{max-width:100%;max-height:160px;border-radius:10px;margin-top:8px;display:none}
+.colors-editor h4{font-size:13px;margin-bottom:8px;color:var(--burg)}
+.color-row{background:var(--bg);border-radius:10px;padding:10px;margin-bottom:8px;border:1px solid var(--line)}
+.color-row-head{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.color-row-head input[type=text]{flex:1;min-width:90px;padding:7px;border:1.5px solid var(--line);border-radius:7px;font-size:12px;font-family:inherit}
+.color-row-head input[type=color]{width:36px;height:34px;border:1.5px solid var(--line);border-radius:7px;cursor:pointer}
+.color-img-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.color-img-row img{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eee;border:1px solid var(--line)}
+.size-inputs{display:flex;gap:5px;flex-wrap:wrap}
+.size-input{display:flex;flex-direction:column;align-items:center}
+.size-input label{font-size:9px;font-weight:700;color:var(--mut)}
+.size-input input{width:44px;padding:6px;border:1.5px solid var(--line);border-radius:6px;text-align:center;font-size:12px;font-weight:700}
+.btn-add-color{width:100%;padding:10px;background:#fff;color:var(--burg);border:2px dashed var(--burg);border-radius:10px;font-weight:800;cursor:pointer;margin-top:4px}
+.btn-save{padding:10px 18px;background:var(--grn);color:#fff;border:0;border-radius:9px;font-weight:800;cursor:pointer}
+.btn-cancel-entry{padding:10px 18px;background:#fff;color:var(--red);border:1.5px solid var(--red);border-radius:9px;font-weight:800;cursor:pointer}
+.form-group{margin-bottom:10px}.form-group label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:10px;border:1.5px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit;background:#fff;outline:none}
+.form-group textarea{min-height:70px}
+.empty{text-align:center;padding:40px;color:var(--mut)}
+#toasts{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:6px}
+.toast{background:#1f2937;color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;animation:fi .3s}
+.toast.success{background:var(--grn)}.toast.error{background:var(--red)}.toast.warn{background:var(--yel)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:60}
+.nav-item{flex:1;text-align:center;padding:8px 3px;cursor:pointer;position:relative}
+.nav-item .icon{font-size:19px;display:block}.nav-item .label{font-size:9px;color:var(--mut);font-weight:600}
+.nav-item.active .label{color:var(--burg);font-weight:800}
+@media(max-width:380px){.stats-row{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
+
 <div id="toasts"></div>
 
-<!-- تسجيل دخول الأدمن -->
+<!-- شاشة تسجيل الدخول -->
 <div id="pg-login" class="page active">
   <div class="login-wrap">
     <div class="login-box">
       <h2>⚙️ لوحة الأدمن</h2>
-      <div class="form-group"><input id="admPass" type="password" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')admLogin()"></div>
-      <button class="btn-confirm" onclick="admLogin()">دخول</button>
-      <button class="btn-back" style="margin-top:10px" onclick="location.href='index.html'">🔙 الكتالوج</button>
+      <div id="loginError" class="login-error"></div>
+      <div class="form-group">
+        <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn-confirm" onclick="doLogin()">🔓 دخول</button>
+      <button class="btn-back" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
+      <p style="margin-top:16px;font-size:11px;color:var(--mut)">كلمة المرور الافتراضية: <b id="hintPass">123456</b></p>
     </div>
   </div>
 </div>
 
 <!-- لوحة التحكم -->
 <div id="pg-admin" class="page">
-  <div class="admin-header"><h2>📊 لوحة تحكم الأدمن</h2><p id="admDate"></p></div>
+  <div class="admin-header">
+    <h2>📊 لوحة تحكم الأدمن</h2>
+    <p id="admDate"></p>
+  </div>
   <div class="admin-tabs">
     <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الحجوزات <span id="badgeNew"></span></button>
     <button class="admin-tab" data-tab="entry" onclick="setTab('entry')">✏️ الموديلات والمخزون</button>
@@ -38,7 +141,7 @@
       <div class="stat-card confirmed"><div class="num" id="stOk">0</div><div class="lbl">✓ مؤكدة</div></div>
       <div class="stat-card cancelled"><div class="num" id="stNo">0</div><div class="lbl">✗ ملغاة</div></div>
     </div>
-    <div class="filter-chips" id="resFilters">
+    <div class="filter-chips">
       <button class="filter-chip active" data-f="all" onclick="setResFilter('all')">الكل</button>
       <button class="filter-chip" data-f="pending" onclick="setResFilter('pending')">جديدة</button>
       <button class="filter-chip" data-f="confirmed" onclick="setResFilter('confirmed')">مؤكدة</button>
@@ -48,42 +151,437 @@
   </div>
 
   <div id="tab-entry" style="display:none">
-    <div class="entry-header"><h2>✏️ الموديلات والمخزون</h2>
-      <button class="btn-add-model" onclick="openModelForm()">➕ موديل جديد</button></div>
+    <div class="entry-header">
+      <h2>✏️ الموديلات والمخزون</h2>
+      <button class="btn-add-model" onclick="openModelForm()">➕ موديل جديد</button>
+    </div>
     <div class="entry-body" id="modelList"></div>
   </div>
 
-  <div id="tab-msg" style="display:none"><div class="booking-list" id="msgList"></div></div>
+  <div id="tab-msg" style="display:none"><div class="booking-list" id="msgList" style="padding:14px"></div></div>
 
   <div class="bottom-nav">
     <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
+    <div class="nav-item" onclick="window.open('../','_blank')"><span class="icon">🏭</span><span class="label">الإدارة</span></div>
     <div class="nav-item active"><span class="icon">⚙️</span><span class="label">الأدمن</span></div>
-    <div class="nav-item" onclick="admLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
+    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
   </div>
 </div>
 
 <!-- نافذة الموديل -->
-<dialog id="modelDlg"><div class="dlg-body">
-  <h3 id="mdlTitle">موديل جديد</h3>
-  <div class="form-group"><label>اسم الموديل *</label><input id="mName"></div>
-  <div class="form-group"><label>السعر (جنيه) *</label><input id="mPrice" type="number"></div>
-  <div class="form-group"><label>التصنيف</label><select id="mCat"></select></div>
-  <div class="form-group"><label>الوصف</label><textarea id="mDesc"></textarea></div>
-  <div class="form-group"><label>📷 الصورة الرئيسية</label>
-    <input type="file" id="mMainImg" accept="image/*">
-    <img id="mMainPrev" class="img-prev"></div>
-  <div class="colors-editor">
-    <h4>🎨 الألوان (صورة + كميات لكل مقاس)</h4>
-    <div id="colorRows"></div>
-    <button class="btn-add-color" onclick="addColorRow()">➕ إضافة لون</button>
+<dialog id="modelDlg">
+  <div class="dlg-body">
+    <h3 id="mdlTitle">موديل جديد</h3>
+    <div class="form-group"><label>اسم الموديل *</label><input id="mName"></div>
+    <div class="form-group"><label>السعر (جنيه) *</label><input id="mPrice" type="number"></div>
+    <div class="form-group"><label>التصنيف</label><select id="mCat"></select></div>
+    <div class="form-group"><label>الوصف</label><textarea id="mDesc"></textarea></div>
+    <div class="form-group"><label>📷 الصورة الرئيسية</label>
+      <input type="file" id="mMainImg" accept="image/*">
+      <img id="mMainPrev" class="img-prev">
+    </div>
+    <div class="colors-editor">
+      <h4>🎨 الألوان (صورة + كميات لكل مقاس)</h4>
+      <div id="colorRows"></div>
+      <button class="btn-add-color" onclick="addColorRow()">➕ إضافة لون</button>
+    </div>
   </div>
-</div>
-<div class="dlg-footer">
-  <button class="btn-cancel-entry" onclick="closeModelDlg()">إلغاء</button>
-  <button class="btn-save" onclick="saveModel()">💾 حفظ</button>
-</div></dialog>
+  <div class="dlg-footer">
+    <button class="btn-cancel-entry" onclick="closeModelDlg()">إلغاء</button>
+    <button class="btn-save" onclick="saveModel()">💾 حفظ</button>
+  </div>
+</dialog>
 
-<script src="store-config.js"></script>
-<script src="store-admin.js"></script>
+<script>
+/* ============================================================
+   ⚠️⚠️⚠️ غيّر هذه 4 قيم فقط لبياناتك الحقيقية ⚠️⚠️⚠️
+   ============================================================ */
+const CFG = {
+  SUPABASE_URL: 'https://xxxxx.supabase.co',      // ← رابط مشروعك
+  SUPABASE_KEY: 'eyJhbGci...',                    // ← anon public key
+  ADMIN_PASS: '123456',                            // ← كلمة مرور الأدمن
+  WA_ADMIN: '201012345678',                        // ← رقم واتسابك
+  STORE_NAME: 'Miss Egypt',
+  CURRENCY: 'ج',
+  CATS: ['الكل','فساتين','عبايات','حجاب','إكسسوارات'],
+  SIZES: ['S','M','L','XL','XXL']
+};
+
+/* إنشاء عميل Supabase */
+let sb = null;
+try {
+  if (typeof supabase !== 'undefined') {
+    sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+    console.log('✅ Supabase client created');
+  } else {
+    console.error('❌ Supabase SDK not loaded');
+  }
+} catch (e) {
+  console.error('❌ Supabase error:', e);
+}
+
+/* أدوات مساعدة */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = v => (Math.round(v * 100) / 100).toLocaleString('en-US') + ' ' + CFG.CURRENCY;
+
+function toast(m, t = 'success') {
+  const d = document.createElement('div');
+  d.className = 'toast ' + t;
+  d.textContent = m;
+  $('toasts').appendChild(d);
+  setTimeout(() => d.remove(), 3000);
+}
+
+function openWA(phone, text) {
+  const p = String(phone || '').replace(/\D/g, '');
+  window.open('https://wa.me/' + (p || CFG.WA_ADMIN) + '?text=' + encodeURIComponent(text), '_blank');
+}
+
+/* ===== تسجيل الدخول ===== */
+function doLogin() {
+  const pass = $('admPass').value;
+  const errBox = $('loginError');
+  
+  if (!pass) {
+    errBox.textContent = '⚠️ أدخل كلمة المرور';
+    errBox.style.display = 'block';
+    return;
+  }
+  
+  if (pass === CFG.ADMIN_PASS) {
+    errBox.style.display = 'none';
+    sessionStorage.setItem('me_store_adm', '1');
+    enterAdmin();
+  } else {
+    errBox.textContent = '❌ كلمة المرور خاطئة';
+    errBox.style.display = 'block';
+    $('admPass').value = '';
+    $('admPass').focus();
+  }
+}
+
+function doLogout() {
+  sessionStorage.removeItem('me_store_adm');
+  location.reload();
+}
+
+function enterAdmin() {
+  $('pg-login').classList.remove('active');
+  $('pg-admin').classList.add('active');
+  $('admDate').textContent = new Date().toLocaleDateString('ar-EG', {
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  loadData();
+}
+
+/* التحقق التلقائي عند التحميل */
+window.addEventListener('load', function() {
+  if (sessionStorage.getItem('me_store_adm') === '1') {
+    // دخول مباشر بدون الحاجة للباسورد
+    enterAdmin();
+  } else {
+    // إظهار كلمة المرور الافتراضية كتلميح
+    $('hintPass').textContent = CFG.ADMIN_PASS;
+  }
+});
+
+/* ===== تحميل البيانات ===== */
+let PRODUCTS = [], RES = [], resFilter = 'all', editingId = null;
+
+async function loadData() {
+  if (!sb) {
+    toast('⚠️ Supabase غير متصل', 'error');
+    return;
+  }
+  try {
+    const [p, r] = await Promise.all([
+      sb.from('products').select('*').order('updated_at', { ascending: false }),
+      sb.from('reservations').select('*').order('created_at', { ascending: false })
+    ]);
+    if (p.error) { console.error('Products error:', p.error); toast('خطأ في تحميل المنتجات', 'error'); }
+    if (r.error) { console.error('Reservations error:', r.error); }
+    PRODUCTS = p.data || [];
+    RES = r.data || [];
+    console.log('✅ Loaded:', PRODUCTS.length, 'products,', RES.length, 'reservations');
+    renderRes();
+    renderMsgs();
+    renderModels();
+  } catch (e) {
+    console.error('Load error:', e);
+    toast('فشل تحميل البيانات', 'error');
+  }
+}
+
+/* ===== التبويبات ===== */
+function setTab(t) {
+  document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
+  ['res', 'entry', 'msg'].forEach(x => {
+    const el = $('tab-' + x);
+    if (el) el.style.display = x === t ? 'block' : 'none';
+  });
+}
+
+/* ===== الحجوزات ===== */
+function reservedQty(pid, cn, sz) {
+  return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled')
+    .reduce((a, r) => a + r.qty, 0);
+}
+
+function setResFilter(f) {
+  resFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x.dataset.f === f));
+  renderRes();
+}
+
+function renderRes() {
+  const list = RES.filter(r => resFilter === 'all' || r.status === resFilter);
+  $('stNew').textContent = RES.filter(r => r.status === 'pending').length;
+  $('stOk').textContent = RES.filter(r => r.status === 'confirmed').length;
+  $('stNo').textContent = RES.filter(r => r.status === 'cancelled').length;
+  const newCount = RES.filter(r => r.status === 'pending').length;
+  $('badgeNew').textContent = newCount > 0 ? '(' + newCount + ')' : '';
+  
+  $('resList').innerHTML = list.length ? list.map(r => {
+    const st = { pending: ['قيد الانتظار', 'pending'], confirmed: ['مؤكد ✓', 'confirmed'], cancelled: ['ملغى ✗', 'cancelled'] }[r.status];
+    return `<div class="booking-card">
+      <div class="booking-top">
+        <div>
+          <div class="booking-name">${esc(r.customer_name)}</div>
+          <div class="booking-phone">📞 +20${esc(r.customer_phone)}</div>
+        </div>
+        <span class="filter-chip ${st[1] === 'pending' ? '' : ''}" style="${st[1]==='pending'?'background:#fff3cd;color:#856404':st[1]==='confirmed'?'background:#d4edda;color:#155724':'background:#f8d7da;color:#721c24'}">${st[0]}</span>
+      </div>
+      <div class="booking-details">
+        <div><b>المنتج:</b> ${esc(r.product_name)} — <b>${esc(r.color_name)}</b></div>
+        <div><b>المقاس:</b> ${r.size} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.price)}</div>
+        <div><b>التاريخ:</b> ${new Date(r.created_at).toLocaleString('ar-EG')}</div>
+      </div>
+      ${r.notes ? `<div class="booking-msg">💬 <b>رسالة العميل:</b> ${esc(r.notes)}</div>` : ''}
+      ${r.admin_reply ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ردك:</b> ${esc(r.admin_reply)}</div>` : ''}
+      <textarea class="reply-input" id="rp-${r.id}" placeholder="اكتبي ردك للعميل...">${esc(r.admin_reply || '')}</textarea>
+      <div class="booking-actions">
+        <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸\\nبخصوص حجز #RES-${r.id}')">📱 واتساب</button>
+        <button style="background:var(--grn)" onclick="saveReply(${r.id})">✓ حفظ الرد</button>
+        ${r.status !== 'confirmed' ? `<button style="background:var(--burg)" onclick="setStatus(${r.id},'confirmed')">تأكيد</button>` : ''}
+        ${r.status !== 'cancelled' ? `<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">إلغاء</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">لا توجد حجوزات</div>';
+}
+
+async function setStatus(id, s) {
+  if (!confirm('تغيير حالة الحجز إلى: ' + (s === 'confirmed' ? 'مؤكد' : 'ملغى') + '؟')) return;
+  const { error } = await sb.from('reservations').update({ status: s }).eq('id', id);
+  if (error) return toast('فشل: ' + error.message, 'error');
+  const r = RES.find(x => x.id === id);
+  if (r) r.status = s;
+  if (s === 'confirmed' && r) {
+    openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\n✅ تم تأكيد حجزك #RES-${r.id}\n👗 ${r.product_name} — ${r.color_name}\n📐 المقاس: ${r.size} · الكمية: ${r.qty}\n💰 الإجمالي: ${money(r.price)}\n\nشكراً لتعاملكم معنا 🌸`);
+  }
+  if (s === 'cancelled' && r) {
+    openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}*\nتم إلغاء حجزك #RES-${r.id}، وتمت إرجاع الكمية للمخزون 🌸`);
+  }
+  renderRes();
+  renderModels();
+  toast('تم التحديث ✔');
+}
+
+async function saveReply(id) {
+  const txt = $('rp-' + id).value.trim();
+  const { error } = await sb.from('reservations').update({ admin_reply: txt }).eq('id', id);
+  if (error) return toast('فشل: ' + error.message, 'error');
+  const r = RES.find(x => x.id === id);
+  if (r) r.admin_reply = txt;
+  if (r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\nرد على حجز #RES-${r.id} (${r.product_name}):\n\n${txt}`);
+  renderRes();
+  renderMsgs();
+  toast('تم حفظ الرد وإرساله ✔');
+}
+
+/* ===== الرسائل ===== */
+function renderMsgs() {
+  const list = RES.filter(r => r.notes || r.admin_reply);
+  $('msgList').innerHTML = list.length ? list.map(r => `<div class="booking-card">
+    <div class="booking-top">
+      <div>
+        <div class="booking-name">${esc(r.customer_name)}</div>
+        <div class="booking-phone">📞 +20${esc(r.customer_phone)} · #RES-${r.id}</div>
+      </div>
+    </div>
+    ${r.notes ? `<div class="booking-msg">💬 <b>من العميل:</b> ${esc(r.notes)}</div>` : ''}
+    ${r.admin_reply ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ردك:</b> ${esc(r.admin_reply)}</div>` : ''}
+    <textarea class="reply-input" id="mr-${r.id}" placeholder="رد جديد...">${esc(r.admin_reply || '')}</textarea>
+    <div class="booking-actions">
+      <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
+      <button style="background:var(--burg)" onclick="saveReply(${r.id})">✓ حفظ وإرسال</button>
+    </div>
+  </div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
+}
+
+/* ===== الموديلات ===== */
+function colorTotal(c) {
+  return CFG.SIZES.reduce((a, s) => a + (parseInt((c.stock || {})[s]) || 0), 0);
+}
+
+function renderModels() {
+  $('modelList').innerHTML = PRODUCTS.length ? PRODUCTS.map(m => {
+    const rows = (m.colors || []).map(c => {
+      const cells = CFG.SIZES.map(s => {
+        const base = parseInt(c.stock[s]) || 0;
+        const res = reservedQty(m.id, c.name, s);
+        const av = base - res;
+        return `<td class="${av === 0 ? 'out' : av <= 2 ? 'low' : 'ok'}">${av}<br><small style="color:var(--mut)">(${base})</small></td>`;
+      }).join('');
+      return `<tr><td><img class="cimg" src="${c.image || ''}" style="background:${c.hex || '#ccc'}">${esc(c.name)}</td>${cells}<td><b>${colorTotal(c)}</b></td></tr>`;
+    }).join('');
+    return `<div class="model-card">
+      <div class="model-head">
+        <img src="${m.main_image || ''}">
+        <div>
+          <div class="mname">${esc(m.name)}</div>
+          <div class="mprice">${money(m.price)} · ${m.category}</div>
+          <div class="mupd">🕐 آخر تحديث: ${new Date(m.updated_at).toLocaleString('ar-EG')}</div>
+        </div>
+        <div class="mact">
+          <button onclick="openModelForm(${m.id})">✏️ تعديل</button>
+          <button onclick="delModel(${m.id})">🗑️</button>
+        </div>
+      </div>
+      <table class="stock-table">
+        <tr><th>اللون</th>${CFG.SIZES.map(s => `<th>${s}</th>`).join('')}<th>الإجمالي</th></tr>
+        ${rows}
+      </table>
+    </div>`;
+  }).join('') : '<div class="empty">لا موديلات — اضغط "➕ موديل جديد"</div>';
+}
+
+/* ===== نموذج الموديل ===== */
+async function uploadImg(file) {
+  const path = 'p_' + Date.now() + '_' + Math.round(Math.random() * 9999) + '.jpg';
+  const { error } = await sb.storage.from('catalog').upload(path, file, { contentType: file.type, upsert: true });
+  if (error) throw error;
+  const { data } = sb.storage.from('catalog').getPublicUrl(path);
+  return data.publicUrl;
+}
+
+function openModelForm(id) {
+  editingId = id || null;
+  const m = id ? PRODUCTS.find(x => x.id === id) : null;
+  $('mdlTitle').textContent = m ? 'تعديل: ' + m.name : 'موديل جديد';
+  $('mName').value = m ? m.name : '';
+  $('mPrice').value = m ? m.price : '';
+  $('mDesc').value = m ? (m.description || '') : '';
+  $('mCat').innerHTML = CFG.CATS.filter(c => c !== 'الكل').map(c =>
+    `<option ${m && m.category === c ? 'selected' : ''}>${c}</option>`
+  ).join('');
+  $('mMainPrev').style.display = m && m.main_image ? 'block' : 'none';
+  if (m && m.main_image) $('mMainPrev').src = m.main_image;
+  $('colorRows').innerHTML = '';
+  ((m && m.colors) || [{ name: '', hex: '#7a1f3d', stock: {} }]).forEach(c => addColorRow(c));
+  $('modelDlg').showModal();
+}
+
+function closeModelDlg() {
+  $('modelDlg').close();
+}
+
+function addColorRow(c) {
+  c = c || { name: '', hex: '#7a1f3d', stock: {}, image: '' };
+  const row = document.createElement('div');
+  row.className = 'color-row';
+  row.innerHTML = `<div class="color-row-head">
+    <input type="color" value="${c.hex || '#7a1f3d'}" class="c-hex">
+    <input type="text" placeholder="اسم اللون (عنابي، أسود...)" class="c-name" value="${esc(c.name)}">
+  </div>
+  <div class="color-img-row">
+    <img class="c-prev" src="${c.image || ''}" style="${c.image ? '' : 'display:none'};background:${c.hex || '#ccc'}">
+    <input type="file" accept="image/*" class="c-file" style="font-size:11px">
+    <small style="color:var(--mut)">صورة هذا اللون</small>
+  </div>
+  <div class="size-inputs">
+    ${CFG.SIZES.map(s => `<div class="size-input"><label>${s}</label><input type="number" min="0" class="s-${s}" value="${c.stock[s] || 0}"></div>`).join('')}
+  </div>
+  <button style="background:var(--red);color:#fff;border:0;border-radius:7px;padding:6px 10px;margin-top:6px;cursor:pointer" onclick="this.closest('.color-row').remove()">🗑️ حذف اللون</button>`;
+  
+  row.querySelector('.c-file').onchange = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const url = await uploadImg(f);
+      row.dataset.imgUrl = url;
+      const p = row.querySelector('.c-prev');
+      p.src = url;
+      p.style.display = 'block';
+      toast('تم رفع الصورة ✔');
+    } catch (x) {
+      toast('فشل رفع الصورة: ' + x.message, 'error');
+    }
+  };
+  if (c.image) row.dataset.imgUrl = c.image;
+  $('colorRows').appendChild(row);
+}
+
+$('mMainImg').onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const url = await uploadImg(f);
+    $('modelDlg').dataset.mainUrl = url;
+    const p = $('mMainPrev');
+    p.src = url;
+    p.style.display = 'block';
+    toast('تم رفع الصورة ✔');
+  } catch (x) {
+    toast('فشل الرفع: ' + x.message, 'error');
+  }
+};
+
+async function saveModel() {
+  const name = $('mName').value.trim();
+  const price = parseFloat($('mPrice').value) || 0;
+  if (!name) return toast('أدخلي الاسم', 'warn');
+  if (!price) return toast('أدخلي السعر', 'warn');
+  
+  const colors = [...document.querySelectorAll('.color-row')].map(r => {
+    const stock = {};
+    CFG.SIZES.forEach(s => { stock[s] = parseInt(r.querySelector('.s-' + s).value) || 0; });
+    return {
+      name: r.querySelector('.c-name').value.trim() || 'بدون اسم',
+      hex: r.querySelector('.c-hex').value,
+      stock: stock,
+      image: r.dataset.imgUrl || ''
+    };
+  });
+  
+  const rec = {
+    id: editingId || Date.now(),
+    name: name,
+    price: price,
+    category: $('mCat').value,
+    description: $('mDesc').value.trim(),
+    main_image: $('modelDlg').dataset.mainUrl || (editingId ? (PRODUCTS.find(x => x.id === editingId) || {}).main_image || '' : ''),
+    colors: colors,
+    active: true,
+    updated_at: new Date().toISOString()
+  };
+  
+  const { error } = await sb.from('products').upsert([rec]);
+  if (error) return toast('فشل الحفظ: ' + error.message, 'error');
+  closeModelDlg();
+  delete $('modelDlg').dataset.mainUrl;
+  toast(editingId ? 'تم التعديل ✔' : 'تمت الإضافة ✔');
+  loadData();
+}
+
+async function delModel(id) {
+  if (!confirm('حذف الموديل؟')) return;
+  const { error } = await sb.from('products').update({ active: false }).eq('id', id);
+  if (error) return toast('فشل: ' + error.message, 'error');
+  toast('تم الحذف ✔');
+  loadData();
+}
+</script>
+
 </body>
 </html>
