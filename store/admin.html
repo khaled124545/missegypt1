@@ -40,25 +40,33 @@
 .price-main{font-size:20px;font-weight:900;color:var(--grn)}
 .price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
 .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
+.login-box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center}
+.login-box h2{color:var(--burg);margin-bottom:16px}
+.login-box input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center}
+.btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
+.btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
+.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
 </style>
 </head>
 <body>
 
 <div id="toasts"></div>
 
+<!-- صفحة تسجيل الدخول -->
 <div id="pg-login" class="page active">
   <div class="login-wrap">
     <div class="login-box">
       <h2>⚙️ لوحة الأدمن</h2>
-      <div id="loginError" style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none"></div>
-      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" style="width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn-confirm" onclick="doLogin()" style="width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px">🔓 دخول</button>
-      <button class="btn-back" onclick="location.href='index.html'" style="width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer">🔙 العودة للكتالوج</button>
+      <div id="loginError" class="login-error"></div>
+      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-confirm" onclick="doLogin()">🔓 دخول</button>
+      <button class="btn-back" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
       <p style="margin-top:16px;font-size:11px;color:var(--mut)">كلمة المرور: <b id="hintPass">—</b></p>
     </div>
   </div>
 </div>
 
+<!-- لوحة التحكم -->
 <div id="pg-admin" class="page">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
     <div>
@@ -91,6 +99,7 @@
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
 
+  <!-- تبويب الحجوزات -->
   <div id="tab-res">
     <div class="stats-row">
       <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
@@ -106,6 +115,7 @@
     <div id="resList" style="padding:0 14px"></div>
   </div>
 
+  <!-- تبويب الموديلات -->
   <div id="tab-entry" style="display:none">
     <div class="entry-header">
       <h2>👗 الموديلات والمخزون</h2>
@@ -114,10 +124,12 @@
     <div class="entry-body" id="modelList"></div>
   </div>
 
+  <!-- تبويب الرسائل -->
   <div id="tab-msg" style="display:none">
     <div id="msgList" style="padding:14px"></div>
   </div>
 
+  <!-- تبويب المستخدمون -->
   <div id="tab-users" style="display:none">
     <div class="entry-header">
       <h2>👥 إدارة المستخدمين</h2>
@@ -126,6 +138,7 @@
     <div class="entry-body" id="usersTable"></div>
   </div>
 
+  <!-- تبويب المقاسات -->
   <div id="tab-sizes" style="display:none">
     <div class="entry-header">
       <h2>📐 إدارة المقاسات</h2>
@@ -134,6 +147,7 @@
     <div class="entry-body" id="sizesTable"></div>
   </div>
 
+  <!-- تبويب الإعدادات -->
   <div id="tab-settings" style="display:none">
     <div class="entry-body" style="padding:14px">
       <div class="model-card">
@@ -152,6 +166,7 @@
   </div>
 </div>
 
+<!-- نافذة الموديل -->
 <dialog id="modelDlg">
   <div class="dlg-body">
     <h3 id="mdlTitle">موديل جديد</h3>
@@ -184,39 +199,42 @@
   </div>
 </dialog>
 
+<!-- نافذة المستخدم (الجديدة) -->
 <dialog id="userModal">
   <div class="dlg-body">
     <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
-    <input type="hidden" id="userId">
-    <div class="form-group"><label>الاسم *</label><input id="userName" placeholder="اسم المستخدم"></div>
-    <div class="form-group"><label>البريد الإلكتروني *</label><input id="userEmail" type="email" placeholder="email@example.com"></div>
-    <div class="form-group"><label>الهاتف</label><input id="userPhone" placeholder="01xxxxxxxxx"></div>
-    <div class="form-group"><label>كلمة المرور *</label><input id="userPassword" type="password" placeholder="كلمة المرور"></div>
-    <div class="form-group"><label>الدور</label>
-      <select id="userRole">
-        <option value="super_admin">مدير عام</option>
-        <option value="admin">أدمن</option>
-        <option value="editor" selected>محرر</option>
-        <option value="viewer">مشاهد</option>
-        <option value="customer">عميل</option>
-      </select>
-    </div>
-    <div class="form-group"><label>الصلاحيات</label>
-      <div class="perm-grid">
-        <label class="perm-item"><input type="checkbox" id="perm_can_manage_users"> إدارة المستخدمين</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_manage_products"> إدارة الموديلات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_manage_reservations"> إدارة الحجوزات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_send_notifications"> إرسال الإشعارات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_view_reports"> عرض التقارير</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_delete_data"> حذف البيانات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_upload_images"> رفع الصور</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_view_catalog" checked> عرض الكتالوج</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_place_orders" checked> تقديم طلبات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_view_own_orders" checked> رؤية الطلبات</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_edit_profile" checked> تعديل الملف</label>
-        <label class="perm-item"><input type="checkbox" id="perm_can_receive_notifications" checked> استقبال إشعارات</label>
+    <form id="userForm" onsubmit="event.preventDefault();saveUser();">
+      <input type="hidden" id="userId">
+      <div class="form-group"><label>الاسم *</label><input id="userName" placeholder="اسم المستخدم" required></div>
+      <div class="form-group"><label>البريد الإلكتروني *</label><input id="userEmail" type="email" placeholder="email@example.com" required></div>
+      <div class="form-group"><label>الهاتف</label><input id="userPhone" placeholder="01xxxxxxxxx"></div>
+      <div class="form-group"><label>كلمة المرور *</label><input id="userPassword" type="password" placeholder="كلمة المرور" required></div>
+      <div class="form-group"><label>الدور</label>
+        <select id="userRole">
+          <option value="super_admin">مدير عام</option>
+          <option value="admin">أدمن</option>
+          <option value="editor" selected>محرر</option>
+          <option value="viewer">مشاهد</option>
+          <option value="customer">عميل</option>
+        </select>
       </div>
-    </div>
+      <div class="form-group"><label>الصلاحيات</label>
+        <div class="perm-grid">
+          <label class="perm-item"><input type="checkbox" id="perm_can_manage_users"> إدارة المستخدمين</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_manage_products"> إدارة الموديلات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_manage_reservations"> إدارة الحجوزات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_send_notifications"> إرسال الإشعارات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_view_reports"> عرض التقارير</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_delete_data"> حذف البيانات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_upload_images"> رفع الصور</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_view_catalog" checked> عرض الكتالوج</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_place_orders" checked> تقديم طلبات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_view_own_orders" checked> رؤية الطلبات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_edit_profile" checked> تعديل الملف</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_receive_notifications" checked> استقبال إشعارات</label>
+        </div>
+      </div>
+    </form>
   </div>
   <div class="dlg-footer">
     <button class="btn-cancel-entry" onclick="document.getElementById('userModal').close()">إلغاء</button>
@@ -224,12 +242,15 @@
   </div>
 </dialog>
 
+<!-- نافذة المقاس -->
 <dialog id="sizeModal">
   <div class="dlg-body">
     <h3 id="sizeModalTitle">إضافة مقاس</h3>
-    <input type="hidden" id="sizeId">
-    <div class="form-group"><label>اسم المقاس *</label><input id="sizeName" placeholder="مثلاً: مقاس واحد، مقاس 2..."></div>
-    <div class="form-group"><label>ترتيب العرض</label><input id="sizeOrder" type="number" value="0" min="0"></div>
+    <form id="sizeForm" onsubmit="event.preventDefault();saveSize();">
+      <input type="hidden" id="sizeId">
+      <div class="form-group"><label>اسم المقاس *</label><input id="sizeName" placeholder="مثلاً: مقاس واحد، مقاس 2..." required></div>
+      <div class="form-group"><label>ترتيب العرض</label><input id="sizeOrder" type="number" value="0" min="0"></div>
+    </form>
   </div>
   <div class="dlg-footer">
     <button class="btn-cancel-entry" onclick="document.getElementById('sizeModal').close()">إلغاء</button>
@@ -237,6 +258,7 @@
   </div>
 </dialog>
 
+<!-- ترتيب التحميل -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
