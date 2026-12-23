@@ -62,7 +62,7 @@
 
 <div id="pg-admin" class="page">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
-    <div><h2>📊 لوحة الأدمن</h2><p id="admDate"></p></div>
+    <div><h2>📊 لوحة التحكم</h2><p id="admDate"></p></div>
     <div style="display:flex;gap:8px;align-items:center">
       <span id="admUserName" style="font-size:11px;opacity:.8"></span>
       <div class="notif-wrap">
@@ -76,10 +76,10 @@
   </div>
 
   <div class="admin-tabs">
-    <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الحجوزات <span id="badgeNew" class="tab-badge"></span></button>
+    <button class="admin-tab active" data-tab="res" onclick="setTab('res')">📋 الطلبات <span id="badgeNew" class="tab-badge"></span></button>
     <button class="admin-tab" data-tab="entry" onclick="setTab('entry')">👗 الموديلات</button>
+    <button class="admin-tab" data-tab="users" onclick="setTab('users')">👥 العملاء</button>
     <button class="admin-tab" data-tab="msg" onclick="setTab('msg')">💬 الرسائل</button>
-    <button class="admin-tab" data-tab="users" onclick="setTab('users')">👥 المستخدمون</button>
     <button class="admin-tab" data-tab="sizes" onclick="setTab('sizes')">📐 المقاسات</button>
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
@@ -104,12 +104,12 @@
     <div class="entry-body" id="modelList"></div>
   </div>
 
-  <div id="tab-msg" style="display:none"><div id="msgList" style="padding:14px"></div></div>
-
   <div id="tab-users" style="display:none">
-    <div class="entry-header"><h2>👥 إدارة المستخدمين</h2><button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button></div>
+    <div class="entry-header"><h2>👥 إدارة العملاء والمستخدمين</h2><button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button></div>
     <div class="entry-body" id="usersTable"></div>
   </div>
+
+  <div id="tab-msg" style="display:none"><div id="msgList" style="padding:14px"></div></div>
 
   <div id="tab-sizes" style="display:none">
     <div class="entry-header"><h2>📐 المقاسات</h2><button class="btn-add-model" onclick="openSizeForm()">➕ مقاس جديد</button></div>
@@ -153,20 +153,20 @@
 
 <dialog id="userModal">
   <div class="dlg-body">
-    <h3 id="userModalTitle">إضافة مستخدم</h3>
+    <h3 id="userModalTitle">إضافة مستخدم / عميل</h3>
     <form id="userForm" onsubmit="event.preventDefault();saveUser();">
       <input type="hidden" id="userId">
       <div class="form-group"><label>الاسم *</label><input id="userName" required></div>
       <div class="form-group"><label>البريد *</label><input id="userEmail" type="email" required></div>
-      <div class="form-group"><label>الهاتف</label><input id="userPhone"></div>
+      <div class="form-group"><label>الهاتف (مهم للطلبات)</label><input id="userPhone" placeholder="01xxxxxxxx" required></div>
       <div class="form-group"><label>كلمة المرور *</label><input id="userPassword" type="password" required></div>
-      <div class="form-group"><label>الدور</label>
+      <div class="form-group"><label>الدور (اختر "عميل" للعملاء)</label>
         <select id="userRole">
           <option value="super_admin">مدير عام</option>
           <option value="admin">أدمن</option>
-          <option value="editor" selected>محرر</option>
+          <option value="editor">محرر</option>
           <option value="viewer">مشاهد</option>
-          <option value="customer">عميل</option>
+          <option value="customer" selected>عميل</option>
         </select>
       </div>
       <div class="form-group"><label>الصلاحيات</label>
@@ -264,7 +264,7 @@ async function loadData() {
 
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-  ['res','entry','msg','users','sizes','settings'].forEach(x => {
+  ['res','entry','users','msg','sizes','settings'].forEach(x => {
     const el = document.getElementById('tab-' + x);
     if (el) el.style.display = x === t ? 'block' : 'none';
   });
@@ -284,8 +284,6 @@ document.addEventListener('click', function(e) {
   if (dd && dd.classList.contains('show') && wrap && !wrap.contains(e.target)) dd.classList.remove('show');
 });
 
-function reservedQty(pid, cn, sz) { return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0); }
-
 window.setResFilter = function(f) { resFilter = f; document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x.dataset.f === f)); renderRes(); };
 
 function renderRes() {
@@ -298,27 +296,27 @@ function renderRes() {
   const sm = { draft:['مسودة','draft'], pending:['انتظار','pending'], client_edit:['تعديل مطلوب','client_edit'], confirmed:['مؤكد ✓','confirmed'], cancelled:['ملغى ✗','cancelled'] };
   document.getElementById('resList').innerHTML = list.length ? list.map(r => {
     const st = sm[r.status] || ['—',''];
-    return `<div class="booking-card"><div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div><span class="status-badge ${st[1]}">${st[0]}</span></div><div class="booking-details"><div><b>المنتج:</b> ${esc(r.product_name)} — ${esc(r.color_name)}</div><div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div></div>${r.notes?`<div class="booking-msg">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="rp-${r.id}" placeholder="ملاحظة...">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','بخصوص #RES-${r.id}')">📱</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">💾</button>${r.status!=='confirmed'?`<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓</button>`:''}${r.status!=='cancelled'?`<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗</button>`:''}</div></div>`;
-  }).join('') : '<div class="empty">لا حجوزات</div>';
+    return `<div class="booking-card"><div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div><span class="status-badge ${st[1]}">${st[0]}</span></div><div class="booking-details"><div><b>المنتج:</b> ${esc(r.product_name)} — ${esc(r.color_name)}</div><div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div></div>${r.notes?`<div class="booking-msg">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="rp-${r.id}" placeholder="اكتب ملاحظة ستظهر للعميل...">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً بخصوص طلب #REQ-${r.id}')">📱</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">💾 حفظ الملاحظة</button>${r.status!=='confirmed'?`<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓ قبول</button>`:''}${r.status!=='cancelled'?`<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗ رفض</button>`:''}</div></div>`;
+  }).join('') : '<div class="empty">لا توجد حجوزات</div>';
 }
 
 window.setStatus = async function(id, s) {
-  if (!confirm('تغيير الحالة؟')) return;
+  if (!confirm('تغيير حالة الطلب؟')) return;
   await window.sb.from('reservations').update({ status: s, updated_at: new Date().toISOString() }).eq('id', id);
   const r = RES.find(x => x.id === id); if (r) r.status = s;
-  renderRes(); toast('تم ✔');
+  renderRes(); toast('تم تحديث الحالة ✔');
 };
 
 window.saveAdminNotes = async function(id) {
   const txt = document.getElementById('rp-' + id).value.trim();
-  await window.sb.from('reservations').update({ admin_notes: txt }).eq('id', id);
+  await window.sb.from('reservations').update({ admin_notes: txt, updated_at: new Date().toISOString() }).eq('id', id);
   const r = RES.find(x => x.id === id); if (r) r.admin_notes = txt;
-  renderRes(); toast('تم ✔');
+  renderRes(); toast('تم حفظ الملاحظة وسيظهر إشعار للعميل ✔');
 };
 
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
-  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `<div class="booking-card"><div class="booking-name">${esc(r.customer_name)}</div>${r.notes?`<div class="booking-msg">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="mr-${r.id}">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً')">📱</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓</button></div></div>`).join('') : '<div class="empty">لا رسائل</div>';
+  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `<div class="booking-card"><div class="booking-name">${esc(r.customer_name)} <span style="font-size:10px;color:var(--mut)">+20${esc(r.customer_phone)}</span></div>${r.notes?`<div class="booking-msg">💬 العميل: ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5">📩 الإدارة: ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="mr-${r.id}">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً')">📱 واتساب</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓ حفظ</button></div></div>`).join('') : '<div class="empty">لا توجد رسائل</div>';
 }
 
 window.exportBackup = async function() {
@@ -330,6 +328,5 @@ window.exportBackup = async function() {
   toast('تم التصدير ✔');
 };
 </script>
-
 </body>
 </html>
