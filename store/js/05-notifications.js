@@ -237,3 +237,59 @@ window.notifyEvent = async function(eventType, details) {
 };
 
 console.log('✅ 05-notifications.js loaded');
+
+// إرسال إشعار لعميل محدد (من الأدمن)
+window.sendNotifToUser = async function(userId, title, message, type = 'info') {
+  if (!window.sb) return { success: false, message: 'Supabase غير متصل' };
+
+  try {
+    const { error } = await window.sb.from('notifications').insert([{
+      user_id: userId,
+      title,
+      message,
+      type
+    }]);
+
+    if (error) throw error;
+    toast('تم إرسال الإشعار ✔');
+    return { success: true };
+  } catch (err) {
+    console.error('❌ sendNotifToUser error:', err);
+    return { success: false, message: err.message };
+  }
+};
+
+// إرسال إشعار جماعي لكل العملاء
+window.sendBulkNotification = async function(title, message, type = 'info') {
+  if (!window.sb) return { success: false };
+
+  try {
+    // جلب كل العملاء
+    const { data: customers, error } = await window.sb
+      .from('store_users')
+      .select('id')
+      .eq('role', 'customer')
+      .eq('active', true);
+
+    if (error) throw error;
+
+    // إرسال إشعار لكل عميل
+    const notifs = (customers || []).map(c => ({
+      user_id: c.id,
+      title,
+      message,
+      type
+    }));
+
+    if (notifs.length) {
+      const { error: insertError } = await window.sb.from('notifications').insert(notifs);
+      if (insertError) throw insertError;
+    }
+
+    toast(`تم إرسال الإشعار لـ ${notifs.length} عميل ✔`);
+    return { success: true, count: notifs.length };
+  } catch (err) {
+    console.error('❌ sendBulkNotification error:', err);
+    return { success: false, message: err.message };
+  }
+};
