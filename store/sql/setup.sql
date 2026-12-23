@@ -1,17 +1,8 @@
 -- ============================================================
--- setup.sql — تهيئة قاعدة بيانات Miss Egypt Store
--- نفّذ هذا السكربت مرة واحدة في Supabase SQL Editor
+-- setup.sql — تهيئة قاعدة بيانات Miss Egypt Store (v3 - نهائي)
 -- ============================================================
 
--- 1. تفعيل Realtime للجداول
-alter publication supabase_realtime add table products;
-alter publication supabase_realtime add table reservations;
-alter publication supabase_realtime add table invoices;
-alter publication supabase_realtime add table store_users;
-alter publication supabase_realtime add table notifications;
-alter publication supabase_realtime add table sizes;
-
--- 2. جدول المقاسات
+-- 1. جدول المقاسات
 create table if not exists sizes (
   id uuid primary key default gen_random_uuid(),
   name text unique not null,
@@ -20,21 +11,20 @@ create table if not exists sizes (
   created_at timestamptz default now()
 );
 
--- مقاسات افتراضية
 insert into sizes (name, display_order) values
   ('مقاس واحد', 1),
   ('مقاس 2', 2),
   ('مقاس سايز', 3)
 on conflict (name) do nothing;
 
--- 3. جدول المنتجات (تعديل — إضافة حقول جديدة)
+-- 2. جدول المنتجات
 alter table products add column if not exists price_user numeric;
 alter table products add column if not exists price_telegram numeric;
 alter table products add column if not exists telegram_flag boolean default false;
 alter table products add column if not exists telegram_note text;
 alter table products add column if not exists updated_at timestamptz default now();
 
--- 4. جدول الحجوزات (تعديل — إضافة حالات وحقول)
+-- 3. جدول الحجوزات
 alter table reservations add column if not exists status text default 'draft';
 alter table reservations add column if not exists admin_notes text;
 alter table reservations add column if not exists price_type text default 'user';
@@ -42,11 +32,11 @@ alter table reservations add column if not exists final_price numeric;
 alter table reservations add column if not exists revision_count int default 0;
 alter table reservations add column if not exists updated_at timestamptz default now();
 
--- 5. جدول الفواتير
+-- 4. جدول الفواتير
 create table if not exists invoices (
   id uuid primary key default gen_random_uuid(),
   invoice_number text unique,
-  reservation_id uuid references reservations(id) on delete set null,
+  reservation_id bigint references reservations(id) on delete set null,
   customer_name text,
   customer_phone text,
   items jsonb default '[]',
@@ -60,7 +50,7 @@ create table if not exists invoices (
   paid_at timestamptz
 );
 
--- 6. جدول المستخدمين
+-- 5. جدول المستخدمين
 create table if not exists store_users (
   id uuid primary key default gen_random_uuid(),
   name text not null,
@@ -74,7 +64,6 @@ create table if not exists store_users (
   created_at timestamptz default now()
 );
 
--- المستخدم الافتراضي (admin123 مشفرة بـ SHA-256)
 insert into store_users (name, email, password_hash, role, permissions)
 values (
   'Admin',
@@ -85,7 +74,7 @@ values (
 )
 on conflict (email) do nothing;
 
--- 7. جدول الإشعارات
+-- 6. جدول الإشعارات
 create table if not exists notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid,
@@ -96,18 +85,26 @@ create table if not exists notifications (
   created_at timestamptz default now()
 );
 
--- 8. جدول سجل العمليات
+-- 7. جدول سجل العمليات (target_id text لاستيعاب uuid و bigint)
 create table if not exists audit_log (
   id uuid primary key default gen_random_uuid(),
   user_id uuid,
   action text,
   target_type text,
-  target_id uuid,
+  target_id text,
   details jsonb,
   created_at timestamptz default now()
 );
 
--- 9. منح الصلاحيات لـ anon
+-- 8. تفعيل Realtime
+alter publication supabase_realtime add table products;
+alter publication supabase_realtime add table reservations;
+alter publication supabase_realtime add table invoices;
+alter publication supabase_realtime add table store_users;
+alter publication supabase_realtime add table notifications;
+alter publication supabase_realtime add table sizes;
+
+-- 9. منح الصلاحيات
 grant usage on schema public to anon;
 grant all on all tables in schema public to anon;
 grant all on all sequences in schema public to anon;
@@ -121,49 +118,42 @@ alter table notifications enable row level security;
 alter table audit_log enable row level security;
 alter table sizes enable row level security;
 
--- products: قراءة عامة، كتابة للأدمن
 drop policy if exists "public read products" on products;
 create policy "public read products" on products for select to anon using (active = true);
 drop policy if exists "admin write products" on products;
 create policy "admin write products" on products for all to anon using (true) with check (true);
 
--- reservations: قراءة عامة، كتابة عامة
 drop policy if exists "public read reservations" on reservations;
 create policy "public read reservations" on reservations for select to anon using (true);
 drop policy if exists "public write reservations" on reservations;
 create policy "public write reservations" on reservations for all to anon using (true) with check (true);
 
--- invoices: قراءة عامة، كتابة للأدمن
 drop policy if exists "public read invoices" on invoices;
 create policy "public read invoices" on invoices for select to anon using (true);
 drop policy if exists "admin write invoices" on invoices;
 create policy "admin write invoices" on invoices for all to anon using (true) with check (true);
 
--- store_users: قراءة للأدمن فقط
 drop policy if exists "admin read users" on store_users;
 create policy "admin read users" on store_users for select to anon using (true);
 drop policy if exists "admin write users" on store_users;
 create policy "admin write users" on store_users for all to anon using (true) with check (true);
 
--- notifications: كل مستخدم يرى إشعاراته
 drop policy if exists "users read own notifications" on notifications;
 create policy "users read own notifications" on notifications for select to anon using (true);
 drop policy if exists "admin write notifications" on notifications;
 create policy "admin write notifications" on notifications for all to anon using (true) with check (true);
 
--- audit_log: قراءة للأدمن
 drop policy if exists "admin read audit" on audit_log;
 create policy "admin read audit" on audit_log for select to anon using (true);
 drop policy if exists "admin write audit" on audit_log;
 create policy "admin write audit" on audit_log for all to anon using (true) with check (true);
 
--- sizes: قراءة عامة، كتابة للأدمن
 drop policy if exists "public read sizes" on sizes;
 create policy "public read sizes" on sizes for select to anon using (active = true);
 drop policy if exists "admin write sizes" on sizes;
 create policy "admin write sizes" on sizes for all to anon using (true) with check (true);
 
--- 11. Buckets للتخزين
+-- 11. Buckets
 insert into storage.buckets (id, name, public) values
   ('catalog', 'catalog', true),
   ('backups', 'backups', true)
@@ -183,7 +173,7 @@ create policy "backups public read" on storage.objects for select to anon using 
 drop policy if exists "backups anon upload" on storage.objects;
 create policy "backups anon upload" on storage.objects for insert to anon with check (bucket_id = 'backups');
 
--- 12. دالة توليد رقم الفاتورة تلقائياً
+-- 12. دالة توليد رقم الفاتورة
 create or replace function generate_invoice_number()
 returns trigger as $$
 declare
@@ -208,4 +198,4 @@ create trigger invoice_number_trigger
   execute function generate_invoice_number();
 
 -- ✅ تم
-select '✅ setup.sql executed successfully' as result;
+select '✅ setup.sql v3 executed successfully' as result;
