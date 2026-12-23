@@ -10,20 +10,19 @@
 <style>
 .notif-wrap{position:relative}
 .notif-btn{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:17px;width:34px;height:34px;border-radius:50%;cursor:pointer;position:relative}
-.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #0f172a}
+.notif-badge{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:9px;font-weight:800;min-width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .notif-dropdown{position:absolute;top:44px;left:0;background:#fff;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.2);width:320px;max-height:400px;overflow-y:auto;display:none;z-index:100;border:1px solid var(--line)}
 .notif-dropdown.show{display:block}
-.notif-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
-.notif-header button{background:none;border:0;color:var(--burg);font-size:11px;font-weight:700;cursor:pointer}
+.notif-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;font-weight:800}
+.notif-header button{background:none;border:0;color:var(--burg);font-size:11px;cursor:pointer}
 .notif-item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
 .notif-item.unread{background:#f0f9ff}
-.notif-item.read{opacity:.7}
 .notif-empty{text-align:center;padding:30px;color:var(--mut);font-size:12px}
-.users-table,.sizes-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
-.users-table th,.sizes-table th{background:var(--bg);padding:8px;border:1px solid var(--line);font-weight:700;text-align:right}
-.users-table td,.sizes-table td{padding:7px;border:1px solid var(--line)}
-.users-table .actions,.sizes-table .actions{display:flex;gap:4px}
-.users-table .actions button,.sizes-table .actions button{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:11px}
+.users-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
+.users-table th,.users-table td{padding:7px;border:1px solid var(--line);text-align:right}
+.users-table th{background:var(--bg);font-weight:700}
+.users-table .actions{display:flex;gap:4px}
+.users-table button{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:11px}
 .role-badge{padding:2px 8px;border-radius:8px;font-size:10px;font-weight:700}
 .role-badge.role-super_admin{background:#fef3c7;color:#92400e}
 .role-badge.role-admin{background:#dbeafe;color:#1e40af}
@@ -36,10 +35,6 @@
 .perm-item{display:flex;align-items:center;gap:6px;font-size:11px}
 .perm-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--burg)}
 .admin-tab .tab-badge{background:var(--red);color:#fff;font-size:9px;padding:1px 5px;border-radius:7px;margin-right:4px}
-.price-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.price-main{font-size:20px;font-weight:900;color:var(--grn)}
-.price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
-.price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
 .login-box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center}
 .login-box h2{color:var(--burg);margin-bottom:16px}
 .login-box input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center}
@@ -52,7 +47,6 @@
 
 <div id="toasts"></div>
 
-<!-- صفحة تسجيل الدخول -->
 <div id="pg-login" class="page active">
   <div class="login-wrap">
     <div class="login-box">
@@ -66,24 +60,15 @@
   </div>
 </div>
 
-<!-- لوحة التحكم -->
 <div id="pg-admin" class="page">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
-    <div>
-      <h2>📊 لوحة تحكم الأدمن</h2>
-      <p id="admDate"></p>
-    </div>
+    <div><h2>📊 لوحة الأدمن</h2><p id="admDate"></p></div>
     <div style="display:flex;gap:8px;align-items:center">
       <span id="admUserName" style="font-size:11px;opacity:.8"></span>
       <div class="notif-wrap">
-        <button class="notif-btn" onclick="toggleNotifDropdown()">🔔
-          <span id="notifBadge" class="notif-badge" style="display:none"></span>
-        </button>
+        <button class="notif-btn" onclick="toggleNotifDropdown()">🔔<span id="notifBadge" class="notif-badge" style="display:none"></span></button>
         <div id="notifDropdown" class="notif-dropdown">
-          <div class="notif-header">
-            <span>🔔 الإشعارات</span>
-            <button onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button>
-          </div>
+          <div class="notif-header"><span>🔔 الإشعارات</span><button onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button></div>
           <div id="notifList"><div class="notif-empty">لا توجد إشعارات</div></div>
         </div>
       </div>
@@ -99,7 +84,6 @@
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
 
-  <!-- تبويب الحجوزات -->
   <div id="tab-res">
     <div class="stats-row">
       <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
@@ -115,46 +99,28 @@
     <div id="resList" style="padding:0 14px"></div>
   </div>
 
-  <!-- تبويب الموديلات -->
   <div id="tab-entry" style="display:none">
-    <div class="entry-header">
-      <h2>👗 الموديلات والمخزون</h2>
-      <button class="btn-add-model" onclick="openModelForm()">➕ موديل جديد</button>
-    </div>
+    <div class="entry-header"><h2>👗 الموديلات</h2><button class="btn-add-model" onclick="openModelForm()">➕ موديل جديد</button></div>
     <div class="entry-body" id="modelList"></div>
   </div>
 
-  <!-- تبويب الرسائل -->
-  <div id="tab-msg" style="display:none">
-    <div id="msgList" style="padding:14px"></div>
-  </div>
+  <div id="tab-msg" style="display:none"><div id="msgList" style="padding:14px"></div></div>
 
-  <!-- تبويب المستخدمون -->
   <div id="tab-users" style="display:none">
-    <div class="entry-header">
-      <h2>👥 إدارة المستخدمين</h2>
-      <button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button>
-    </div>
+    <div class="entry-header"><h2>👥 إدارة المستخدمين</h2><button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button></div>
     <div class="entry-body" id="usersTable"></div>
   </div>
 
-  <!-- تبويب المقاسات -->
   <div id="tab-sizes" style="display:none">
-    <div class="entry-header">
-      <h2>📐 إدارة المقاسات</h2>
-      <button class="btn-add-model" onclick="openSizeForm()">➕ مقاس جديد</button>
-    </div>
+    <div class="entry-header"><h2>📐 المقاسات</h2><button class="btn-add-model" onclick="openSizeForm()">➕ مقاس جديد</button></div>
     <div class="entry-body" id="sizesTable"></div>
   </div>
 
-  <!-- تبويب الإعدادات -->
   <div id="tab-settings" style="display:none">
     <div class="entry-body" style="padding:14px">
       <div class="model-card">
         <h3 style="color:var(--burg);margin-bottom:12px">💾 النسخ الاحتياطي</h3>
         <button class="btn-save" style="background:var(--blu)" onclick="exportBackup()">📥 تصدير JSON</button>
-        <button class="btn-save" style="background:var(--yel);color:#000;margin-top:8px" onclick="document.getElementById('importFile').click()">📤 استيراد JSON</button>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
       </div>
     </div>
   </div>
@@ -166,32 +132,18 @@
   </div>
 </div>
 
-<!-- نافذة الموديل -->
 <dialog id="modelDlg">
   <div class="dlg-body">
     <h3 id="mdlTitle">موديل جديد</h3>
     <div id="saveDebug" style="background:#fef3c7;color:#92400e;padding:10px;border-radius:8px;font-size:11px;margin-bottom:12px;display:none"></div>
     <div class="form-group"><label>اسم الموديل *</label><input id="mName"></div>
-    <div class="form-group"><label>💰 السعر الأساسي (ج) *</label><input id="mPrice" type="number"></div>
-    <div class="form-group"><label>🏷️ سعر المستخدم بعد الخصم</label><input id="mPriceUser" type="number" placeholder="اختياري"></div>
-    <div class="form-group"><label>📱 سعر التليجرام (مرجعي)</label>
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="mPriceTelegram" type="number" placeholder="اختياري" style="flex:1">
-        <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="mTelegramFlag"> إظهار علامة "مرجعي"</label>
-      </div>
-    </div>
-    <div class="form-group"><label>📝 نص العلامة</label><input id="mTelegramNote" placeholder="سعر تليجرام — مرجعي فقط"></div>
+    <div class="form-group"><label>💰 السعر *</label><input id="mPrice" type="number"></div>
+    <div class="form-group"><label>🏷️ سعر المستخدم</label><input id="mPriceUser" type="number"></div>
+    <div class="form-group"><label>📱 سعر التليجرام</label><input id="mPriceTelegram" type="number"></div>
     <div class="form-group"><label>التصنيف</label><select id="mCat"></select></div>
     <div class="form-group"><label>الوصف</label><textarea id="mDesc"></textarea></div>
-    <div class="form-group"><label>📷 الصورة الرئيسية</label>
-      <input type="file" id="mMainImg" accept="image/*">
-      <img id="mMainPrev" class="img-prev">
-    </div>
-    <div class="colors-editor">
-      <h4>🎨 الألوان (صورة + مخزون لكل مقاس)</h4>
-      <div id="colorRows"></div>
-      <button class="btn-add-color" onclick="addColorRow()">➕ إضافة لون</button>
-    </div>
+    <div class="form-group"><label>📷 الصورة</label><input type="file" id="mMainImg" accept="image/*"><img id="mMainPrev" class="img-prev"></div>
+    <div class="colors-editor"><h4>🎨 الألوان</h4><div id="colorRows"></div><button class="btn-add-color" onclick="addColorRow()">➕ لون</button></div>
   </div>
   <div class="dlg-footer">
     <button class="btn-cancel-entry" onclick="closeModelDlg()">إلغاء</button>
@@ -199,16 +151,15 @@
   </div>
 </dialog>
 
-<!-- نافذة المستخدم (الجديدة) -->
 <dialog id="userModal">
   <div class="dlg-body">
-    <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
+    <h3 id="userModalTitle">إضافة مستخدم</h3>
     <form id="userForm" onsubmit="event.preventDefault();saveUser();">
       <input type="hidden" id="userId">
-      <div class="form-group"><label>الاسم *</label><input id="userName" placeholder="اسم المستخدم" required></div>
-      <div class="form-group"><label>البريد الإلكتروني *</label><input id="userEmail" type="email" placeholder="email@example.com" required></div>
-      <div class="form-group"><label>الهاتف</label><input id="userPhone" placeholder="01xxxxxxxxx"></div>
-      <div class="form-group"><label>كلمة المرور *</label><input id="userPassword" type="password" placeholder="كلمة المرور" required></div>
+      <div class="form-group"><label>الاسم *</label><input id="userName" required></div>
+      <div class="form-group"><label>البريد *</label><input id="userEmail" type="email" required></div>
+      <div class="form-group"><label>الهاتف</label><input id="userPhone"></div>
+      <div class="form-group"><label>كلمة المرور *</label><input id="userPassword" type="password" required></div>
       <div class="form-group"><label>الدور</label>
         <select id="userRole">
           <option value="super_admin">مدير عام</option>
@@ -223,10 +174,10 @@
           <label class="perm-item"><input type="checkbox" id="perm_can_manage_users"> إدارة المستخدمين</label>
           <label class="perm-item"><input type="checkbox" id="perm_can_manage_products"> إدارة الموديلات</label>
           <label class="perm-item"><input type="checkbox" id="perm_can_manage_reservations"> إدارة الحجوزات</label>
-          <label class="perm-item"><input type="checkbox" id="perm_can_send_notifications"> إرسال الإشعارات</label>
-          <label class="perm-item"><input type="checkbox" id="perm_can_view_reports"> عرض التقارير</label>
-          <label class="perm-item"><input type="checkbox" id="perm_can_delete_data"> حذف البيانات</label>
-          <label class="perm-item"><input type="checkbox" id="perm_can_upload_images"> رفع الصور</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_send_notifications"> إرسال إشعارات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_view_reports"> عرض تقارير</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_delete_data"> حذف بيانات</label>
+          <label class="perm-item"><input type="checkbox" id="perm_can_upload_images"> رفع صور</label>
           <label class="perm-item"><input type="checkbox" id="perm_can_view_catalog" checked> عرض الكتالوج</label>
           <label class="perm-item"><input type="checkbox" id="perm_can_place_orders" checked> تقديم طلبات</label>
           <label class="perm-item"><input type="checkbox" id="perm_can_view_own_orders" checked> رؤية الطلبات</label>
@@ -242,14 +193,13 @@
   </div>
 </dialog>
 
-<!-- نافذة المقاس -->
 <dialog id="sizeModal">
   <div class="dlg-body">
-    <h3 id="sizeModalTitle">إضافة مقاس</h3>
+    <h3>إضافة مقاس</h3>
     <form id="sizeForm" onsubmit="event.preventDefault();saveSize();">
       <input type="hidden" id="sizeId">
-      <div class="form-group"><label>اسم المقاس *</label><input id="sizeName" placeholder="مثلاً: مقاس واحد، مقاس 2..." required></div>
-      <div class="form-group"><label>ترتيب العرض</label><input id="sizeOrder" type="number" value="0" min="0"></div>
+      <div class="form-group"><label>اسم المقاس *</label><input id="sizeName" required></div>
+      <div class="form-group"><label>الترتيب</label><input id="sizeOrder" type="number" value="0"></div>
     </form>
   </div>
   <div class="dlg-footer">
@@ -258,7 +208,6 @@
   </div>
 </dialog>
 
-<!-- ترتيب التحميل -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
@@ -298,15 +247,9 @@ window.addEventListener('load', async function() {
 window.doLogin = function() {
   const pass = document.getElementById('admPass').value;
   const errBox = document.getElementById('loginError');
-  if (pass !== CFG.ADMIN_PASS) {
-    errBox.textContent = '❌ كلمة المرور خاطئة';
-    errBox.style.display = 'block';
-    return;
-  }
-  quickLogin();
-  location.reload();
+  if (pass !== CFG.ADMIN_PASS) { errBox.textContent = '❌ كلمة المرور خاطئة'; errBox.style.display = 'block'; return; }
+  quickLogin(); location.reload();
 };
-
 window.doLogout = function() { logout(); };
 
 async function loadData() {
@@ -315,17 +258,13 @@ async function loadData() {
     await loadProducts();
     const { data: r } = await window.sb.from('reservations').select('*').order('created_at', { ascending: false });
     RES = r || [];
-    renderRes();
-    renderMsgs();
-  } catch (e) {
-    console.error('❌ Load error:', e);
-    toast('فشل تحميل البيانات', 'error');
-  }
+    renderRes(); renderMsgs();
+  } catch (e) { toast('فشل التحميل', 'error'); }
 }
 
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-  ['res', 'entry', 'msg', 'users', 'sizes', 'settings'].forEach(x => {
+  ['res','entry','msg','users','sizes','settings'].forEach(x => {
     const el = document.getElementById('tab-' + x);
     if (el) el.style.display = x === t ? 'block' : 'none';
   });
@@ -336,29 +275,18 @@ window.setTab = function(t) {
 window.toggleNotifDropdown = function() {
   const dd = document.getElementById('notifDropdown');
   dd.classList.toggle('show');
-  if (dd.classList.contains('show')) {
-    renderNotificationsList();
-    renderNotificationsBadge();
-  }
+  if (dd.classList.contains('show')) { renderNotificationsList(); renderNotificationsBadge(); }
 };
 
 document.addEventListener('click', function(e) {
   const dd = document.getElementById('notifDropdown');
   const wrap = document.querySelector('.notif-wrap');
-  if (dd && dd.classList.contains('show') && wrap && !wrap.contains(e.target)) {
-    dd.classList.remove('show');
-  }
+  if (dd && dd.classList.contains('show') && wrap && !wrap.contains(e.target)) dd.classList.remove('show');
 });
 
-function reservedQty(pid, cn, sz) {
-  return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0);
-}
+function reservedQty(pid, cn, sz) { return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0); }
 
-window.setResFilter = function(f) {
-  resFilter = f;
-  document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x.dataset.f === f));
-  renderRes();
-};
+window.setResFilter = function(f) { resFilter = f; document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x.dataset.f === f)); renderRes(); };
 
 function renderRes() {
   const list = RES.filter(r => resFilter === 'all' || r.status === resFilter);
@@ -367,102 +295,39 @@ function renderRes() {
   document.getElementById('stNo').textContent = RES.filter(r => r.status === 'cancelled').length;
   const newCount = RES.filter(r => r.status === 'pending').length;
   document.getElementById('badgeNew').textContent = newCount > 0 ? newCount : '';
-  const statusMap = { draft:['مسودة','draft'], pending:['بانتظار المراجعة','pending'], client_edit:['مطلوب تعديل','client_edit'], confirmed:['مؤكد ✓','confirmed'], cancelled:['ملغى ✗','cancelled'] };
+  const sm = { draft:['مسودة','draft'], pending:['انتظار','pending'], client_edit:['تعديل مطلوب','client_edit'], confirmed:['مؤكد ✓','confirmed'], cancelled:['ملغى ✗','cancelled'] };
   document.getElementById('resList').innerHTML = list.length ? list.map(r => {
-    const st = statusMap[r.status] || ['غير معروف',''];
-    return `<div class="booking-card">
-      <div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div><span class="status-badge ${st[1]}">${st[0]}</span></div>
-      <div class="booking-details"><div><b>المنتج:</b> ${esc(r.product_name)} — <b>${esc(r.color_name)}</b></div><div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div><div><b>التاريخ:</b> ${new Date(r.created_at).toLocaleString('ar-EG')}</div></div>
-      ${r.notes ? `<div class="booking-msg">💬 <b>رسالة العميل:</b> ${esc(r.notes)}</div>` : ''}
-      ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ملاحظة الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
-      <textarea class="reply-input" id="rp-${r.id}" placeholder="اكتبي ملاحظة للعميل...">${esc(r.admin_notes || '')}</textarea>
-      <div class="booking-actions">
-        <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','${esc(formatReservationText(r))}')">📱 واتساب</button>
-        <button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">💾 حفظ الملاحظة</button>
-        ${r.status !== 'confirmed' ? `<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓ تأكيد</button>` : ''}
-        ${r.status !== 'client_edit' && r.status !== 'cancelled' ? `<button style="background:var(--yel);color:#000" onclick="requestEdit(${r.id})">✏️ طلب تعديل</button>` : ''}
-        ${r.status !== 'cancelled' ? `<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗ إلغاء</button>` : ''}
-      </div></div>`;
-  }).join('') : '<div class="empty">لا توجد حجوزات</div>';
+    const st = sm[r.status] || ['—',''];
+    return `<div class="booking-card"><div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div><span class="status-badge ${st[1]}">${st[0]}</span></div><div class="booking-details"><div><b>المنتج:</b> ${esc(r.product_name)} — ${esc(r.color_name)}</div><div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div></div>${r.notes?`<div class="booking-msg">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="rp-${r.id}" placeholder="ملاحظة...">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','بخصوص #RES-${r.id}')">📱</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">💾</button>${r.status!=='confirmed'?`<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓</button>`:''}${r.status!=='cancelled'?`<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗</button>`:''}</div></div>`;
+  }).join('') : '<div class="empty">لا حجوزات</div>';
 }
 
 window.setStatus = async function(id, s) {
   if (!confirm('تغيير الحالة؟')) return;
-  const { error } = await window.sb.from('reservations').update({ status: s, updated_at: new Date().toISOString() }).eq('id', id);
-  if (error) return toast('فشل: ' + error.message, 'error');
-  const r = RES.find(x => x.id === id);
-  if (r) r.status = s;
-  renderRes();
-  toast('تم التحديث ✔');
-};
-
-window.requestEdit = async function(id) {
-  const notes = prompt('اكتبي ملاحظة للعميل:');
-  if (notes === null) return;
-  const { error } = await window.sb.from('reservations').update({ status:'client_edit', admin_notes:notes, revision_count:(RES.find(r=>r.id===id)?.revision_count||0)+1, updated_at:new Date().toISOString() }).eq('id', id);
-  if (error) return toast('فشل: ' + error.message, 'error');
-  const r = RES.find(x => x.id === id);
-  if (r) { r.status = 'client_edit'; r.admin_notes = notes; }
-  renderRes();
-  toast('تم إرسال طلب التعديل ✔');
+  await window.sb.from('reservations').update({ status: s, updated_at: new Date().toISOString() }).eq('id', id);
+  const r = RES.find(x => x.id === id); if (r) r.status = s;
+  renderRes(); toast('تم ✔');
 };
 
 window.saveAdminNotes = async function(id) {
   const txt = document.getElementById('rp-' + id).value.trim();
-  const { error } = await window.sb.from('reservations').update({ admin_notes: txt }).eq('id', id);
-  if (error) return toast('فشل: ' + error.message, 'error');
-  const r = RES.find(x => x.id === id);
-  if (r) r.admin_notes = txt;
-  renderRes();
-  toast('تم حفظ الملاحظة ✔');
+  await window.sb.from('reservations').update({ admin_notes: txt }).eq('id', id);
+  const r = RES.find(x => x.id === id); if (r) r.admin_notes = txt;
+  renderRes(); toast('تم ✔');
 };
 
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
-  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `
-    <div class="booking-card">
-      <div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)} · #RES-${r.id}</div></div></div>
-      ${r.notes ? `<div class="booking-msg">💬 <b>من العميل:</b> ${esc(r.notes)}</div>` : ''}
-      ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>رد الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
-      <textarea class="reply-input" id="mr-${r.id}" placeholder="رد جديد...">${esc(r.admin_notes || '')}</textarea>
-      <div class="booking-actions">
-        <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
-        <button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓ حفظ وإرسال</button>
-      </div></div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
+  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `<div class="booking-card"><div class="booking-name">${esc(r.customer_name)}</div>${r.notes?`<div class="booking-msg">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg" style="background:#fdf2f5">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input" id="mr-${r.id}">${esc(r.admin_notes||'')}</textarea><div class="booking-actions"><button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً')">📱</button><button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓</button></div></div>`).join('') : '<div class="empty">لا رسائل</div>';
 }
 
 window.exportBackup = async function() {
   if (!window.sb) return;
-  try {
-    const [p, r, u] = await Promise.all([
-      window.sb.from('products').select('*'),
-      window.sb.from('reservations').select('*'),
-      window.sb.from('store_users').select('*')
-    ]);
-    const backup = { export_date: new Date().toISOString(), products: p.data || [], reservations: r.data || [], users: u.data || [] };
-    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'miss-egypt-backup-' + Date.now() + '.json';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast('تم تصدير النسخة الاحتياطية ✔');
-  } catch (e) { toast('فشل التصدير: ' + e.message, 'error'); }
-};
-
-window.importBackup = async function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!confirm('استيراد نسخة احتياطية؟')) return;
-  try {
-    const text = await file.text();
-    const data = JSON.parse(text);
-    if (data.products) {
-      for (const p of data.products) await window.sb.from('products').upsert([p], { onConflict: 'id' });
-    }
-    toast('تم الاستيراد ✔');
-    loadData();
-  } catch (e) { toast('فشل الاستيراد: ' + e.message, 'error'); }
+  const [p, r, u] = await Promise.all([window.sb.from('products').select('*'), window.sb.from('reservations').select('*'), window.sb.from('store_users').select('*')]);
+  const backup = { export_date: new Date().toISOString(), products: p.data||[], reservations: r.data||[], users: u.data||[] };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'backup-' + Date.now() + '.json'; a.click();
+  toast('تم التصدير ✔');
 };
 </script>
 
