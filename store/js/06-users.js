@@ -284,3 +284,189 @@ window.editUser = function(userId) {
 };
 
 console.log('✅ 06-users.js loaded');
+
+// ===== تحميل العملاء فقط =====
+window.loadCustomers = async function() {
+  if (!window.sb) return [];
+  try {
+    const { data, error } = await window.sb
+      .from('store_users')
+      .select('*')
+      .eq('role', 'customer')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.error('❌ loadCustomers error:', err);
+    return [];
+  }
+};
+
+// ===== عرض جدول العملاء =====
+window.renderCustomersTable = async function() {
+  const container = document.getElementById('customersTable');
+  if (!container) return;
+
+  const customers = await loadCustomers();
+
+  // تحديث العداد
+  const badge = document.getElementById('custCount');
+  if (badge) badge.textContent = customers.length > 0 ? customers.length : '';
+
+  if (!customers.length) {
+    container.innerHTML = '<div class="empty">لا يوجد عملاء بعد</div>';
+    return;
+  }
+
+  container.innerHTML = `
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>البريد</th>
+          <th>الهاتف</th>
+          <th>الحالة</th>
+          <th>التسجيل</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${customers.map(u => `
+          <tr>
+            <td><b>${esc(u.name)}</b></td>
+            <td>${esc(u.email || '—')}</td>
+            <td>${esc(u.phone || '—')}</td>
+            <td>
+              <span class="status-badge ${u.active ? 'active' : 'inactive'}">
+                ${u.active ? 'نشط' : 'معطل'}
+              </span>
+            </td>
+            <td>${timeAgo(u.created_at)}</td>
+            <td class="actions">
+              <button onclick="openNotifModal('${u.id}', '${esc(u.name)}')" title="إرسال إشعار">🔔</button>
+              <button onclick="toggleCustomerActive('${u.id}', ${!u.active})" title="${u.active ? 'تعطيل' : 'تفعيل'}">
+                ${u.active ? '🔒' : '🔓'}
+              </button>
+              <button onclick="editCustomerPerms('${u.id}')" title="الصلاحيات">⚙️</button>
+              <button onclick="deleteCustomer('${u.id}')" title="حذف">🗑️</button>
+            </td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+};
+
+// ===== تفعيل/تعطيل عميل =====
+window.toggleCustomerActive = async function(userId, active) {
+  if (!window.sb) return;
+  try {
+    await window.sb.from('store_users').update({ active }).eq('id', userId);
+    toast(active ? 'تم التفعيل ✔' : 'تم التعطيل ✔');
+    renderCustomersTable();
+  } catch (err) {
+    toast('فشل: ' + err.message, 'error');
+  }
+};
+
+// ===== حذف عميل =====
+window.deleteCustomer = async function(userId) {
+  if (!window.sb) return;
+  if (!confirm('حذف هذا العميل؟')) return;
+  try {
+    await window.sb.from('store_users').delete().eq('id', userId);
+    toast('تم الحذف ✔');
+    renderCustomersTable();
+  } catch (err) {
+    toast('فشل: ' + err.message, 'error');
+  }
+};
+
+// ===== فتح نافذة إشعار =====
+window.openNotifModal = function(userId, userName) {
+  document.getElementById('notifUserId').value = userId;
+  document.getElementById('notifTitle').value = '';
+  document.getElementById('notifMessage').value = '';
+  document.getElementById('notifType').value = 'info';
+  document.getElementById('notifModal').dataset.userName = userName;
+  document.getElementById('notifModal').showModal();
+};
+
+// ===== إرسال إشعار من النافذة =====
+window.sendNotifFromModal = async function() {
+  const userId = document.getElementById('notifUserId').value;
+  const title = document.getElementById('notifTitle').value.trim();
+  const message = document.getElementById('notifMessage').value.trim();
+  const type = document.getElementById('notifType').value;
+
+  if (!title || !message) return toast('العنوان والرسالة مطلوبان', 'warn');
+
+  const result = await sendNotifToUser(userId, title, message, type);
+  if (result.success) {
+    document.getElementById('notifModal').close();
+  } else {
+    toast(result.message || 'فشل الإرسال', 'error');
+  }
+};
+
+// ===== إشعار جماعي =====
+window.sendBulkNotif = function() {
+  const title = prompt('عنوان الإشعار الجماعي:');
+  if (!title) return;
+  const message = prompt('محتوى الإشعار:');
+  if (!message) return;
+  sendBulkNotification(title, message, 'info');
+};
+
+// ===== تعديل صلاحيات العميل =====
+window.editCustomerPerms = async function(userId) {
+  const { data: user, error } = await window.sb
+    .from('store_users')
+    .select('*')
+    .eq('id', userId)
+    .single();
+
+  if (error || !user) return toast('فشل تحميل البيانات', 'error');
+
+  const perms = user.permissions || {};
+  const newPerms = {};
+
+  // بناء قائمة الصلاحيات
+  const permList = Object.entries(CFG.PERMISSIONS).map(([key, name]) => {
+    const checked = perms[key] !== false ? 'checked' : '';
+    return `<label style="display:block;margin:6px 0;font-size:12px">
+      <input type="checkbox" class="cust-perm-cb" data-key="${key}" ${checked}> ${name}
+    </label>`;
+  }).join('');
+
+  const html = `<div style="padding:20px;max-width:400px">
+    <h3 style="color:#1e40af;margin-bottom:12px">⚙️ صلاحيات: ${esc(user.name)}</h3>
+    ${permList}
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button onclick="this.closest('dialog').close()" style="flex:1;padding:10px;background:#fff;color:var(--red);border:1px solid var(--red);border-radius:8px;cursor:pointer">إلغاء</button>
+      <button id="saveCustPermsBtn" style="flex:1;padding:10px;background:#1e40af;color:#fff;border:0;border-radius:8px;cursor:pointer">💾 حفظ</button>
+    </div>
+  </div>`;
+
+  const dialog = document.createElement('dialog');
+  dialog.innerHTML = html;
+  document.body.appendChild(dialog);
+  dialog.showModal();
+
+  dialog.querySelector('#saveCustPermsBtn').onclick = async function() {
+    dialog.querySelectorAll('.cust-perm-cb').forEach(cb => {
+      newPerms[cb.dataset.key] = cb.checked;
+    });
+
+    try {
+      await window.sb.from('store_users').update({ permissions: newPerms }).eq('id', userId);
+      toast('تم حفظ الصلاحيات ✔');
+      dialog.close();
+      dialog.remove();
+    } catch (err) {
+      toast('فشل: ' + err.message, 'error');
+    }
+  };
+
+  dialog.addEventListener('close', () => dialog.remove());
+};
