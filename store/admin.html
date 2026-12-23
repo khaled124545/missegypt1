@@ -18,7 +18,9 @@ body{background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:76px}
 .btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
 .btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
 .login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
-.login-debug{background:#f0f9ff;color:#0369a1;padding:10px;border-radius:8px;margin-top:12px;font-size:11px;text-align:right;display:none}
+.diagnostic{background:#fef3c7;color:#92400e;padding:12px;border-radius:10px;margin:12px 0;font-size:12px;text-align:right;display:none;line-height:1.8}
+.diagnostic.ok{background:#d1fae5;color:#065f46}
+.diagnostic.fail{background:#fee2e2;color:#991b1b}
 .admin-header{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:18px}
 .admin-header h2{font-size:20px}.admin-header p{font-size:11px;opacity:.8}
 .admin-tabs{display:flex;gap:6px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
@@ -98,7 +100,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <div class="login-box">
       <h2>⚙️ لوحة الأدمن</h2>
       <div id="loginError" class="login-error"></div>
-      <div id="loginDebug" class="login-debug"></div>
+      <div id="diagnostic" class="diagnostic"></div>
       <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
       <button class="btn-confirm" onclick="doLogin()">🔓 دخول</button>
       <button class="btn-back" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
@@ -172,9 +174,6 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 </dialog>
 
 <script>
-/* ============================================================
-   ⚠️⚠️⚠️ غيّر هذه القيم لبياناتك الحقيقية ⚠️⚠️⚠️
-   ============================================================ */
 const CFG = {
   SUPABASE_URL:'https://eeqzzsmkpiqndxezjazp.supabase.co',
   SUPABASE_KEY:'sb_publishable_Mu7t2Gf2AT6LOn0UEf-6yQ_JpK2Pz90',
@@ -186,7 +185,6 @@ const CFG = {
   SIZES: ['S','M','L','XL','XXL']
 };
 
-/* ===== أدوات ===== */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = v => (Math.round(v * 100) / 100).toLocaleString('en-US') + ' ' + CFG.CURRENCY;
@@ -197,7 +195,6 @@ function toast(m, t = 'success') {
   d.textContent = m;
   $('toasts').appendChild(d);
   setTimeout(() => d.remove(), 3000);
-  console.log('[' + t + ']', m);
 }
 
 function openWA(phone, text) {
@@ -205,27 +202,76 @@ function openWA(phone, text) {
   window.open('https://wa.me/' + (p || CFG.WA_ADMIN) + '?text=' + encodeURIComponent(text), '_blank');
 }
 
-/* ===== Supabase ===== */
+/* ===== تشخيص شامل ===== */
+async function diagnoseAll() {
+  const diag = $('diagnostic');
+  diag.style.display = 'block';
+  diag.className = 'diagnostic';
+  diag.textContent = '🔍 جاري الفحص...';
+  
+  const checks = [];
+  let allOk = true;
+  
+  // 1. URL
+  const urlValid = CFG.SUPABASE_URL.startsWith('https://') && CFG.SUPABASE_URL.endsWith('.supabase.co');
+  checks.push(urlValid ? '✅ URL صحيح' : '❌ URL خاطئ');
+  if (!urlValid) allOk = false;
+  
+  // 2. Key
+  const keyValid = CFG.SUPABASE_KEY.startsWith('eyJ') && CFG.SUPABASE_KEY.length > 50;
+  checks.push(keyValid ? '✅ Key صحيح' : '❌ Key خاطئ');
+  if (!keyValid) allOk = false;
+  
+  // 3. الاتصال
+  try {
+    const response = await fetch(CFG.SUPABASE_URL + '/rest/v1/', {
+      headers: { 'apikey': CFG.SUPABASE_KEY, 'Authorization': 'Bearer ' + CFG.SUPABASE_KEY }
+    });
+    checks.push(response.ok ? '✅ Supabase متصل' : '⚠️ HTTP ' + response.status);
+    if (!response.ok) allOk = false;
+  } catch (e) {
+    checks.push('❌ لا يمكن الاتصال — المشروع متوقف');
+    allOk = false;
+  }
+  
+  // 4. الجداول
+  if (allOk) {
+    try {
+      const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
+      const { data: tables, error } = await sb.from('products').select('id').limit(1);
+      
+      if (error && error.message.includes('Could not find')) {
+        checks.push('❌ جدول products غير موجود — نفّذ SQL في Supabase');
+        allOk = false;
+      } else if (error) {
+        checks.push('⚠️ خطأ: ' + error.message);
+      } else {
+        checks.push('✅ جدول products موجود');
+      }
+    } catch (e) {
+      checks.push('❌ خطأ في فحص الجداول');
+      allOk = false;
+    }
+  }
+  
+  diag.innerHTML = checks.join('<br>');
+  diag.className = 'diagnostic ' + (allOk ? 'ok' : 'fail');
+  
+  return allOk;
+}
+
 let sb = null;
 try {
   if (typeof supabase !== 'undefined') {
     sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
-    console.log('✅ Supabase client created');
-  } else {
-    console.error('❌ Supabase SDK not loaded');
   }
 } catch (e) {
   console.error('❌ Supabase error:', e);
 }
 
-/* ===== تسجيل الدخول ===== */
-function doLogin() {
+async function doLogin() {
   const pass = $('admPass').value;
   const errBox = $('loginError');
-  const dbgBox = $('loginDebug');
-  
-  console.log('🔐 Login attempt, pass length:', pass.length);
-  console.log('🔐 Expected pass:', CFG.ADMIN_PASS);
   
   if (!pass) {
     errBox.textContent = '⚠️ أدخل كلمة المرور';
@@ -233,20 +279,22 @@ function doLogin() {
     return;
   }
   
-  if (pass === CFG.ADMIN_PASS) {
-    errBox.style.display = 'none';
-    dbgBox.style.display = 'none';
-    sessionStorage.setItem('me_store_adm', '1');
-    console.log('✅ Login successful');
-    enterAdmin();
-  } else {
+  if (pass !== CFG.ADMIN_PASS) {
     errBox.textContent = '❌ كلمة المرور خاطئة';
     errBox.style.display = 'block';
-    dbgBox.textContent = 'المطلوب: ' + CFG.ADMIN_PASS + ' | المدخل: ' + pass;
-    dbgBox.style.display = 'block';
     $('admPass').value = '';
-    $('admPass').focus();
+    return;
   }
+  
+  const connected = await diagnoseAll();
+  
+  if (!connected) {
+    errBox.style.display = 'none';
+    return;
+  }
+  
+  sessionStorage.setItem('me_store_adm', '1');
+  enterAdmin();
 }
 
 function doLogout() {
@@ -263,17 +311,13 @@ function enterAdmin() {
 
 window.addEventListener('load', function() {
   $('hintPass').textContent = CFG.ADMIN_PASS;
-  console.log('📦 Admin page loaded');
-  console.log('📦 Supabase URL:', CFG.SUPABASE_URL);
-  console.log('📦 Supabase Key:', CFG.SUPABASE_KEY.substring(0, 20) + '...');
+  setTimeout(() => diagnoseAll(), 1000);
   
   if (sessionStorage.getItem('me_store_adm') === '1') {
-    console.log('✅ Auto-login from session');
     enterAdmin();
   }
 });
 
-/* ===== البيانات ===== */
 let PRODUCTS = [], RES = [], resFilter = 'all', editingId = null;
 
 async function loadData() {
@@ -282,7 +326,6 @@ async function loadData() {
     return;
   }
   try {
-    console.log('📥 Loading data...');
     const [p, r] = await Promise.all([
       sb.from('products').select('*').order('updated_at', { ascending: false }),
       sb.from('reservations').select('*').order('created_at', { ascending: false })
@@ -290,18 +333,17 @@ async function loadData() {
     
     if (p.error) {
       console.error('❌ Products error:', p.error);
-      toast('خطأ في المنتجات: ' + p.error.message, 'error');
+      if (p.error.message.includes('Could not find')) {
+        toast('⚠️ جدول products غير موجود — نفّذ SQL في Supabase', 'error');
+      } else {
+        toast('خطأ: ' + p.error.message, 'error');
+      }
     } else {
       PRODUCTS = p.data || [];
-      console.log('✅ Products loaded:', PRODUCTS.length);
     }
     
-    if (r.error) {
-      console.error('❌ Reservations error:', r.error);
-    } else {
-      RES = r.data || [];
-      console.log('✅ Reservations loaded:', RES.length);
-    }
+    if (r.error) console.error('❌ Reservations error:', r.error);
+    else RES = r.data || [];
     
     renderRes();
     renderMsgs();
@@ -312,7 +354,6 @@ async function loadData() {
   }
 }
 
-/* ===== التبويبات ===== */
 function setTab(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
   ['res', 'entry', 'msg'].forEach(x => {
@@ -321,7 +362,6 @@ function setTab(t) {
   });
 }
 
-/* ===== الحجوزات ===== */
 function reservedQty(pid, cn, sz) {
   return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled')
     .reduce((a, r) => a + r.qty, 0);
@@ -368,15 +408,14 @@ function renderRes() {
 }
 
 async function setStatus(id, s) {
-  if (!confirm('تغيير الحالة إلى: ' + (s === 'confirmed' ? 'مؤكد' : 'ملغى') + '؟')) return;
+  if (!confirm('تغيير الحالة؟')) return;
   const { error } = await sb.from('reservations').update({ status: s }).eq('id', id);
   if (error) return toast('فشل: ' + error.message, 'error');
   const r = RES.find(x => x.id === id);
   if (r) r.status = s;
-  if (s === 'confirmed' && r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\n✅ تم تأكيد حجزك #RES-${r.id}\n👗 ${r.product_name} — ${r.color_name}\n📐 ${r.size} · ${r.qty}\n💰 ${money(r.price)}`);
-  if (s === 'cancelled' && r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}*\nتم إلغاء حجزك #RES-${r.id}`);
+  if (s === 'confirmed' && r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\n✅ تم تأكيد حجزك #RES-${r.id}`);
   renderRes(); renderModels();
-  toast('تم التحديث ✔');
+  toast('تم ✔');
 }
 
 async function saveReply(id) {
@@ -398,13 +437,12 @@ function renderMsgs() {
     ${r.admin_reply ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ردك:</b> ${esc(r.admin_reply)}</div>` : ''}
     <textarea class="reply-input" id="mr-${r.id}" placeholder="رد جديد...">${esc(r.admin_reply || '')}</textarea>
     <div class="booking-actions">
-      <button style="background:#25d366;color:#fff" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
+      <button style="background:#25d366;color:#fff" onclick="openWA('2${r.customer_phone}','مرحباً 🌸')">📱 واتساب</button>
       <button style="background:var(--burg);color:#fff" onclick="saveReply(${r.id})">✓ حفظ وإرسال</button>
     </div>
   </div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
 }
 
-/* ===== الموديلات ===== */
 function colorTotal(c) {
   return CFG.SIZES.reduce((a, s) => a + (parseInt((c.stock || {})[s]) || 0), 0);
 }
@@ -427,68 +465,24 @@ function renderModels() {
         ${mainImg}
         <div><div class="mname">${esc(m.name)}</div><div class="mprice">${money(m.price)} · ${m.category}</div>
         <div class="mupd">🕐 ${new Date(m.updated_at).toLocaleString('ar-EG')}</div></div>
-        <div class="mact"><button onclick="openModelForm(${m.id})">✏️ تعديل</button><button onclick="delModel(${m.id})">🗑️</button></div>
+        <div class="mact"><button onclick="openModelForm(${m.id})">✏️</button><button onclick="delModel(${m.id})">🗑️</button></div>
       </div>
       <table class="stock-table"><tr><th>اللون</th>${CFG.SIZES.map(s=>`<th>${s}</th>`).join('')}<th>الإجمالي</th></tr>${rows}</table>
     </div>`;
   }).join('') : '<div class="empty">لا موديلات — اضغط "➕ موديل جديد"</div>';
 }
 
-/* ===== رفع الصور (مع عرض فوري) ===== */
 async function uploadImg(file) {
-  console.log('📤 Uploading image:', file.name, file.size, 'bytes');
-  
-  // التحقق من Bucket
-  const { data: buckets, error: bucketError } = await sb.storage.listBuckets();
-  if (bucketError) {
-    console.error('❌ Bucket list error:', bucketError);
-    throw new Error('لا يمكن الوصول للتخزين: ' + bucketError.message);
-  }
-  const hasCatalog = buckets && buckets.some(b => b.name === 'catalog');
-  if (!hasCatalog) {
-    console.log('⚠️ Creating catalog bucket...');
-    const { error: createError } = await sb.storage.createBucket('catalog', { public: true });
-    if (createError) throw new Error('فشل إنشاء Bucket: ' + createError.message);
-  }
-  
   const path = 'p_' + Date.now() + '_' + Math.round(Math.random() * 9999) + '.jpg';
   const { data, error } = await sb.storage.from('catalog').upload(path, file, { contentType: file.type, upsert: true });
-  if (error) {
-    console.error('❌ Upload error:', error);
-    throw new Error('فشل الرفع: ' + error.message);
-  }
-  console.log('✅ Uploaded:', data.path);
-  
+  if (error) throw new Error('فشل الرفع: ' + error.message);
   const { data: urlData } = sb.storage.from('catalog').getPublicUrl(data.path);
-  console.log('✅ Public URL:', urlData.publicUrl);
   return urlData.publicUrl;
 }
 
-/* ===== عرض الصورة محلياً فوراً (base64) ===== */
-function showImageLocal(input, imgElement) {
-  const file = input.files[0];
-  if (!file) return;
-  
-  console.log('🖼️ Showing image locally:', file.name);
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    imgElement.src = e.target.result;
-    imgElement.style.display = 'block';
-    imgElement.dataset.localUrl = e.target.result; // حفظ للرجوع إليه
-    console.log('✅ Image shown locally');
-  };
-  reader.onerror = function() {
-    console.error('❌ FileReader error');
-    toast('فشل قراءة الصورة', 'error');
-  };
-  reader.readAsDataURL(file);
-}
-
-/* ===== نموذج الموديل ===== */
 function openModelForm(id) {
   editingId = id || null;
   const m = id ? PRODUCTS.find(x => x.id === id) : null;
-  console.log('📝 Opening form, id:', id, 'model:', m);
   
   $('mdlTitle').textContent = m ? 'تعديل: ' + m.name : 'موديل جديد';
   $('mName').value = m ? m.name : '';
@@ -505,7 +499,6 @@ function openModelForm(id) {
     prev.dataset.localUrl = m.main_image;
   } else {
     prev.style.display = 'none';
-    prev.src = '';
   }
   delete $('modelDlg').dataset.mainUrl;
   
@@ -538,7 +531,7 @@ function addColorRow(c) {
   <div class="size-inputs">
     ${CFG.SIZES.map(s => `<div class="size-input"><label>${s}</label><input type="number" min="0" class="s-${s}" value="${c.stock[s] || 0}"></div>`).join('')}
   </div>
-  <button style="background:var(--red);color:#fff;border:0;border-radius:7px;padding:6px 10px;margin-top:6px;cursor:pointer" onclick="this.closest('.color-row').remove()">🗑️ حذف</button>`;
+  <button style="background:var(--red);color:#fff;border:0;border-radius:7px;padding:6px 10px;margin-top:6px;cursor:pointer" onclick="this.closest('.color-row').remove()">🗑️</button>`;
   
   const fileInput = row.querySelector('.c-file');
   const imgPreview = row.querySelector('.c-prev');
@@ -547,69 +540,59 @@ function addColorRow(c) {
     const file = e.target.files[0];
     if (!file) return;
     
-    console.log('🎨 Color image selected:', file.name);
-    
-    // عرض فوري محلياً
     const reader = new FileReader();
     reader.onload = function(ev) {
       imgPreview.src = ev.target.result;
       imgPreview.style.display = 'block';
       row.dataset.localImg = ev.target.result;
-      console.log('✅ Color image shown locally');
     };
     reader.readAsDataURL(file);
     
-    // رفع للسحابة في الخلفية
     uploadImg(file).then(url => {
       row.dataset.imgUrl = url;
       imgPreview.src = url;
-      console.log('✅ Color image uploaded:', url);
       toast('تم رفع صورة اللون ✔');
     }).catch(err => {
       console.error('❌ Color upload failed:', err);
-      toast('فشل رفع الصورة لكن ستُحفظ محلياً', 'warn');
+      toast('فشل رفع الصورة', 'warn');
     });
   };
   
-  if (c.image) {
-    row.dataset.imgUrl = c.image;
-    row.dataset.localImg = c.image;
-  }
-  
+  if (c.image) row.dataset.imgUrl = c.image;
   $('colorRows').appendChild(row);
 }
 
-// الصورة الرئيسية
 $('mMainImg').onchange = function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  console.log('🖼️ Main image selected:', file.name);
   
-  // عرض فوري
-  showImageLocal(e.target, $('mMainPrev'));
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    $('mMainPrev').src = ev.target.result;
+    $('mMainPrev').style.display = 'block';
+    $('mMainPrev').dataset.localUrl = ev.target.result;
+  };
+  reader.readAsDataURL(file);
   
-  // رفع للسحابة
   uploadImg(file).then(url => {
     $('modelDlg').dataset.mainUrl = url;
     $('mMainPrev').src = url;
-    console.log('✅ Main image uploaded:', url);
-    toast('تم رفع الصورة الرئيسية ✔');
+    toast('تم رفع الصورة ✔');
   }).catch(err => {
     console.error('❌ Main upload failed:', err);
-    toast('فشل رفع الصورة الرئيسية', 'error');
+    toast('فشل رفع الصورة', 'error');
   });
 };
 
-/* ===== الحفظ ===== */
 async function saveModel() {
   const dbg = $('saveDebug');
   dbg.style.display = 'block';
   dbg.textContent = '⏳ جاري الحفظ...';
+  dbg.style.background = '#fef3c7';
+  dbg.style.color = '#92400e';
   
   const name = $('mName').value.trim();
   const price = parseFloat($('mPrice').value) || 0;
-  
-  console.log('💾 Saving model:', { name, price, editingId });
   
   if (!name) {
     dbg.textContent = '❌ الاسم مطلوب';
@@ -623,22 +606,13 @@ async function saveModel() {
   const colors = [...document.querySelectorAll('.color-row')].map((r, idx) => {
     const stock = {};
     CFG.SIZES.forEach(s => { stock[s] = parseInt(r.querySelector('.s-' + s).value) || 0; });
-    const imgUrl = r.dataset.imgUrl || r.dataset.localImg || '';
-    console.log('🎨 Color', idx, ':', {
-      name: r.querySelector('.c-name').value,
-      stock: stock,
-      hasImage: !!imgUrl,
-      imgUrl: imgUrl.substring(0, 50)
-    });
     return {
       name: r.querySelector('.c-name').value.trim() || 'لون ' + (idx + 1),
       hex: r.querySelector('.c-hex').value,
       stock: stock,
-      image: imgUrl
+      image: r.dataset.imgUrl || r.dataset.localImg || ''
     };
   });
-  
-  console.log('📦 Colors to save:', colors);
   
   const mainImg = $('modelDlg').dataset.mainUrl || 
                   $('mMainPrev').dataset.localUrl || 
@@ -656,31 +630,28 @@ async function saveModel() {
     updated_at: new Date().toISOString()
   };
   
-  console.log('📦 Full record:', JSON.stringify(rec, null, 2));
-  console.log('📦 Record size:', JSON.stringify(rec).length, 'bytes');
-  
   try {
-    // محاولة upsert أولاً
     const { data, error } = await sb.from('products').upsert([rec], { onConflict: 'id' });
     
     if (error) {
-      console.error('❌ Upsert error:', error);
-      dbg.textContent = '❌ خطأ: ' + error.message;
+      console.error('❌ Save error:', error);
       
-      // إذا فشل upsert، جرب insert
-      if (error.code === '23505') { // duplicate key
-        console.log('⚠️ Duplicate key, trying update...');
+      if (error.message.includes('Could not find')) {
+        dbg.textContent = '❌ جدول products غير موجود — نفّذ SQL في Supabase SQL Editor';
+        toast('⚠️ جدول products غير موجود', 'error');
+      } else if (error.message.includes('Failed to fetch')) {
+        dbg.textContent = '❌ لا يمكن الاتصال بـ Supabase — المشروع متوقف';
+        toast('⚠️ المشروع متوقف', 'error');
+      } else if (error.code === '23505') {
         const { error: updateError } = await sb.from('products').update(rec).eq('id', rec.id);
         if (updateError) {
-          console.error('❌ Update error:', updateError);
-          dbg.textContent = '❌ فشل التحديث: ' + updateError.message;
-          return toast('فشل الحفظ: ' + updateError.message, 'error');
+          dbg.textContent = '❌ فشل: ' + updateError.message;
+          return toast('فشل: ' + updateError.message, 'error');
         }
       } else {
-        return toast('فشل الحفظ: ' + error.message, 'error');
+        dbg.textContent = '❌ خطأ: ' + error.message;
+        return toast('فشل: ' + error.message, 'error');
       }
-    } else {
-      console.log('✅ Save successful:', data);
     }
     
     dbg.textContent = '✅ تم الحفظ بنجاح';
@@ -692,8 +663,8 @@ async function saveModel() {
     setTimeout(() => loadData(), 500);
   } catch (e) {
     console.error('❌ Save exception:', e);
-    dbg.textContent = '❌ استثناء: ' + e.message;
-    toast('خطأ غير متوقع: ' + e.message, 'error');
+    dbg.textContent = '❌ خطأ: ' + e.message;
+    toast('خطأ: ' + e.message, 'error');
   }
 }
 
