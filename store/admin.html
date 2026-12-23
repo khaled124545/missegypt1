@@ -41,6 +41,34 @@
 .btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
 .btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
 .login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
+
+/* ===== تجاوب الموبايل (إضافة فقط) ===== */
+dialog{max-width:96vw;width:96vw;border-radius:16px;padding:0;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .dlg-body{max-height:70vh;overflow-y:auto;padding:20px}
+dialog .dlg-footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+@media(max-width:640px){
+  .perm-grid{grid-template-columns:1fr}
+  #usersTable{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+  .users-table{min-width:580px;font-size:11px}
+  .users-table th,.users-table td{padding:6px;white-space:nowrap}
+  .users-table button{padding:6px 9px;font-size:12px}
+  .admin-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .admin-tab{white-space:nowrap;flex:0 0 auto}
+  .admin-header{flex-wrap:wrap;gap:8px}
+  .entry-header{flex-wrap:wrap;gap:8px}
+  .entry-header h2{font-size:16px}
+  .btn-add-model{font-size:12px;padding:8px 12px}
+  .stats-row{gap:8px}
+  .stat-card{flex:1;min-width:0}
+  .stat-card .num{font-size:18px}
+  .stat-card .lbl{font-size:10px}
+  .filter-chips{flex-wrap:wrap}
+  .form-group input,.form-group select,.form-group textarea{font-size:14px}
+  .dlg-body h3{font-size:15px}
+  .perm-item{font-size:12px}
+  .perm-item input[type=checkbox]{width:18px;height:18px}
+}
 </style>
 </head>
 <body>
@@ -328,5 +356,42 @@ window.exportBackup = async function() {
   toast('تم التصدير ✔');
 };
 </script>
+
+<script>
+/* ===== ربط الدور بالصلاحيات تلقائياً (إصلاح مشكلة صلاحيات العميل) ===== */
+(function(){
+  const ROLE_PERMS={
+    super_admin:['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    admin:['can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    editor:['can_manage_products','can_manage_reservations','can_upload_images','can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    viewer:['can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    customer:['can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications']
+  };
+  const ALL=['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'];
+  function applyRoleToPerms(role){
+    const on=ROLE_PERMS[role]||ROLE_PERMS.customer;
+    ALL.forEach(p=>{const el=document.getElementById('perm_'+p);if(el)el.checked=on.includes(p);});
+  }
+  window._applyRoleToPerms=applyRoleToPerms;
+  function bind(){
+    const sel=document.getElementById('userRole');
+    if(sel) sel.addEventListener('change',function(){applyRoleToPerms(sel.value);});
+    /* عند فتح النافذة لإضافة عميل جديد، اضبط الصلاحيات حسب الدور (بدون المساس بصلاحيات التعديل) */
+    if(typeof window.openUserForm==='function'){
+      const orig=window.openUserForm;
+      window.openUserForm=function(){
+        orig.apply(this,arguments);
+        const id=document.getElementById('userId');
+        if(!id||!id.value){ /* وضع الإضافة */
+          if(sel&&!sel.value) sel.value='customer';
+          applyRoleToPerms(sel?sel.value:'customer');
+        }
+      };
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind); else bind();
+})();
+</script>
+
 </body>
 </html>
