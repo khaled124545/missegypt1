@@ -16,15 +16,8 @@
 .notif-header{padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800}
 .notif-header button{background:none;border:0;color:var(--burg);font-size:11px;font-weight:700;cursor:pointer}
 .notif-item{display:flex;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.notif-item:hover{background:var(--bg)}
 .notif-item.unread{background:#f0f9ff}
 .notif-item.read{opacity:.7}
-.notif-icon{font-size:18px}
-.notif-content{flex:1}
-.notif-title{font-size:12px;font-weight:700}
-.notif-message{font-size:11px;color:var(--mut);margin-top:2px}
-.notif-time{font-size:9px;color:var(--mut);margin-top:3px}
-.notif-delete{background:none;border:0;color:var(--mut);font-size:14px;cursor:pointer}
 .notif-empty{text-align:center;padding:30px;color:var(--mut);font-size:12px}
 .users-table,.sizes-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:10px;overflow:hidden}
 .users-table th,.sizes-table th{background:var(--bg);padding:8px;border:1px solid var(--line);font-weight:700;text-align:right}
@@ -47,19 +40,12 @@
 .price-main{font-size:20px;font-weight:900;color:var(--grn)}
 .price-ref{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:4px}
 .price-ref .flag{background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:6px;font-size:9px;font-weight:700}
-.login-box{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:360px;text-align:center}
-.login-box h2{color:var(--burg);margin-bottom:16px}
-.login-box input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center}
-.btn-confirm{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px}
-.btn-back{width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer}
-.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none}
 </style>
 </head>
 <body>
 
 <div id="toasts"></div>
 
-<!-- صفحة تسجيل الدخول -->
 <div id="pg-login" class="page active">
   <div class="login-wrap">
     <div class="login-box">
@@ -73,7 +59,6 @@
   </div>
 </div>
 
-<!-- لوحة التحكم -->
 <div id="pg-admin" class="page">
   <div class="admin-header" style="display:flex;justify-content:space-between;align-items:center">
     <div>
@@ -106,7 +91,6 @@
     <button class="admin-tab" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
   </div>
 
-  <!-- تبويب الحجوزات -->
   <div id="tab-res">
     <div class="stats-row">
       <div class="stat-card new"><div class="num" id="stNew">0</div><div class="lbl">🕐 جديدة</div></div>
@@ -122,7 +106,6 @@
     <div id="resList" style="padding:0 14px"></div>
   </div>
 
-  <!-- تبويب الموديلات -->
   <div id="tab-entry" style="display:none">
     <div class="entry-header">
       <h2>👗 الموديلات والمخزون</h2>
@@ -131,12 +114,10 @@
     <div class="entry-body" id="modelList"></div>
   </div>
 
-  <!-- تبويب الرسائل -->
   <div id="tab-msg" style="display:none">
     <div id="msgList" style="padding:14px"></div>
   </div>
 
-  <!-- تبويب المستخدمون -->
   <div id="tab-users" style="display:none">
     <div class="entry-header">
       <h2>👥 إدارة المستخدمين</h2>
@@ -145,7 +126,6 @@
     <div class="entry-body" id="usersTable"></div>
   </div>
 
-  <!-- تبويب المقاسات -->
   <div id="tab-sizes" style="display:none">
     <div class="entry-header">
       <h2>📐 إدارة المقاسات</h2>
@@ -154,16 +134,9 @@
     <div class="entry-body" id="sizesTable"></div>
   </div>
 
-  <!-- تبويب الإعدادات -->
   <div id="tab-settings" style="display:none">
     <div class="entry-body" style="padding:14px">
       <div class="model-card">
-        <h3 style="color:var(--burg);margin-bottom:12px">⚙️ إعدادات المتجر</h3>
-        <div class="form-group"><label>اسم المتجر</label><input id="setStoreName" value="Miss Egypt"></div>
-        <div class="form-group"><label>رقم واتساب الأدمن</label><input id="setWA" value="201551164109"></div>
-        <button class="btn-save" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-      </div>
-      <div class="model-card" style="margin-top:12px">
         <h3 style="color:var(--burg);margin-bottom:12px">💾 النسخ الاحتياطي</h3>
         <button class="btn-save" style="background:var(--blu)" onclick="exportBackup()">📥 تصدير JSON</button>
         <button class="btn-save" style="background:var(--yel);color:#000;margin-top:8px" onclick="document.getElementById('importFile').click()">📤 استيراد JSON</button>
@@ -174,13 +147,11 @@
 
   <div class="bottom-nav">
     <div class="nav-item" onclick="location.href='index.html'"><span class="icon">🏠</span><span class="label">الكتالوج</span></div>
-    <div class="nav-item" onclick="window.open('../','_blank')"><span class="icon">🏭</span><span class="label">الإدارة</span></div>
     <div class="nav-item active"><span class="icon">⚙️</span><span class="label">الأدمن</span></div>
     <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
   </div>
 </div>
 
-<!-- نافذة الموديل -->
 <dialog id="modelDlg">
   <div class="dlg-body">
     <h3 id="mdlTitle">موديل جديد</h3>
@@ -194,7 +165,7 @@
         <label style="font-size:11px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="mTelegramFlag"> إظهار علامة "مرجعي"</label>
       </div>
     </div>
-    <div class="form-group"><label>📝 نص العلامة</label><input id="mTelegramNote" placeholder="مثلاً: سعر تليجرام — مرجعي فقط"></div>
+    <div class="form-group"><label>📝 نص العلامة</label><input id="mTelegramNote" placeholder="سعر تليجرام — مرجعي فقط"></div>
     <div class="form-group"><label>التصنيف</label><select id="mCat"></select></div>
     <div class="form-group"><label>الوصف</label><textarea id="mDesc"></textarea></div>
     <div class="form-group"><label>📷 الصورة الرئيسية</label>
@@ -213,7 +184,6 @@
   </div>
 </dialog>
 
-<!-- نافذة المستخدم -->
 <dialog id="userModal">
   <div class="dlg-body">
     <h3 id="userModalTitle">إضافة مستخدم جديد</h3>
@@ -254,7 +224,6 @@
   </div>
 </dialog>
 
-<!-- نافذة المقاس -->
 <dialog id="sizeModal">
   <div class="dlg-body">
     <h3 id="sizeModalTitle">إضافة مقاس</h3>
@@ -268,7 +237,6 @@
   </div>
 </dialog>
 
-<!-- ترتيب التحميل -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
@@ -280,9 +248,8 @@
 <script src="js/11-realtime.js"></script>
 
 <script>
-let PRODUCTS=[], RES=[], resFilter='all', editingId=null, SIZES=[];
+let PRODUCTS=[], RES=[], resFilter='all', SIZES=[];
 
-// ===== تهيئة =====
 window.addEventListener('load', async function() {
   const user = getCurrentUser();
   if (!user) {
@@ -291,15 +258,12 @@ window.addEventListener('load', async function() {
     document.getElementById('hintPass').textContent = CFG.ADMIN_PASS;
     return;
   }
-
   document.getElementById('pg-login').style.display='none';
   document.getElementById('pg-admin').style.display='block';
   document.getElementById('admUserName').textContent = user.name + ' • ' + (CFG.ROLES[user.role] || user.role);
   document.getElementById('admDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
-
   SIZES = await loadSizes();
   if (SIZES.length === 0) SIZES = [{ name: 'مقاس واحد' }, { name: 'مقاس 2' }, { name: 'مقاس سايز' }];
-
   initProductsModule();
   await loadData();
   initRealtime();
@@ -309,7 +273,6 @@ window.addEventListener('load', async function() {
   renderSizesTable();
 });
 
-// ===== تسجيل الدخول (backdoor) =====
 window.doLogin = function() {
   const pass = document.getElementById('admPass').value;
   const errBox = document.getElementById('loginError');
@@ -322,11 +285,8 @@ window.doLogin = function() {
   location.reload();
 };
 
-window.doLogout = function() {
-  logout();
-};
+window.doLogout = function() { logout(); };
 
-// ===== تحميل البيانات =====
 async function loadData() {
   if (!window.sb) return;
   try {
@@ -341,7 +301,6 @@ async function loadData() {
   }
 }
 
-// ===== التبويبات =====
 window.setTab = function(t) {
   document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
   ['res', 'entry', 'msg', 'users', 'sizes', 'settings'].forEach(x => {
@@ -352,7 +311,6 @@ window.setTab = function(t) {
   if (t === 'sizes') renderSizesTable();
 };
 
-// ===== الإشعارات =====
 window.toggleNotifDropdown = function() {
   const dd = document.getElementById('notifDropdown');
   dd.classList.toggle('show');
@@ -370,7 +328,6 @@ document.addEventListener('click', function(e) {
   }
 });
 
-// ===== الحجوزات =====
 function reservedQty(pid, cn, sz) {
   return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0);
 }
@@ -388,27 +345,12 @@ function renderRes() {
   document.getElementById('stNo').textContent = RES.filter(r => r.status === 'cancelled').length;
   const newCount = RES.filter(r => r.status === 'pending').length;
   document.getElementById('badgeNew').textContent = newCount > 0 ? newCount : '';
-
-  const statusMap = {
-    draft: ['مسودة', 'draft'],
-    pending: ['بانتظار المراجعة', 'pending'],
-    client_edit: ['مطلوب تعديل', 'client_edit'],
-    confirmed: ['مؤكد ✓', 'confirmed'],
-    cancelled: ['ملغى ✗', 'cancelled']
-  };
-
+  const statusMap = { draft:['مسودة','draft'], pending:['بانتظار المراجعة','pending'], client_edit:['مطلوب تعديل','client_edit'], confirmed:['مؤكد ✓','confirmed'], cancelled:['ملغى ✗','cancelled'] };
   document.getElementById('resList').innerHTML = list.length ? list.map(r => {
-    const st = statusMap[r.status] || ['غير معروف', r.status];
+    const st = statusMap[r.status] || ['غير معروف',''];
     return `<div class="booking-card">
-      <div class="booking-top">
-        <div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div>
-        <span class="status-badge ${st[1]}">${st[0]}</span>
-      </div>
-      <div class="booking-details">
-        <div><b>المنتج:</b> ${esc(r.product_name)} — <b>${esc(r.color_name)}</b></div>
-        <div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div>
-        <div><b>التاريخ:</b> ${new Date(r.created_at).toLocaleString('ar-EG')}</div>
-      </div>
+      <div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)}</div></div><span class="status-badge ${st[1]}">${st[0]}</span></div>
+      <div class="booking-details"><div><b>المنتج:</b> ${esc(r.product_name)} — <b>${esc(r.color_name)}</b></div><div><b>المقاس:</b> ${esc(r.size)} · <b>الكمية:</b> ${r.qty} · <b>السعر:</b> ${money(r.final_price || r.price)}</div><div><b>التاريخ:</b> ${new Date(r.created_at).toLocaleString('ar-EG')}</div></div>
       ${r.notes ? `<div class="booking-msg">💬 <b>رسالة العميل:</b> ${esc(r.notes)}</div>` : ''}
       ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>ملاحظة الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
       <textarea class="reply-input" id="rp-${r.id}" placeholder="اكتبي ملاحظة للعميل...">${esc(r.admin_notes || '')}</textarea>
@@ -418,8 +360,7 @@ function renderRes() {
         ${r.status !== 'confirmed' ? `<button style="background:var(--grn)" onclick="setStatus(${r.id},'confirmed')">✓ تأكيد</button>` : ''}
         ${r.status !== 'client_edit' && r.status !== 'cancelled' ? `<button style="background:var(--yel);color:#000" onclick="requestEdit(${r.id})">✏️ طلب تعديل</button>` : ''}
         ${r.status !== 'cancelled' ? `<button style="background:var(--red)" onclick="setStatus(${r.id},'cancelled')">✗ إلغاء</button>` : ''}
-      </div>
-    </div>`;
+      </div></div>`;
   }).join('') : '<div class="empty">لا توجد حجوزات</div>';
 }
 
@@ -429,8 +370,6 @@ window.setStatus = async function(id, s) {
   if (error) return toast('فشل: ' + error.message, 'error');
   const r = RES.find(x => x.id === id);
   if (r) r.status = s;
-  if (s === 'confirmed' && r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\n✅ تم تأكيد حجزك #RES-${r.id}`);
-  if (s === 'cancelled' && r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}*\nتم إلغاء حجزك #RES-${r.id} 🌸`);
   renderRes();
   toast('تم التحديث ✔');
 };
@@ -438,11 +377,7 @@ window.setStatus = async function(id, s) {
 window.requestEdit = async function(id) {
   const notes = prompt('اكتبي ملاحظة للعميل:');
   if (notes === null) return;
-  const { error } = await window.sb.from('reservations').update({
-    status: 'client_edit', admin_notes: notes,
-    revision_count: (RES.find(r => r.id === id)?.revision_count || 0) + 1,
-    updated_at: new Date().toISOString()
-  }).eq('id', id);
+  const { error } = await window.sb.from('reservations').update({ status:'client_edit', admin_notes:notes, revision_count:(RES.find(r=>r.id===id)?.revision_count||0)+1, updated_at:new Date().toISOString() }).eq('id', id);
   if (error) return toast('فشل: ' + error.message, 'error');
   const r = RES.find(x => x.id === id);
   if (r) { r.status = 'client_edit'; r.admin_notes = notes; }
@@ -456,31 +391,23 @@ window.saveAdminNotes = async function(id) {
   if (error) return toast('فشل: ' + error.message, 'error');
   const r = RES.find(x => x.id === id);
   if (r) r.admin_notes = txt;
-  if (r) openWA('2' + r.customer_phone, `*${CFG.STORE_NAME}* 🌸\nملاحظة بخصوص حجز #RES-${r.id}:\n\n${txt}`);
   renderRes();
   toast('تم حفظ الملاحظة ✔');
 };
 
-// ===== الرسائل =====
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
   document.getElementById('msgList').innerHTML = list.length ? list.map(r => `
     <div class="booking-card">
-      <div class="booking-top">
-        <div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)} · #RES-${r.id}</div></div>
-      </div>
+      <div class="booking-top"><div><div class="booking-name">${esc(r.customer_name)}</div><div class="booking-phone">📞 +20${esc(r.customer_phone)} · #RES-${r.id}</div></div></div>
       ${r.notes ? `<div class="booking-msg">💬 <b>من العميل:</b> ${esc(r.notes)}</div>` : ''}
       ${r.admin_notes ? `<div class="booking-msg" style="background:#fdf2f5;border-right-color:var(--burg)">📩 <b>رد الإدارة:</b> ${esc(r.admin_notes)}</div>` : ''}
       <textarea class="reply-input" id="mr-${r.id}" placeholder="رد جديد...">${esc(r.admin_notes || '')}</textarea>
       <div class="booking-actions">
         <button style="background:#25d366" onclick="openWA('2${r.customer_phone}','مرحباً ${esc(r.customer_name)} 🌸')">📱 واتساب</button>
         <button style="background:var(--burg)" onclick="saveAdminNotes(${r.id})">✓ حفظ وإرسال</button>
-      </div>
-    </div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
+      </div></div>`).join('') : '<div class="empty">لا رسائل بعد</div>';
 }
-
-// ===== الإعدادات =====
-window.saveSettings = function() { toast('تم حفظ الإعدادات ✔'); };
 
 window.exportBackup = async function() {
   if (!window.sb) return;
@@ -490,10 +417,7 @@ window.exportBackup = async function() {
       window.sb.from('reservations').select('*'),
       window.sb.from('store_users').select('*')
     ]);
-    const backup = {
-      export_date: new Date().toISOString(),
-      products: p.data || [], reservations: r.data || [], users: u.data || []
-    };
+    const backup = { export_date: new Date().toISOString(), products: p.data || [], reservations: r.data || [], users: u.data || [] };
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
