@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miss Egypt — دخول العملاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="store.css">
+<style>
+  body{padding:0}
+  .cust-login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e40af,#0f172a);padding:20px}
+  .cust-login-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  .cust-logo{text-align:center;margin-bottom:24px}
+  .cust-logo h1{color:#1e40af;font-size:26px;font-weight:900;margin-bottom:4px}
+  .cust-logo p{color:var(--mut);font-size:12px}
+  .cust-tabs{display:flex;gap:6px;margin-bottom:18px;background:var(--bg);border-radius:10px;padding:4px}
+  .cust-tab{flex:1;padding:9px;text-align:center;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;color:var(--mut)}
+  .cust-tab.active{background:#1e40af;color:#fff}
+  .cust-field{margin-bottom:12px}
+  .cust-field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+  .cust-field input{width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;outline:none}
+  .cust-field input:focus{border-color:#1e40af}
+  .cust-btn{width:100%;padding:13px;background:#1e40af;color:#fff;border:0;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;margin-top:8px}
+  .cust-btn:hover{background:#1e3a8a}
+  .cust-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
+  .cust-error.show{display:block}
+  .cust-footer{text-align:center;margin-top:16px;font-size:11px;color:var(--mut)}
+  .cust-footer a{color:#1e40af;text-decoration:none;font-weight:700}
+  .cust-divider{text-align:center;margin:14px 0;color:var(--mut);font-size:11px}
+</style>
+</head>
+<body>
+
+<div class="cust-login-wrap">
+  <div class="cust-login-card">
+    <div class="cust-logo">
+      <h1>👤 حسابي</h1>
+      <p>Miss Egypt — دخول العملاء</p>
+    </div>
+
+    <div class="cust-tabs">
+      <div class="cust-tab active" onclick="switchTab('login')">تسجيل دخول</div>
+      <div class="cust-tab" onclick="switchTab('register')">حساب جديد</div>
+    </div>
+
+    <div id="custError" class="cust-error"></div>
+
+    <!-- فورم تسجيل الدخول -->
+    <form id="loginForm" onsubmit="handleCustomerLogin(event)">
+      <div class="cust-field">
+        <label>📧 البريد الإلكتروني</label>
+        <input id="custLoginEmail" type="email" placeholder="example@mail.com" required>
+      </div>
+      <div class="cust-field">
+        <label>🔒 كلمة المرور</label>
+        <input id="custLoginPass" type="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="cust-btn" id="custLoginBtn">🔓 دخول</button>
+    </form>
+
+    <!-- فورم إنشاء حساب -->
+    <form id="registerForm" style="display:none" onsubmit="handleCustomerRegister(event)">
+      <div class="cust-field">
+        <label>👤 الاسم الكامل *</label>
+        <input id="regName" placeholder="اسمك الكامل" required>
+      </div>
+      <div class="cust-field">
+        <label>📧 البريد الإلكتروني *</label>
+        <input id="regEmail" type="email" placeholder="example@mail.com" required>
+      </div>
+      <div class="cust-field">
+        <label>📱 رقم الهاتف *</label>
+        <input id="regPhone" placeholder="01xxxxxxxxx" maxlength="11" required>
+      </div>
+      <div class="cust-field">
+        <label>🔒 كلمة المرور *</label>
+        <input id="regPass" type="password" placeholder="6 أحرف على الأقل" minlength="6" required>
+      </div>
+      <button type="submit" class="cust-btn" id="custRegBtn">✨ إنشاء الحساب</button>
+    </form>
+
+    <div class="cust-divider">أو</div>
+    <div class="cust-footer">
+      <a href="index.html">🛍️ تصفح الكتالوج بدون حساب</a>
+      <br><br>
+      <a href="login.html">⚙️ دخول الأدمن</a>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="js/01-config.js"></script>
+<script src="js/02-supabase.js"></script>
+<script src="js/03-helpers.js"></script>
+<script src="js/04-auth.js"></script>
+<script src="js/13-customer.js"></script>
+
+<script>
+  // إذا مسجل دخول بالفعل
+  (function() {
+    const user = getCurrentUser();
+    if (user && user.isCustomer) {
+      window.location.href = 'customer-dashboard.html';
+    }
+  })();
+
+  function switchTab(tab) {
+    document.querySelectorAll('.cust-tab').forEach((t, i) => {
+      t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+    });
+    document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+    document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+    document.getElementById('custError').classList.remove('show');
+  }
+
+  async function handleCustomerLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('custLoginEmail').value.trim();
+    const pass = document.getElementById('custLoginPass').value;
+    const errBox = document.getElementById('custError');
+    const btn = document.getElementById('custLoginBtn');
+
+    errBox.classList.remove('show');
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري التحقق...';
+
+    const result = await customerLogin(email, pass);
+
+    if (result.success) {
+      toast('مرحباً ' + result.user.name + ' 🌸');
+      setTimeout(() => window.location.href = 'customer-dashboard.html', 500);
+    } else {
+      errBox.textContent = '❌ ' + result.message;
+      errBox.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = '🔓 دخول';
+    }
+  }
+
+  async function handleCustomerRegister(e) {
+    e.preventDefault();
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const phone = document.getElementById('regPhone').value.trim();
+    const pass = document.getElementById('regPass').value;
+    const errBox = document.getElementById('custError');
+    const btn = document.getElementById('custRegBtn');
+
+    if (!/^01[0-9]{9}$/.test(phone)) {
+      errBox.textContent = '❌ رقم الهاتف غير صحيح';
+      errBox.classList.add('show');
+      return;
+    }
+
+    errBox.classList.remove('show');
+    btn.disabled = true;
+    btn.textContent = '⏳ جاري الإنشاء...';
+
+    const result = await customerRegister(name, email, phone, pass);
+
+    if (result.success) {
+      toast('تم إنشاء الحساب ✔');
+      // تسجيل دخول تلقائي
+      const loginResult = await customerLogin(email, pass);
+      if (loginResult.success) {
+        setTimeout(() => window.location.href = 'customer-dashboard.html', 500);
+      }
+    } else {
+      errBox.textContent = '❌ ' + result.message;
+      errBox.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = '✨ إنشاء الحساب';
+    }
+  }
+</script>
+
+</body>
+</html>
