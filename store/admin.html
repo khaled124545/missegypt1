@@ -136,10 +136,17 @@
     <div class="entry-header">
       <h2>👥 إدارة المستخدمين</h2>
       <button class="btn-add-model" onclick="openUserForm()">➕ مستخدم جديد</button>
+      <button class="admin-tab" data-tab="customers" onclick="setTab('customers')">🛍️ العملاء <span id="custCount" class="tab-badge"></span></button>
     </div>
     <div class="entry-body" id="usersTable"></div>
   </div>
-
+<div id="tab-customers" style="display:none">
+  <div class="entry-header">
+    <h2>🛍️ إدارة العملاء</h2>
+    <button class="btn-add-model" onclick="sendBulkNotif()">📢 إشعار جماعي</button>
+  </div>
+  <div class="entry-body" id="customersTable"></div>
+</div>
   <!-- تبويب المقاسات -->
   <div id="tab-sizes" style="display:none">
     <div class="entry-header">
@@ -546,6 +553,25 @@ window.importBackup = async function(event) {
   }
 };
 </script>
-
+<dialog id="notifModal">
+  <div class="dlg-body">
+    <h3>📢 إرسال إشعار</h3>
+    <input type="hidden" id="notifUserId">
+    <div class="form-group"><label>العنوان *</label><input id="notifTitle" placeholder="عنوان الإشعار"></div>
+    <div class="form-group"><label>الرسالة *</label><textarea id="notifMessage" placeholder="محتوى الإشعار..."></textarea></div>
+    <div class="form-group"><label>النوع</label>
+      <select id="notifType">
+        <option value="info">ℹ️ معلومات</option>
+        <option value="success">✅ نجاح</option>
+        <option value="warning">⚠️ تحذير</option>
+        <option value="error">❌ خطأ</option>
+      </select>
+    </div>
+  </div>
+  <div class="dlg-footer">
+    <button class="btn-cancel-entry" onclick="document.getElementById('notifModal').close()">إلغاء</button>
+    <button class="btn-save" onclick="sendNotifFromModal()">📤 إرسال</button>
+  </div>
+</dialog>
 </body>
 </html>
