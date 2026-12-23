@@ -208,67 +208,46 @@ async function diagnoseAll() {
   diag.style.display = 'block';
   diag.className = 'diagnostic';
   diag.textContent = '🔍 جاري الفحص...';
-  
+
   const checks = [];
   let allOk = true;
-  
+
   // 1. URL
   const urlValid = CFG.SUPABASE_URL.startsWith('https://') && CFG.SUPABASE_URL.endsWith('.supabase.co');
   checks.push(urlValid ? '✅ URL صحيح' : '❌ URL خاطئ');
   if (!urlValid) allOk = false;
-  
-  // 2. Key
-  const keyValid = CFG.SUPABASE_KEY.startsWith('eyJ') && CFG.SUPABASE_KEY.length > 50;
+
+  // 2. Key — يقبل القديم (eyJ) والجديد (sb_publishable_)
+  const keyValid = (CFG.SUPABASE_KEY.startsWith('eyJ') || CFG.SUPABASE_KEY.startsWith('sb_publishable_')) && CFG.SUPABASE_KEY.length > 30;
   checks.push(keyValid ? '✅ Key صحيح' : '❌ Key خاطئ');
   if (!keyValid) allOk = false;
-  
-  // 3. الاتصال
+
+  // 3. الاتصال — نفحص جدول فعلي وليس الجذر (الجذر يتطلب secret key ويرجع 401 دائماً)
   try {
-    const response = await fetch(CFG.SUPABASE_URL + '/rest/v1/', {
+    const response = await fetch(CFG.SUPABASE_URL + '/rest/v1/products?select=id&limit=1', {
       headers: { 'apikey': CFG.SUPABASE_KEY, 'Authorization': 'Bearer ' + CFG.SUPABASE_KEY }
     });
-    checks.push(response.ok ? '✅ Supabase متصل' : '⚠️ HTTP ' + response.status);
-    if (!response.ok) allOk = false;
+    if (response.ok) {
+      checks.push('✅ Supabase متصل');
+    } else if (response.status === 401) {
+      checks.push('⚠️ 401 — المفتاح مرفوض أو صلاحيات جدول products غير ممنوحة للـ anon (نفّذ سكربت SQL)');
+      allOk = false;
+    } else if (response.status === 404) {
+      checks.push('❌ جدول products غير موجود — أنشئه في Supabase');
+      allOk = false;
+    } else {
+      checks.push('⚠️ HTTP ' + response.status);
+      allOk = false;
+    }
   } catch (e) {
     checks.push('❌ لا يمكن الاتصال — المشروع متوقف');
     allOk = false;
   }
-  
-  // 4. الجداول
-  if (allOk) {
-    try {
-      const sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
-      const { data: tables, error } = await sb.from('products').select('id').limit(1);
-      
-      if (error && error.message.includes('Could not find')) {
-        checks.push('❌ جدول products غير موجود — نفّذ SQL في Supabase');
-        allOk = false;
-      } else if (error) {
-        checks.push('⚠️ خطأ: ' + error.message);
-      } else {
-        checks.push('✅ جدول products موجود');
-      }
-    } catch (e) {
-      checks.push('❌ خطأ في فحص الجداول');
-      allOk = false;
-    }
-  }
-  
+
   diag.innerHTML = checks.join('<br>');
   diag.className = 'diagnostic ' + (allOk ? 'ok' : 'fail');
-  
   return allOk;
 }
-
-let sb = null;
-try {
-  if (typeof supabase !== 'undefined') {
-    sb = supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY);
-  }
-} catch (e) {
-  console.error('❌ Supabase error:', e);
-}
-
 async function doLogin() {
   const pass = $('admPass').value;
   const errBox = $('loginError');
