@@ -50,10 +50,10 @@
   <div class="login-wrap">
     <div class="login-box">
       <h2>⚙️ لوحة الأدمن</h2>
-      <div id="loginError" class="login-error"></div>
-      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn-confirm" onclick="doLogin()">🔓 دخول</button>
-      <button class="btn-back" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
+      <div id="loginError" style="background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;margin-bottom:12px;font-size:13px;display:none"></div>
+      <input id="admPass" type="password" placeholder="أدخل كلمة المرور" style="width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:12px;text-align:center" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn-confirm" onclick="doLogin()" style="width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px">🔓 دخول</button>
+      <button class="btn-back" onclick="location.href='index.html'" style="width:100%;padding:12px;background:#fff;color:var(--burg);border:2px solid var(--burg);border-radius:11px;font-size:14px;font-weight:800;cursor:pointer">🔙 العودة للكتالوج</button>
       <p style="margin-top:16px;font-size:11px;color:var(--mut)">كلمة المرور: <b id="hintPass">—</b></p>
     </div>
   </div>
@@ -249,6 +249,7 @@
 
 <script>
 let RES=[], resFilter='all', SIZES=[];
+
 window.addEventListener('load', async function() {
   const user = getCurrentUser();
   if (!user) {
