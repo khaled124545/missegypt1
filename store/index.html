@@ -2,330 +2,170 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Miss Egypt — الكتالوج</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Miss Egypt - كتالوج الموديلات</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="store.css">
-<style>
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
-@keyframes bounceIn{0%{opacity:0;transform:scale(0.3)}50%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
-.fade-in{animation:fadeIn 0.4s ease-out}
-.pulse-btn:active{animation:pulse 0.3s ease}
-
-/* بطاقات السعر */
-.price-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.price-card{padding:14px;border-radius:14px;text-align:center;position:relative;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,0.08)}
-.price-card.regular{background:linear-gradient(135deg,rgba(21,128,61,0.12),rgba(21,128,61,0.04));border:2px solid rgba(21,128,61,0.25)}
-.price-card.telegram{background:linear-gradient(135deg,#1e3a5f,#0f1f33);color:#fff;border:2px solid rgba(255,255,255,0.1)}
-.price-card .label{font-size:12px;font-weight:700;margin-bottom:4px;opacity:0.9}
-.price-card .amount{font-size:26px;font-weight:900}
-.price-card.regular .amount{color:#15803d}
-.price-card.telegram .star{color:#fbbf24;font-size:16px}
-
-/* الألوان والمقاسات */
-.color-size-section{margin:18px 0}
-.color-size-title{font-size:17px;font-weight:800;margin-bottom:12px}
-.color-row{background:#f8f9fa;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;animation:fadeIn 0.4s ease-out;border:2px solid transparent;transition:border-color 0.3s}
-.color-row.selected{border-color:#7a1f3d;background:#fdf2f5}
-.color-img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.12);flex-shrink:0}
-.color-info{flex:1;min-width:0}
-.color-name{font-size:14px;font-weight:800;margin-bottom:6px}
-.sizes-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.size-box{background:#fff;border-radius:10px;padding:7px 4px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,0.05);cursor:pointer;border:2px solid transparent;transition:all 0.2s}
-.size-box.selected{border-color:#7a1f3d;background:#fdf2f5;transform:scale(1.05)}
-.size-box.disabled{opacity:0.45;cursor:not-allowed}
-.size-name{font-size:10px;color:#666;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.size-qty{font-size:16px;font-weight:900;margin-bottom:3px}
-.size-qty.high{color:#15803d}.size-qty.medium{color:#f59e0b}.size-qty.low{color:#ef4444}
-.progress-bar{height:5px;background:#e5e7eb;border-radius:3px;overflow:hidden}
-.progress-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
-.progress-fill.high{background:linear-gradient(90deg,#15803d,#22c55e)}
-.progress-fill.medium{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.progress-fill.low{background:linear-gradient(90deg,#ef4444,#f87171)}
-
-/* بيانات العميل */
-.profile-card{background:#fff;border-radius:14px;padding:12px;margin:14px 0;box-shadow:0 4px 14px rgba(0,0,0,0.07);display:flex;align-items:center;gap:10px}
-.profile-info{flex:1}
-.profile-info .row{font-size:12px;margin-bottom:3px}
-.profile-info .row b{color:#333}
-.profile-edit{background:#f3f4f6;border:0;width:38px;height:38px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:all 0.3s}
-.profile-edit:hover{background:#e5e7eb;transform:rotate(15deg)}
-
-/* الأزرار */
-.action-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
-.action-btn{padding:13px 6px;border:0;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all 0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.12)}
-.action-btn:active{transform:scale(0.95)}
-.action-btn.reserve{background:linear-gradient(135deg,#7a1f3d,#9b2c4f);color:#fff}
-.action-btn.order{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff}
-.action-btn.whatsapp{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff}
-.action-btn .icon{font-size:16px}
-
-/* نافذة واتساب */
-.wa-modal,.profile-modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)}
-.wa-modal.show,.profile-modal.show{display:flex;animation:fadeIn 0.3s}
-.wa-modal-content,.profile-modal-content{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;animation:bounceIn 0.4s}
-.wa-modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.wa-modal-header h3{font-size:17px;font-weight:800;color:#333}
-.wa-close{background:#f3f4f6;border:0;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
-.wa-product-preview{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px;background:#f9fafb;border-radius:12px}
-.wa-product-img{width:64px;height:80px;border-radius:10px;object-fit:cover}
-.wa-sizes-box{background:#fafafa;border:1px solid #eee;border-radius:12px;padding:10px;margin-bottom:12px}
-.wa-sizes-box h4{font-size:13px;font-weight:800;margin-bottom:8px;color:#7a1f3d}
-.wa-color-line{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #e5e7eb}
-.wa-color-line:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
-.wa-color-img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.12);flex-shrink:0}
-.wa-color-name{font-size:12px;font-weight:800;min-width:40px}
-.wa-size-chips{display:flex;gap:5px;flex-wrap:wrap}
-.wa-size-chip{font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}
-.wa-size-chip.high{background:#d1fae5;color:#065f46}
-.wa-size-chip.medium{background:#fef3c7;color:#92400e}
-.wa-size-chip.low{background:#fee2e2;color:#991b1b}
-.wa-upload-btn{background:#f3f4f6;border:2px dashed #d1d5db;border-radius:10px;padding:10px;cursor:pointer;font-size:12px;color:#666;text-align:center;transition:all 0.3s;margin-bottom:12px;display:block}
-.wa-upload-btn:hover{background:#e5e7eb;border-color:#9ca3af}
-.wa-upload-btn input{display:none}
-.wa-message-box{background:#f9fafb;border:1px solid #e5e7eb;border-radius:12px;padding:12px;font-size:13px;line-height:1.8;margin-bottom:14px;max-height:200px;overflow-y:auto;white-space:pre-wrap}
-.wa-send-btn{width:100%;padding:14px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 16px rgba(37,211,102,0.3)}
-.wa-send-btn:active{transform:scale(0.97)}
-.wa-attach-note{font-size:11px;color:#15803d;text-align:center;margin-bottom:10px;display:none}
-.profile-form-group{margin-bottom:14px}
-.profile-form-group label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#333}
-.profile-form-group input,.profile-form-group textarea{width:100%;padding:12px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
-.profile-form-group input:focus,.profile-form-group textarea:focus{border-color:#7a1f3d}
-.profile-save-btn{width:100%;padding:14px;background:linear-gradient(135deg,#7a1f3d,#9b2c4f);color:#fff;border:0;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
-
-/* تفاصيل */
-.detail-header{background:linear-gradient(135deg,#7a1f3d,#9b2c4f);color:#fff;padding:16px;display:flex;align-items:center;gap:12px}
-.detail-header button{background:rgba(255,255,255,0.2);border:0;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px}
-.detail-header h2{font-size:18px;font-weight:800}
-.detail-img{position:relative;height:300px;background:#f3f4f6;overflow:hidden}
-.detail-img img{width:100%;height:100%;object-fit:cover}
-.img-counter{position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.7);color:#fff;padding:4px 10px;border-radius:20px;font-size:11px}
-.price-tag{position:absolute;top:12px;right:12px;background:#fff;color:#7a1f3d;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
-.d-thumbs{display:flex;gap:8px;padding:12px;overflow-x:auto}
-.d-thumb{width:60px;height:60px;border-radius:10px;object-fit:cover;cursor:pointer;border:2px solid transparent;transition:all 0.3s}
-.d-thumb.active{border-color:#7a1f3d;transform:scale(1.05)}
-.detail-body{padding:16px}
-.detail-title{font-size:22px;font-weight:900;margin-bottom:10px}
-.detail-desc{font-size:14px;color:#666;line-height:1.6;margin-bottom:14px}
-.update-note{font-size:11px;color:#999;margin:10px 0}
-.qty-row{display:flex;align-items:center;justify-content:space-between;margin:14px 0;padding:12px;background:#f9fafb;border-radius:12px}
-.qty-ctrl{display:flex;align-items:center;gap:12px}
-.qty-ctrl button{width:36px;height:36px;border:0;background:#7a1f3d;color:#fff;border-radius:50%;cursor:pointer;font-size:18px;font-weight:800}
-.qty-ctrl span{font-size:18px;font-weight:900;min-width:30px;text-align:center}
-
-/* نجاح */
-.success-page{padding:40px 20px;text-align:center}
-.success-icon{width:80px;height:80px;background:linear-gradient(135deg,#15803d,#22c55e);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;margin:0 auto 20px;animation:bounceIn 0.5s}
-.success-title{font-size:22px;font-weight:900;margin-bottom:20px}
-.success-card{background:#f9fafb;border-radius:14px;padding:16px;margin-bottom:16px;text-align:right}
-.success-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #e5e7eb}
-.success-row:last-child{border:0}
-.success-row .lbl{font-size:12px;color:#666}
-.success-row .val{font-size:14px;font-weight:700}
-.success-total{background:linear-gradient(135deg,#7a1f3d,#9b2c4f);color:#fff;padding:16px;border-radius:14px;margin-bottom:20px}
-.success-total .lbl{font-size:13px;opacity:0.9}
-.success-total .val{font-size:24px;font-weight:900}
-.btn-back{width:100%;padding:14px;background:#fff;color:#7a1f3d;border:2px solid #7a1f3d;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer}
-
-/* طلباتي */
-.my-res-header{background:linear-gradient(135deg,#7a1f3d,#9b2c4f);color:#fff;padding:20px;text-align:center}
-.my-res-header h2{font-size:20px;font-weight:900;margin-bottom:4px}
-.my-res-header p{font-size:12px;opacity:0.9}
-.res-list{padding:14px}
-.res-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);animation:fadeIn 0.4s}
-.res-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
-.res-id{font-size:12px;color:#666;margin-bottom:4px}
-.res-product{font-size:14px;font-weight:700}
-.status-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.status-badge.pending{background:#fef3c7;color:#92400e}
-.status-badge.confirmed{background:#d1fae5;color:#065f46}
-.status-badge.cancelled{background:#fee2e2;color:#991b1b}
-.status-badge.client_edit{background:#dbeafe;color:#1e40af}
-.res-details{font-size:13px;color:#666;margin-bottom:10px}
-.res-details b{color:#333}
-.reply-box{background:#f0f9ff;border-right:3px solid #3b82f6;padding:10px;border-radius:8px;font-size:12px;margin-bottom:10px}
-.reply-box.from-admin{background:#fdf2f5;border-right-color:#7a1f3d}
-.res-actions{display:flex;gap:8px}
-.res-actions button{flex:1;padding:10px;border:0;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
-.booking-card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,0.08)}
-.booking-msg{background:#f0f9ff;border-right:3px solid #3b82f6;padding:10px;border-radius:8px;font-size:13px;margin:8px 0}
-
-/* بطاقة المنتج في الرئيسية */
-.product-card-new{background:#fff;border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,0.08);animation:fadeIn 0.4s ease-out;overflow:hidden}
-.pc-top{display:flex;gap:12px;margin-bottom:12px}
-.pc-img{width:110px;height:140px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#f3f4f6}
-.pc-info{flex:1;min-width:0}
-.pc-name{font-size:16px;font-weight:900;margin-bottom:8px;line-height:1.3}
-.pc-price-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.pc-price{border-radius:10px;padding:8px;text-align:center}
-.pc-price.reg{background:linear-gradient(135deg,rgba(21,128,61,0.12),rgba(21,128,61,0.04));border:1.5px solid rgba(21,128,61,0.25)}
-.pc-price.tg{background:linear-gradient(135deg,#1e3a5f,#0f1f33);color:#fff}
-.pc-price .lbl{font-size:9px;font-weight:700;opacity:0.8;margin-bottom:2px}
-.pc-price .val{font-size:18px;font-weight:900}
-.pc-price.reg .val{color:#15803d}
-.pc-colors-mini{margin-top:6px}
-.pc-color-line{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:11px}
-.pc-color-dot{width:22px;height:22px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.15);flex-shrink:0}
-.pc-color-label{font-weight:800;min-width:36px}
-.pc-size-chips{display:flex;gap:4px;flex-wrap:wrap}
-.pc-size-chip{background:#f3f4f6;border-radius:6px;padding:2px 6px;font-size:10px;font-weight:700}
-.pc-size-chip.high{background:#d1fae5;color:#065f46}
-.pc-size-chip.medium{background:#fef3c7;color:#92400e}
-.pc-size-chip.low{background:#fee2e2;color:#991b1b}
-.pc-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.pc-btn{padding:11px 4px;border:0;border-radius:11px;font-size:12px;font-weight:800;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px;transition:transform 0.2s}
-.pc-btn:active{transform:scale(0.95)}
-.pc-btn.reserve{background:linear-gradient(135deg,#7a1f3d,#9b2c4f)}
-.pc-btn.order{background:linear-gradient(135deg,#0d9488,#14b8a6)}
-.pc-btn.wa{background:linear-gradient(135deg,#25d366,#128c7e)}
-
-/* شريط سفلي */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e5e7eb;display:flex;padding:8px 0;z-index:100}
-.nav-item{flex:1;text-align:center;padding:8px;cursor:pointer;transition:all 0.3s}
-.nav-item.active{color:#7a1f3d}
-.nav-item.active .icon{transform:scale(1.1)}
-.nav-item .icon{font-size:22px;display:block;margin-bottom:2px;transition:transform 0.3s}
-.nav-item .label{font-size:11px;font-weight:700}
-body{padding-bottom:70px}
-
-@media(max-width:640px){
-  .action-btn{font-size:11px;padding:12px 4px}
-  .pc-img{width:90px;height:120px}
-  .pc-name{font-size:14px}
-  .pc-price .val{font-size:16px}
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: { extend: {
+    fontFamily: { cairo: ['Cairo','sans-serif'] },
+    colors: {
+      burgundy: {50:'#FDF2F5',100:'#FCE7EF',200:'#F7CFD9',500:'#9E2A4B',600:'#7D1E3A',700:'#6E1E36',800:'#56162A',900:'#3D0F1D'},
+      slateDeep: '#0F172A'
+    },
+    boxShadow: { soft: '0 8px 30px rgba(0,0,0,0.06)' }
+  }}
 }
+</script>
+<style>
+body{font-family:'Cairo',sans-serif;background-color:#f1f5f9}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none}
+.btn-press{transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+.btn-press:active{transform:scale(.96)}
+.size-chip.active{border-color:#0d9488;background-color:#f0fdfa;box-shadow:0 0 0 2px rgba(13,148,136,.25)}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.6}}
+.pulse-dot{animation:pulseDot 1.8s infinite ease-in-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn .4s ease-out}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.3)}50%{transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+.bounce-in{animation:bounceIn .4s}
+/* Toast (متوافق مع store.css + احتياطي) */
+#toasts{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;width:90%;max-width:380px}
+.toast{background:#0F172A;color:#fff;font-size:13px;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fadeIn .3s;white-space:pre-line;text-align:center}
+.toast.warn{background:#b45309}.toast.error{background:#991b1b}.toast.success{background:#15803d}
 </style>
 </head>
-<body>
+<body class="flex justify-center items-start min-h-screen sm:py-6">
 
-<div id="loadingMsg" style="padding:40px;text-align:center"><h2>🌸 جاري التحميل...</h2></div>
-<div id="errorMsg" style="display:none;background:#fee2e2;color:#991b1b;padding:20px;border-radius:12px;margin:20px;text-align:center"><h3>⚠️ خطأ</h3><p id="errorText"></p></div>
+<div class="w-full max-w-[430px] bg-[#F8FAFC] min-h-screen sm:min-h-[844px] sm:rounded-[34px] shadow-2xl overflow-hidden flex flex-col relative border border-slate-200/80">
+
+<!-- ===== 1. الهيدر ===== -->
+<header id="appHeader" class="bg-gradient-to-l from-burgundy-800 via-burgundy-700 to-burgundy-900 text-white px-4 pt-5 pb-4 rounded-b-[26px] shadow-md">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-black tracking-tight leading-none" id="brandName">Miss Egypt</h1>
+      <p class="text-[11px] text-burgundy-100/90 mt-1 font-semibold" id="brandTag">كتالوج الموديلات</p>
+    </div>
+    <button onclick="showPage('messages')" class="btn-press relative w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center hover:bg-white/25">
+      <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <span id="bellDot" class="absolute top-2 right-2.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-burgundy-800"></span>
+    </button>
+  </div>
+  <div class="mt-3.5 relative">
+    <input id="searchInp" type="text" placeholder="ابحثي عن موديل..." oninput="renderCatalog()" class="w-full bg-white/95 text-slate-800 placeholder-slate-400 text-xs font-semibold rounded-2xl py-2.5 pr-10 pl-4 focus:outline-none focus:ring-2 focus:ring-burgundy-200 shadow-sm">
+    <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+  </div>
+</header>
+
+<!-- ===== 2. التصنيفات ===== -->
+<nav id="catBar" class="px-3.5 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar"></nav>
+
+<!-- ===== 3. الكتالوج (بطاقات مدمجة) ===== -->
+<main id="pg-catalog" class="px-3 mt-2.5 pb-24 flex-1">
+  <div id="loadingMsg" class="text-center py-12"><h2 class="text-slate-500 font-bold">🌸 جاري التحميل...</h2></div>
+  <div id="prodGrid"></div>
+  <div id="catEmpty" class="text-center py-12 text-slate-400 font-bold" style="display:none">لا توجد موديلات</div>
+</main>
+
+<!-- ===== صفحة طلباتي ===== -->
+<div id="pg-myres" class="flex-1 pb-24" style="display:none">
+  <div class="bg-gradient-to-l from-burgundy-700 to-burgundy-900 text-white px-4 py-5 rounded-b-[22px] text-center">
+    <h2 class="text-lg font-black">📦 طلباتي وفواتيري</h2>
+    <p class="text-[11px] opacity-90 mt-1">متابعة حالة طلباتك مباشرة من الإدارة</p>
+  </div>
+  <div id="myResList" class="px-3 pt-3 space-y-3"></div>
+</div>
+
+<!-- ===== صفحة الرسائل ===== -->
+<div id="pg-messages" class="flex-1 pb-24" style="display:none">
+  <div class="bg-gradient-to-l from-burgundy-700 to-burgundy-900 text-white px-4 py-5 rounded-b-[22px] text-center">
+    <h2 class="text-lg font-black">🔔 الرسائل والإشعارات</h2>
+    <p class="text-[11px] opacity-90 mt-1">ملاحظات وتعليمات الإدارة بخصوص طلباتك</p>
+  </div>
+  <div id="myMessagesList" class="px-3 pt-3 space-y-3"></div>
+</div>
+
+<!-- ===== صفحة النجاح ===== -->
+<div id="pg-success" class="flex-1 pb-24 px-5 pt-10 text-center" style="display:none">
+  <div class="w-20 h-20 mx-auto bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-full flex items-center justify-center text-4xl font-black shadow-lg bounce-in">✓</div>
+  <h1 id="successTitle" class="text-xl font-black mt-5 text-slate-900">تم إرسال طلبك بنجاح</h1>
+  <div id="succCard" class="bg-white rounded-2xl border border-slate-100 shadow-soft p-4 mt-5 text-right space-y-2"></div>
+  <div class="bg-gradient-to-l from-burgundy-700 to-burgundy-900 text-white rounded-2xl p-4 mt-4 flex items-center justify-between">
+    <span class="text-[12px] opacity-90 font-bold">الإجمالي</span>
+    <span id="succTotal" class="text-2xl font-black"></span>
+  </div>
+  <button onclick="showPage('catalog')" class="w-full mt-5 py-3 bg-white text-burgundy-700 border-2 border-burgundy-700 rounded-xl font-extrabold text-sm">🔙 العودة للكتالوج</button>
+</div>
+
+<!-- ===== 4. الشريط السفلي ===== -->
+<footer id="appFooter" class="fixed sm:absolute bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)] z-30">
+  <button onclick="showPage('catalog')" data-nav="catalog" class="nav-btn flex flex-col items-center gap-0.5 text-burgundy-700">
+    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+    <span class="text-[10.5px] font-extrabold">الرئيسية</span>
+  </button>
+  <button onclick="showPage('myres')" data-nav="myres" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-burgundy-700 transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+    <span class="text-[10.5px] font-bold">طلباتي</span>
+  </button>
+  <button onclick="showPage('messages')" data-nav="messages" class="nav-btn relative flex flex-col items-center gap-0.5 text-slate-400 hover:text-burgundy-700 transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+    <span id="navMsgBadge" class="absolute -top-1 right-3 bg-rose-500 text-white text-[8px] font-bold w-4 h-4 rounded-full flex items-center justify-center" style="display:none"></span>
+    <span class="text-[10.5px] font-bold">رسائل</span>
+  </button>
+  <button onclick="doLogout()" class="flex flex-col items-center gap-0.5 text-slate-400 hover:text-rose-600 transition">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    <span class="text-[10.5px] font-bold">خروج</span>
+  </button>
+</footer>
+
+</div><!-- /app frame -->
+
+<!-- ===== نافذة واتساب ===== -->
+<div id="waModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[1000] hidden items-center justify-center p-5">
+  <div class="bg-white rounded-[22px] w-full max-w-[420px] max-h-[92vh] overflow-y-auto bounce-in">
+    <div class="p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-black text-slate-900">📲 إرسال الطلب عن واتساب</h3>
+        <button onclick="closeWhatsAppModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-3 mb-3">
+        <img id="waProductImg" class="w-16 h-20 rounded-lg object-cover border border-slate-200" src="" alt="">
+        <div><div id="waProductName" class="font-extrabold text-sm text-slate-900"></div><div id="waProductDetails" class="text-[11px] text-slate-500 mt-1"></div></div>
+      </div>
+      <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 mb-3">
+        <h4 class="text-[12px] font-extrabold text-burgundy-700 mb-2">🎨 الألوان والمقاسات المتوفرة</h4>
+        <div id="waSizesBox" class="space-y-2"></div>
+      </div>
+      <label class="block bg-slate-100 border-2 border-dashed border-slate-300 rounded-xl p-2.5 text-center text-[11px] font-bold text-slate-500 cursor-pointer hover:bg-slate-200 mb-3">📷 إرفاق صورة إضافية<input type="file" id="waImageUpload" accept="image/*" class="hidden" onchange="handleImageUpload(event)"></label>
+      <div id="waAttachNote" class="text-[11px] text-emerald-700 text-center mb-2 hidden">🖼️ سيتم إرفاق صورة الموديل تلقائياً</div>
+      <div id="waMessage" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[12px] leading-loose text-slate-700 whitespace-pre-wrap max-h-44 overflow-y-auto mb-4"></div>
+      <button onclick="sendWhatsApp()" class="w-full py-3.5 bg-gradient-to-l from-emerald-500 to-green-600 text-white rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30">📲 إرسال للأدمن</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== نافذة تعديل الملف ===== -->
+<div id="profileModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[1000] hidden items-center justify-center p-5">
+  <div class="bg-white rounded-[22px] w-full max-w-[400px] max-h-[92vh] overflow-y-auto bounce-in">
+    <div class="p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-black text-slate-900">✏️ تعديل بياناتي</h3>
+        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 font-bold">✕</button>
+      </div>
+      <div class="mb-3"><label class="block text-[12px] font-bold text-slate-700 mb-1">الاسم *</label><input id="editName" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none"></div>
+      <div class="mb-3"><label class="block text-[12px] font-bold text-slate-700 mb-1">الهاتف *</label><input id="editPhone" type="tel" placeholder="01xxxxxxxx" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none"></div>
+      <div class="mb-3"><label class="block text-[12px] font-bold text-slate-700 mb-1">العنوان (اختياري)</label><textarea id="editAddress" rows="2" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none"></textarea></div>
+      <button onclick="saveProfile()" class="w-full py-3 bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white rounded-xl font-extrabold text-sm">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
 <div id="toasts"></div>
-
-<!-- صفحة الكتالوج -->
-<div id="pg-catalog" class="page" style="display:none">
-  <div class="top-bar">
-    <div class="logo"><h1 id="brandName">Miss Egypt</h1><span id="brandTag">كتالوج الموديلات</span></div>
-    <div class="top-icons"><button onclick="showPage('messages')" title="الرسائل">🔔</button></div>
-  </div>
-  <div class="search-box"><input id="searchInp" class="search-input" placeholder="🔍 ابحثي عن موديل..." oninput="renderCatalog()"></div>
-  <div class="cats" id="catBar"></div>
-  <div class="products" id="prodGrid" style="padding:14px"></div>
-  <div class="empty" id="catEmpty" style="display:none">لا توجد موديلات</div>
-  <div class="bottom-nav">
-    <div class="nav-item active" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
-    <div class="nav-item" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
-    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
-  </div>
-</div>
-
-<!-- صفحة تفاصيل الموديل -->
-<div id="pg-detail" class="page" style="display:none">
-  <div class="detail-header">
-    <button onclick="showPage('catalog')">→</button>
-    <h2>تفاصيل الموديل</h2>
-  </div>
-  <div class="detail-img" id="dImg"></div>
-  <div class="d-thumbs" id="dThumbs"></div>
-  <div class="detail-body">
-    <h1 class="detail-title" id="dName"></h1>
-    <div class="price-cards">
-      <div class="price-card regular">
-        <div class="label">السعر العادي</div>
-        <div class="amount" id="dPriceRegular">0 ج</div>
-      </div>
-      <div class="price-card telegram" id="dPriceTelegramCard" style="display:none">
-        <div class="label">📞 سعر تليجرام</div>
-        <div class="amount"><span id="dPriceTelegram">0</span> ج <span class="star">⭐</span></div>
-      </div>
-    </div>
-    <p class="detail-desc" id="dDesc"></p>
-    <div class="color-size-section">
-      <div class="color-size-title">🎨 الألوان والمقاسات</div>
-      <div id="colorSizeContainer"></div>
-    </div>
-    <div class="qty-row"><label style="font-weight:800">الكمية:</label><div class="qty-ctrl"><button onclick="chgQty(-1)">−</button><span id="dQty">1</span><button onclick="chgQty(1)">+</button></div></div>
-    <div class="update-note" id="dUpdate"></div>
-    <div class="profile-card" id="profileCard">
-      <div class="profile-info">
-        <div class="row"><b>الاسم:</b> <span id="profileName">—</span></div>
-        <div class="row"><b>الهاتف:</b> <span id="profilePhone">—</span></div>
-        <div class="row"><b>العنوان:</b> <span id="profileAddress">—</span></div>
-      </div>
-      <button class="profile-edit" onclick="openProfileModal()">✏️</button>
-    </div>
-    <div class="action-buttons">
-      <button class="action-btn reserve pulse-btn" onclick="submitOrder('reservation')"><span class="icon">📋</span> احجز</button>
-      <button class="action-btn order pulse-btn" onclick="submitOrder('order')"><span class="icon">🛒</span> اطلب الآن</button>
-      <button class="action-btn whatsapp pulse-btn" onclick="openWhatsAppModal()"><span class="icon">📱</span> واتساب</button>
-    </div>
-  </div>
-</div>
-
-<!-- نافذة واتساب -->
-<div class="wa-modal" id="waModal">
-  <div class="wa-modal-content">
-    <div class="wa-modal-header"><h3>📲 إرسال الطلب عن واتساب</h3><button class="wa-close" onclick="closeWhatsAppModal()">✕</button></div>
-    <div class="wa-product-preview">
-      <img id="waProductImg" class="wa-product-img" src="" alt="المنتج">
-      <div><div style="font-weight:800;font-size:14px" id="waProductName"></div><div style="font-size:12px;color:#666" id="waProductDetails"></div></div>
-    </div>
-    <div class="wa-sizes-box"><h4>🎨 الألوان والمقاسات المتوفرة</h4><div id="waSizesBox"></div></div>
-    <label class="wa-upload-btn">📷 إرفاق صورة إضافية<input type="file" id="waImageUpload" accept="image/*" onchange="handleImageUpload(event)"></label>
-    <div class="wa-attach-note" id="waAttachNote">🖼️ سيتم إرفاق صورة الموديل تلقائياً</div>
-    <div class="wa-message-box" id="waMessage"></div>
-    <button class="wa-send-btn" onclick="sendWhatsApp()"><span>📲</span> إرسال للأدمن</button>
-  </div>
-</div>
-
-<!-- نافذة تعديل الملف -->
-<div class="profile-modal" id="profileModal">
-  <div class="profile-modal-content">
-    <div class="wa-modal-header"><h3>✏️ تعديل بياناتي</h3><button class="wa-close" onclick="closeProfileModal()">✕</button></div>
-    <div class="profile-form-group"><label>الاسم *</label><input id="editName" type="text"></div>
-    <div class="profile-form-group"><label>الهاتف *</label><input id="editPhone" type="tel" placeholder="01xxxxxxxx"></div>
-    <div class="profile-form-group"><label>العنوان (اختياري)</label><textarea id="editAddress" rows="2"></textarea></div>
-    <button class="profile-save-btn" onclick="saveProfile()">💾 حفظ</button>
-  </div>
-</div>
-
-<!-- صفحة نجاح -->
-<div id="pg-success" class="page" style="display:none">
-  <div class="success-page">
-    <div class="success-icon">✓</div>
-    <h1 class="success-title" id="successTitle">تم إرسال طلبك بنجاح</h1>
-    <div class="success-card" id="succCard"></div>
-    <div class="success-total"><div class="lbl">الإجمالي</div><div class="val" id="succTotal"></div></div>
-    <button class="btn-back" onclick="showPage('catalog')">🔙 العودة للكتالوج</button>
-  </div>
-</div>
-
-<!-- صفحة طلباتي -->
-<div id="pg-myres" class="page" style="display:none">
-  <div class="my-res-header"><h2>📦 طلباتي وفواتيري</h2><p>متابعة حالة طلباتك مباشرة من الإدارة</p></div>
-  <div class="res-list" id="myResList" style="padding:14px"></div>
-  <div class="bottom-nav">
-    <div class="nav-item" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item active" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
-    <div class="nav-item" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
-    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
-  </div>
-</div>
-
-<!-- صفحة الرسائل -->
-<div id="pg-messages" class="page" style="display:none">
-  <div class="my-res-header"><h2>🔔 الرسائل والإشعارات</h2><p>ملاحظات وتعليمات الإدارة بخصوص طلباتك</p></div>
-  <div id="myMessagesList" style="padding:14px"></div>
-  <div class="bottom-nav">
-    <div class="nav-item" onclick="showPage('catalog')"><span class="icon">🏠</span><span class="label">الرئيسية</span></div>
-    <div class="nav-item" onclick="showPage('myres')"><span class="icon">📦</span><span class="label">طلباتي</span></div>
-    <div class="nav-item active" onclick="showPage('messages')"><span class="icon">🔔</span><span class="label">رسائل</span></div>
-    <div class="nav-item" onclick="doLogout()"><span class="icon">🚪</span><span class="label">خروج</span></div>
-  </div>
-</div>
 
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
@@ -336,327 +176,306 @@ body{padding-bottom:70px}
 <script src="js/11-realtime.js"></script>
 
 <script>
-(function(){
-  try { const user = getCurrentUser(); if (!user) { window.location.href = 'login.html'; return; } }
-  catch(e){ window.location.href = 'login.html'; }
-})();
+/* ===== فحص الجلسة ===== */
+(function(){ try{ if(!getCurrentUser()){ window.location.href='login.html'; return; } }catch(e){ window.location.href='login.html'; } })();
 
-let PRODUCTS=[], curModel=null, curColor=0, curSize=null, curQty=1, curImg=0, SIZES=[], userProfile=null, waImageData=null;
+let PRODUCTS=[], SIZES=[], userProfile=null, waImageData=null, curCat='الكل', selections={};
 
-function getSizes(){ return (SIZES && SIZES.length) ? SIZES : [{name:'مقاس واحد'},{name:'مقاس 2'},{name:'مقاس سايز'}]; }
+function getSizes(){ return (SIZES&&SIZES.length)?SIZES:[{name:'مقاس واحد'},{name:'مقاس 2'},{name:'مقاس سايز'}]; }
 function formatStock(v){ if(v>=999)return'∞';if(v===10)return'10+';if(v===20)return'20+';if(v===50)return'50+';return v; }
-function availFromStock(st){
-  if(!st) return 0;
-  if(st.type==='unlimited') return 999;
-  if(st.type==='range10') return 10;
-  if(st.type==='range20') return 20;
-  if(st.type==='range50') return 50;
-  return parseInt(st.value)||0;
-}
-async function reservedFor(pid,cn,sz){
-  try{ if(!window.sb)return 0;
-    const{data}=await window.sb.from('reservations').select('qty,status').eq('product_id',pid).eq('color_name',cn).eq('size',sz).neq('status','cancelled');
-    return(data||[]).reduce((a,r)=>a+(r.qty||0),0);
-  }catch(e){return 0;}
-}
+function availFromStock(st){ if(!st)return 0; if(st.type==='unlimited')return 999; if(st.type==='range10')return 10; if(st.type==='range20')return 20; if(st.type==='range50')return 50; return parseInt(st.value)||0; }
+function colorTotal(c){ return getSizes().reduce((a,s)=>a+availFromStock((c.stock||{})[s.name]),0); }
+function sizeClass(av){ return av===0?'low':av<=5?'medium':'high'; }
+function chipStyle(cls){ return cls==='high'?'text-teal-700 bg-teal-50':cls==='medium'?'text-amber-700 bg-amber-50':'text-rose-600 bg-rose-50'; }
+async function reservedFor(pid,cn,sz){ try{ if(!window.sb)return 0; const{data}=await window.sb.from('reservations').select('qty,status').eq('product_id',pid).eq('color_name',cn).eq('size',sz).neq('status','cancelled'); return(data||[]).reduce((a,r)=>a+(r.qty||0),0);}catch(e){return 0;} }
 
-/* ===== دالة الحفظ الذكية: تحذف الحقول الناقصة تلقائياً ===== */
+/* ===== الحفظ الذكي (يتجاهل الحقول الناقصة) ===== */
 async function tryInsertReservation(rec){
   const optional=['order_type','customer_address'];
   let cur={...rec};
   for(let i=0;i<optional.length+1;i++){
     const {error}=await window.sb.from('reservations').insert([cur]);
     if(!error) return {success:true};
-    const miss=optional.find(f=>error.message && error.message.includes(f));
+    const miss=optional.find(f=>error.message&&error.message.includes(f));
     if(miss){ delete cur[miss]; continue; }
     return {success:false,message:error.message};
   }
   return {success:false,message:'تعذر الحفظ'};
 }
 
+/* ===== بيانات العميل ===== */
 async function loadUserProfile(){
-  try{
-    const user = getCurrentUser(); if(!user || !window.sb) return;
-    const { data } = await window.sb.from('store_users').select('*').eq('id', user.id).single();
-    if(!data) return;
-    userProfile = data;
-    document.getElementById('profileName').textContent = data.name || '—';
-    document.getElementById('profilePhone').textContent = data.phone || '—';
-    document.getElementById('profileAddress').textContent = data.address || '—';
+  try{ const user=getCurrentUser(); if(!user||!window.sb)return;
+    const {data}=await window.sb.from('store_users').select('*').eq('id',user.id).single();
+    if(data) userProfile=data;
   }catch(e){console.warn('⚠️ profile',e);}
 }
-
-window.openProfileModal = function(){
-  document.getElementById('editName').value = userProfile?.name || '';
-  document.getElementById('editPhone').value = userProfile?.phone || '';
-  document.getElementById('editAddress').value = userProfile?.address || '';
-  document.getElementById('profileModal').classList.add('show');
+window.openProfileModal=function(){
+  document.getElementById('editName').value=userProfile?.name||'';
+  document.getElementById('editPhone').value=userProfile?.phone||'';
+  document.getElementById('editAddress').value=userProfile?.address||'';
+  document.getElementById('profileModal').classList.remove('hidden');
+  document.getElementById('profileModal').classList.add('flex');
 };
-window.closeProfileModal = function(){ document.getElementById('profileModal').classList.remove('show'); };
-
-window.saveProfile = async function(){
-  try{
-    const name=document.getElementById('editName').value.trim();
-    const phone=document.getElementById('editPhone').value.trim();
-    const address=document.getElementById('editAddress').value.trim();
-    if(!name||!phone) return toast('الاسم والهاتف مطلوبان','warn');
+window.closeProfileModal=function(){ document.getElementById('profileModal').classList.add('hidden'); document.getElementById('profileModal').classList.remove('flex'); };
+window.saveProfile=async function(){
+  try{ const name=document.getElementById('editName').value.trim(),phone=document.getElementById('editPhone').value.trim(),address=document.getElementById('editAddress').value.trim();
+    if(!name||!phone)return toast('الاسم والهاتف مطلوبان','warn');
     const user=getCurrentUser();
-    let { error } = await window.sb.from('store_users').update({name,phone,address}).eq('id',user.id);
-    if(error && error.message.includes('address')){
-      ({error} = await window.sb.from('store_users').update({name,phone}).eq('id',user.id));
-    }
-    if(error) return toast('فشل الحفظ: '+error.message,'error');
+    let {error}=await window.sb.from('store_users').update({name,phone,address}).eq('id',user.id);
+    if(error&&error.message.includes('address')) ({error}=await window.sb.from('store_users').update({name,phone}).eq('id',user.id));
+    if(error)return toast('فشل الحفظ: '+error.message,'error');
     userProfile={...userProfile,name,phone,address};
-    document.getElementById('profileName').textContent=name;
-    document.getElementById('profilePhone').textContent=phone;
-    document.getElementById('profileAddress').textContent=address||'—';
     closeProfileModal(); toast('تم الحفظ ✔');
   }catch(e){toast('خطأ: '+e.message,'error');}
 };
 
-window.loadAll = async function(){
+/* ===== التصنيفات ===== */
+function buildCats(){
+  document.getElementById('catBar').innerHTML=CFG.CATS.map(c=>`<button onclick="window._setCat('${c}')" class="cat-pill btn-press shrink-0 px-4 py-1.5 rounded-full text-xs font-bold ${c===curCat?'bg-burgundy-700 text-white shadow-sm':'bg-white text-slate-700 border border-slate-200'}">${c}</button>`).join('');
+}
+window._setCat=function(c){curCat=c;buildCats();renderCatalog();};
+
+/* ===== تحميل الكل ===== */
+window.loadAll=async function(){
   try{
-    if(!window.sb){document.getElementById('errorMsg').style.display='block';return;}
+    if(!window.sb){toast('لا يوجد اتصال بقاعدة البيانات','error');return;}
     SIZES=(typeof loadSizes==='function')?await loadSizes():[];
     if(!SIZES||!SIZES.length) SIZES=[{name:'مقاس واحد'},{name:'مقاس 2'},{name:'مقاس سايز'}];
     const{data,error}=await window.sb.from('products').select('*').eq('active',true).order('updated_at',{ascending:false});
-    if(error){document.getElementById('errorMsg').style.display='block';return;}
+    if(error){toast('خطأ تحميل: '+error.message,'error');return;}
     PRODUCTS=data||[];
     document.getElementById('loadingMsg').style.display='none';
-    document.getElementById('pg-catalog').style.display='block';
     document.getElementById('brandName').textContent=CFG.STORE_NAME;
+    document.getElementById('brandTag').textContent=CFG.STORE_TAG||'كتالوج الموديلات';
     buildCats();renderCatalog();
     await loadUserProfile();
     if(typeof initRealtime==='function')initRealtime();
-  }catch(e){
-    document.getElementById('loadingMsg').style.display='none';
-    document.getElementById('errorMsg').style.display='block';
-    document.getElementById('errorText').textContent=e.message;
-  }
+  }catch(e){document.getElementById('loadingMsg').style.display='none';toast('خطأ: '+e.message,'error');}
 };
 
-let curCat='الكل';
-function buildCats(){document.getElementById('catBar').innerHTML=CFG.CATS.map(c=>`<button class="cat-btn ${c===curCat?'active':''}" onclick="window._setCat('${c}')">${c}</button>`).join('');}
-window._setCat=function(c){curCat=c;buildCats();renderCatalog();};
-
+/* ===== رسم الكتالوج (بطاقات مدمجة بتصميم Tailwind) ===== */
 window.renderCatalog=function(){
   const q=(document.getElementById('searchInp').value||'').trim();
-  let list=PRODUCTS.filter(m=>(curCat==='الكل'||m.category===curCat)&&(!q||m.name.includes(q)));
+  const list=PRODUCTS.filter(m=>(curCat==='الكل'||m.category===curCat)&&(!q||m.name.includes(q)));
   document.getElementById('catEmpty').style.display=list.length?'none':'block';
   document.getElementById('prodGrid').innerHTML=list.map((m,i)=>{
     const colors=m.colors||[];
     const regPrice=m.price_user||m.price;
     const tgPrice=m.price_telegram;
-    let colorLines='';
-    colors.forEach(c=>{
+    const totalAll=colors.reduce((a,c)=>a+colorTotal(c),0);
+    const sel=selections[i]||{};
+    // صفوف الألوان
+    let colorRows='';
+    colors.forEach((c,ci)=>{
       let chips='';
       getSizes().forEach(s=>{
         const av=availFromStock((c.stock||{})[s.name]);
-        const cls=av===0?'low':av<=5?'medium':'high';
-        chips+=`<span class="pc-size-chip ${cls}">${s.name}: ${formatStock(av)}</span>`;
+        const cls=sizeClass(av);
+        const isActive=sel.colorIdx===ci&&sel.size===s.name;
+        chips+=`<button onclick="selectSize(${i},${ci},'${esc(s.name)}')" class="size-chip btn-press ${isActive?'active':''} bg-white border border-slate-200 rounded-md px-1.5 py-1 flex items-center justify-between gap-1">
+          <span class="text-[9.5px] font-bold text-slate-700 truncate">${s.name}</span>
+          <span class="text-[9.5px] font-extrabold ${chipStyle(cls)} px-1 rounded shrink-0">${formatStock(av)}</span>
+        </button>`;
       });
-      const dot=c.image?`<img class="pc-color-dot" src="${c.image}" onerror="this.style.background='${c.hex||'#ccc'}'">`:`<div class="pc-color-dot" style="background:${c.hex||'#ccc'}"></div>`;
-      colorLines+=`<div class="pc-color-line">${dot}<span class="pc-color-label">${esc(c.name||'لون')}</span><div class="pc-size-chips">${chips}</div></div>`;
+      const cImg=c.image?`<img src="${c.image}" class="w-9 h-10 rounded-md object-cover border border-slate-200 shrink-0" onerror="this.style.background='${c.hex||'#ccc'}';this.src=''">`:`<div class="w-9 h-10 rounded-md shrink-0" style="background:${c.hex||'#ccc'}"></div>`;
+      colorRows+=`<div class="bg-slate-50/90 border border-slate-200/80 rounded-lg p-1.5 flex items-center gap-2">
+        ${cImg}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold text-slate-800 flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:${c.hex||'#6E1E36'}"></span>${esc(c.name||'لون')}</span>
+            <span class="text-[9.5px] font-bold text-slate-500">${formatStock(colorTotal(c))}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-1">${chips}</div>
+        </div>
+      </div>`;
     });
-    const priceBar = tgPrice
-      ? `<div class="pc-price-bar"><div class="pc-price reg"><div class="lbl">السعر العادي</div><div class="val">${money(regPrice)}</div></div><div class="pc-price tg"><div class="lbl">📞 تليجرام</div><div class="val">${money(tgPrice)} ⭐</div></div></div>`
-      : `<div class="pc-price-bar"><div class="pc-price reg" style="grid-column:1/3"><div class="lbl">السعر العادي</div><div class="val">${money(regPrice)}</div></div></div>`;
-    return `<div class="product-card-new">
-      <div class="pc-top">
-        <img class="pc-img" src="${m.main_image||''}" onerror="this.style.background='#f3f4f6'">
-        <div class="pc-info">
-          <div class="pc-name">${esc(m.name)}</div>
+    const priceBar=tgPrice
+      ? `<div class="grid grid-cols-2 gap-1.5 mt-1.5">
+          <div class="bg-emerald-50/90 border border-emerald-200/80 rounded-lg px-2 py-1 flex flex-col items-center justify-center"><span class="text-[9px] font-bold text-emerald-800 leading-none">السعر العادي</span><span class="text-xs font-black text-emerald-700 mt-0.5 leading-none">${money(regPrice)}</span></div>
+          <div class="bg-slateDeep border border-slate-700 rounded-lg px-2 py-1 flex flex-col items-center justify-center"><span class="text-[9px] font-bold text-slate-300 leading-none">📞 تليجرام</span><span class="text-xs font-black text-white mt-0.5 leading-none">⭐ ${money(tgPrice)}</span></div>
+        </div>`
+      : `<div class="bg-emerald-50/90 border border-emerald-200/80 rounded-lg px-2 py-1.5 mt-1.5 flex items-center justify-between"><span class="text-[10px] font-bold text-emerald-800">السعر العادي</span><span class="text-sm font-black text-emerald-700">${money(regPrice)}</span></div>`;
+    const mainImg=m.main_image?`<img src="${m.main_image}" class="w-full h-full object-cover" onerror="this.style.display='none'">`:`<div class="w-full h-full bg-gradient-to-b from-burgundy-700 to-burgundy-900 flex items-center justify-center text-white text-[10px]">صورة</div>`;
+    return `<article class="product-card fade-in bg-white rounded-[20px] shadow-soft border border-slate-100 overflow-hidden p-2.5 mb-3">
+      <div class="flex items-stretch gap-2.5">
+        <div class="relative w-24 h-28 shrink-0 rounded-xl overflow-hidden border border-burgundy-100 shadow-sm bg-slate-100">${mainImg}
+          <span class="absolute bottom-1 right-1 left-1 text-center bg-black/55 backdrop-blur-sm text-white text-[8.5px] font-bold py-0.5 rounded-md">الإجمالي: ${formatStock(totalAll)}</span>
+        </div>
+        <div class="flex-1 flex flex-col justify-between min-w-0 py-0.5">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900 leading-tight">${esc(m.name)}</h2>
+            <div class="inline-flex items-center gap-1 bg-amber-50 text-amber-800 border border-amber-200/80 px-1.5 py-0.5 rounded-md text-[9px] font-bold mt-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>آخر تحديث: ${timeAgo(m.updated_at)}
+            </div>
+            ${m.description?`<p class="text-[9px] font-semibold text-slate-600 mt-1 leading-snug bg-slate-50 border border-slate-100 rounded-md px-1.5 py-0.5">${esc(m.description)}</p>`:''}
+          </div>
           ${priceBar}
-          <div class="pc-colors-mini">${colorLines||'<div style="font-size:11px;color:#999">لا ألوان</div>'}</div>
         </div>
       </div>
-      <div class="pc-actions">
-        <button class="pc-btn reserve" onclick="event.stopPropagation();window._openModel(${i})">📋 احجز</button>
-        <button class="pc-btn order" onclick="event.stopPropagation();window._openModel(${i})">🛒 اطلب</button>
-        <button class="pc-btn wa" onclick="event.stopPropagation();openWA(CFG.WA_ADMIN,'أرغب في: ${esc(m.name)}')">📱 واتساب</button>
+      <div class="h-px bg-slate-100 my-2"></div>
+      <div class="flex items-center justify-between mb-1.5 px-0.5">
+        <span class="text-[11px] font-extrabold text-slate-800">الألوان والمقاسات المتاحة</span>
+        <span class="text-[9.5px] font-semibold text-slate-500">اضغطي لتحديد المقاس</span>
       </div>
-    </div>`;
+      <div class="space-y-1.5">${colorRows||'<div class="text-[11px] text-slate-400 text-center py-2">لا توجد ألوان</div>'}</div>
+      <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+        <button onclick="submitOrder(${i},'reservation')" class="btn-press bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white py-2 rounded-lg font-bold text-[11px] shadow-sm flex items-center justify-center gap-1">📋 احجز</button>
+        <button onclick="submitOrder(${i},'order')" class="btn-press bg-gradient-to-l from-teal-600 to-teal-700 text-white py-2 rounded-lg font-bold text-[11px] shadow-sm flex items-center justify-center gap-1">🛒 اطلب</button>
+        <button onclick="openWhatsAppModal(${i})" class="btn-press bg-gradient-to-l from-emerald-500 to-green-600 text-white py-2 rounded-lg font-bold text-[11px] shadow-sm flex items-center justify-center gap-1">📱 واتساب</button>
+      </div>
+    </article>`;
   }).join('');
 };
 
+/* ===== اختيار المقاس ===== */
+window.selectSize=function(pi,ci,size){
+  selections[pi]={colorIdx:ci,size};
+  // تحديث الـ chips لهذا المنتج فقط
+  const card=document.querySelectorAll('.product-card')[pi];
+  if(card){card.querySelectorAll('.size-chip').forEach(el=>el.classList.remove('active'));
+    const btns=card.querySelectorAll('.size-chip');
+    // نعيد الرسم البسيط: نبحث عن الزر المطابق
+    btns.forEach(b=>{ if(b.getAttribute('onclick')===`selectSize(${pi},${ci},'${size}')`) b.classList.add('active'); });
+  }
+  toast('تم اختيار: '+PRODUCTS[pi].colors[ci].name+' · '+size);
+};
+
+/* ===== التنقل بين الصفحات ===== */
 window.showPage=function(p){
-  document.querySelectorAll('.page').forEach(x=>x.style.display='none');
-  const el=document.getElementById('pg-'+p); if(el)el.style.display='block';
+  document.getElementById('pg-catalog').style.display=p==='catalog'?'block':'none';
+  document.getElementById('pg-myres').style.display=p==='myres'?'block':'none';
+  document.getElementById('pg-messages').style.display=p==='messages'?'block':'none';
+  document.getElementById('pg-success').style.display=p==='success'?'block':'none';
+  document.getElementById('appHeader').style.display=p==='success'?'none':'block';
+  document.getElementById('catBar').style.display=p==='catalog'?'flex':'none';
+  document.querySelectorAll('.nav-btn').forEach(b=>{const on=b.dataset.nav===p;b.classList.toggle('text-burgundy-700',on);b.classList.toggle('text-slate-400',!on);});
   window.scrollTo(0,0);
   if(p==='myres') loadMyRes();
   if(p==='messages') loadMyMessages();
 };
 
-window._openModel=function(i){
-  curModel=PRODUCTS[i];curColor=0;curSize=null;curQty=1;curImg=0;waImageData=null;
-  renderDetail();showPage('detail');
-};
-
-function renderDetail(){
-  const m=curModel;if(!m)return;
-  const colors=m.colors||[];
-  const imgs=[m.main_image,...colors.map(c=>c.image)].filter(Boolean);
-  document.getElementById('dImg').innerHTML=`<img src="${imgs[curImg]||m.main_image||''}" style="width:100%;height:100%;object-fit:cover"><span class="img-counter">${curImg+1}/${imgs.length||1}</span><span class="price-tag">${money(m.price_user||m.price)}</span>`;
-  document.getElementById('dThumbs').innerHTML=imgs.map((s,x)=>`<img class="d-thumb ${x===curImg?'active':''}" src="${s}" onclick="window._pickImg(${x})">`).join('');
-  document.getElementById('dName').textContent=m.name;
-  document.getElementById('dPriceRegular').textContent=money(m.price_user||m.price);
-  if(m.price_telegram){document.getElementById('dPriceTelegram').textContent=m.price_telegram;document.getElementById('dPriceTelegramCard').style.display='block';}
-  else{document.getElementById('dPriceTelegramCard').style.display='none';}
-  document.getElementById('dDesc').textContent=m.description||'';
-  document.getElementById('dQty').textContent=curQty;
-  renderColorSizes();
-  document.getElementById('dUpdate').innerHTML=`🕐 آخر تحديث: <b>${timeAgo(m.updated_at)}</b>`;
-}
-
-async function renderColorSizes(){
+/* ===== تقديم طلب/حجز ===== */
+window.submitOrder=async function(pi,type){
   try{
-    const m=curModel; const colors=m.colors||[]; let html='';
-    for(let x=0;x<colors.length;x++){
-      const c=colors[x]; const isSel=x===curColor;
-      html+=`<div class="color-row ${isSel?'selected':''}" onclick="window._pickColor(${x})">`;
-      html+=`<img class="color-img" src="${c.image||''}" onerror="this.style.background='${c.hex||'#ccc'}'">`;
-      html+=`<div class="color-info"><div class="color-name">${esc(c.name||'لون')}</div><div class="sizes-row">`;
-      for(const s of getSizes()){
-        const st=(c.stock||{})[s.name]||{type:'exact',value:0};
-        let av=0,maxVal=50;
-        if(st.type==='unlimited'){av=999;maxVal=100;}
-        else if(st.type==='range10'){av=10;maxVal=10;}
-        else if(st.type==='range20'){av=20;maxVal=20;}
-        else if(st.type==='range50'){av=50;maxVal=50;}
-        else{const v=parseInt(st.value)||0;const used=await reservedFor(m.id,c.name,s.name);av=Math.max(0,v-used);maxVal=v;}
-        const pct=maxVal>0?Math.min(100,(av/maxVal)*100):0;
-        const cls=av===0?'low':av<=5?'medium':'high';
-        const isSizeSel=isSel&&curSize===s.name;
-        html+=`<div class="size-box ${isSizeSel?'selected':''} ${av===0?'disabled':''}" onclick="event.stopPropagation();window._pickSize('${esc(s.name)}')">`;
-        html+=`<div class="size-name">${s.name}</div><div class="size-qty ${cls}">${formatStock(av)}</div>`;
-        html+=`<div class="progress-bar"><div class="progress-fill ${cls}" style="width:${pct}%"></div></div></div>`;
-      }
-      html+=`</div></div></div>`;
-    }
-    document.getElementById('colorSizeContainer').innerHTML=html||'<div style="text-align:center;color:#999;padding:20px">لا توجد ألوان</div>';
-  }catch(e){console.error('❌ colors',e);document.getElementById('colorSizeContainer').innerHTML='<div style="text-align:center;color:#999;padding:20px">خطأ في تحميل الألوان</div>';}
-}
-
-window._pickImg=function(x){curImg=x;renderDetail();};
-window._pickColor=function(x){curColor=x;curSize=null;renderDetail();};
-window._pickSize=function(s){curSize=s;renderColorSizes();};
-window.chgQty=function(d){curQty=Math.max(1,curQty+d);document.getElementById('dQty').textContent=curQty;};
-
-window.submitOrder=async function(type){
-  try{
-    const m=curModel,c=(m.colors||[])[curColor];
+    const m=PRODUCTS[pi]; if(!m)return;
+    const sel=selections[pi];
+    if(!sel)return toast('اختاري اللون والمقاس أولاً','warn');
+    const c=m.colors[sel.colorIdx]; if(!c)return toast('اختاري لوناً','warn');
     if(!userProfile||!userProfile.name||!userProfile.phone){toast('يرجى إكمال بياناتك أولاً','warn');openProfileModal();return;}
-    if(!c)return toast('اختاري لوناً','warn');
-    if(!curSize)return toast('اختاري مقاساً','warn');
-    const st=(c.stock||{})[curSize]||{type:'exact',value:0};
+    const st=(c.stock||{})[sel.size]||{type:'exact',value:0};
     let av=availFromStock(st);
-    if(st.type==='exact'){const v=parseInt(st.value)||0;const used=await reservedFor(m.id,c.name,curSize);av=Math.max(0,v-used);}
+    if(st.type==='exact'){const v=parseInt(st.value)||0;const used=await reservedFor(m.id,c.name,sel.size);av=Math.max(0,v-used);}
     if(av<=0)return toast('غير متاح حالياً','error');
     const id=Date.now(),fp=m.price_user||m.price;
-    const rec={id,product_id:m.id,product_name:m.name,color_name:c.name,size:curSize,qty:curQty,price:m.price,final_price:fp,customer_name:userProfile.name,customer_phone:userProfile.phone,customer_address:userProfile.address||'',notes:'',order_type:type,status:'pending',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+    const rec={id,product_id:m.id,product_name:m.name,color_name:c.name,size:sel.size,qty:1,price:m.price,final_price:fp,customer_name:userProfile.name,customer_phone:userProfile.phone,customer_address:userProfile.address||'',notes:'',order_type:type,status:'pending',created_at:new Date().toISOString(),updated_at:new Date().toISOString()};
     const res=await tryInsertReservation(rec);
     if(!res.success)return toast('فشل: '+res.message,'error');
     document.getElementById('successTitle').textContent=type==='order'?'تم إرسال طلبك بنجاح':'تم الحجز بنجاح';
-    document.getElementById('succCard').innerHTML=`<div class="success-row"><div><div class="lbl">رقم الطلب</div><div class="val">#REQ-${id}</div></div></div><div class="success-row"><div><div class="lbl">المنتج</div><div class="val">${esc(m.name)} — ${esc(c.name)}</div></div></div><div class="success-row"><div><div class="lbl">المقاس/الكمية</div><div class="val">${curSize} · ${curQty}</div></div></div><div class="success-row"><div><div class="lbl">العميل</div><div class="val">${esc(userProfile.name)}</div></div></div>`;
-    document.getElementById('succTotal').textContent=money(fp*curQty);
+    document.getElementById('succCard').innerHTML=`
+      <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-[11px] text-slate-500">رقم الطلب</span><span class="text-[12px] font-bold">#REQ-${id}</span></div>
+      <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-[11px] text-slate-500">المنتج</span><span class="text-[12px] font-bold">${esc(m.name)} — ${esc(c.name)}</span></div>
+      <div class="flex justify-between py-1.5 border-b border-slate-100"><span class="text-[11px] text-slate-500">المقاس</span><span class="text-[12px] font-bold">${sel.size}</span></div>
+      <div class="flex justify-between py-1.5"><span class="text-[11px] text-slate-500">العميل</span><span class="text-[12px] font-bold">${esc(userProfile.name)}</span></div>`;
+    document.getElementById('succTotal').textContent=money(fp);
     showPage('success');
-    openWA(CFG.WA_ADMIN,`🔔 ${type==='order'?'طلب جديد':'حجز جديد'}\n📋 #REQ-${id}\n👗 ${m.name}\n🎨 ${c.name}\n📐 ${curSize} · ${curQty}\n💰 ${money(fp*curQty)}\n👤 ${userProfile.name}\n📱 2${userProfile.phone}`);
+    openWA(CFG.WA_ADMIN,`🔔 ${type==='order'?'طلب جديد':'حجز جديد'}\n📋 #REQ-${id}\n👗 ${m.name}\n🎨 ${c.name}\n📐 ${sel.size}\n💰 ${money(fp)}\n👤 ${userProfile.name}\n📱 2${userProfile.phone}`);
   }catch(e){toast('خطأ: '+e.message,'error');}
 };
 
-/* ===== نافذة واتساب مع صورة الموديل + المقاسات ===== */
-window.openWhatsAppModal=function(){
-  const m=curModel,c=(m.colors||[])[curColor];
-  if(!c)return toast('اختاري لوناً','warn');
-  if(!curSize)return toast('اختاري مقاساً','warn');
+/* ===== نافذة واتساب (صورة الموديل + مقاسات صورة+نص) ===== */
+window.openWhatsAppModal=function(pi){
+  const m=PRODUCTS[pi]; if(!m)return;
+  const sel=selections[pi]; const colors=m.colors||[];
+  const c=sel?colors[sel.colorIdx]:null;
+  if(!c)return toast('اختاري اللون والمقاس أولاً','warn');
   document.getElementById('waProductImg').src=m.main_image||'';
   document.getElementById('waProductName').textContent=m.name;
-  document.getElementById('waProductDetails').textContent=`${c.name} · ${curSize} · ${curQty}`;
-  // بناء قائمة الألوان والمقاسات (صورة + نص)
-  const colors=m.colors||[];
+  document.getElementById('waProductDetails').textContent=`${c.name} · ${sel.size}`;
   let sizesHtml='';
   colors.forEach(cc=>{
     let chips='';
-    getSizes().forEach(s=>{
-      const av=availFromStock((cc.stock||{})[s.name]);
-      const cls=av===0?'low':av<=5?'medium':'high';
-      chips+=`<span class="wa-size-chip ${cls}">${s.name}: ${formatStock(av)}</span>`;
-    });
-    const img=cc.image?`<img class="wa-color-img" src="${cc.image}" onerror="this.style.background='${cc.hex||'#ccc'}'">`:`<div class="wa-color-img" style="background:${cc.hex||'#ccc'}"></div>`;
-    sizesHtml+=`<div class="wa-color-line">${img}<span class="wa-color-name">${esc(cc.name||'لون')}</span><div class="wa-size-chips">${chips}</div></div>`;
+    getSizes().forEach(s=>{const av=availFromStock((cc.stock||{})[s.name]);chips+=`<span class="wa-size-chip ${sizeClass(av)==='high'?'text-teal-700 bg-teal-50':sizeClass(av)==='medium'?'text-amber-700 bg-amber-50':'text-rose-600 bg-rose-50'} text-[10px] font-bold px-1.5 py-0.5 rounded">${s.name}: ${formatStock(av)}</span>`;});
+    const img=cc.image?`<img src="${cc.image}" class="w-9 h-9 rounded-full object-cover border-2 border-white shadow shrink-0" onerror="this.style.background='${cc.hex||'#ccc'}';this.src=''">`:`<div class="w-9 h-9 rounded-full shrink-0" style="background:${cc.hex||'#ccc'}"></div>`;
+    sizesHtml+=`<div class="flex items-center gap-2 pb-2 mb-2 border-b border-dashed border-slate-200 last:border-0 last:mb-0 last:pb-0">${img}<span class="text-[12px] font-extrabold min-w-[40px]">${esc(cc.name||'لون')}</span><div class="flex gap-1 flex-wrap">${chips}</div></div>`;
   });
-  document.getElementById('waSizesBox').innerHTML=sizesHtml||'<div style="font-size:12px;color:#999">لا توجد ألوان</div>';
-  // الرسالة الكاملة
-  let msg=`🌸 طلب جديد من ${CFG.STORE_NAME}\n`;
-  msg+=`👗 المنتج: ${m.name}\n`;
-  msg+=`🎨 اللون المختار: ${c.name}\n`;
-  msg+=`📐 المقاس: ${curSize}\n`;
-  msg+=`🔢 الكمية: ${curQty}\n`;
-  msg+=`💰 السعر العادي: ${money(m.price_user||m.price)}\n`;
+  document.getElementById('waSizesBox').innerHTML=sizesHtml||'<div class="text-[11px] text-slate-400">لا توجد ألوان</div>';
+  let msg=`🌸 طلب جديد من ${CFG.STORE_NAME}\n👗 المنتج: ${m.name}\n🎨 اللون المختار: ${c.name}\n📐 المقاس: ${sel.size}\n🔢 الكمية: 1\n💰 السعر العادي: ${money(m.price_user||m.price)}\n`;
   if(m.price_telegram) msg+=`💰 سعر تليجرام: ${money(m.price_telegram)}\n`;
-  msg+=`👤 الاسم: ${userProfile?.name||''}\n`;
-  msg+=`📱 الهاتف: ${userProfile?.phone||''}\n`;
-  msg+=`📍 العنوان: ${userProfile?.address||''}\n`;
-  msg+=`📝 ملاحظات: `;
+  msg+=`👤 الاسم: ${userProfile?.name||''}\n📱 الهاتف: ${userProfile?.phone||''}\n📍 العنوان: ${userProfile?.address||''}\n📝 ملاحظات: `;
   document.getElementById('waMessage').textContent=msg;
   waImageData=null;
-  document.getElementById('waAttachNote').style.display = m.main_image ? 'block' : 'none';
-  document.getElementById('waModal').classList.add('show');
+  document.getElementById('waAttachNote').classList.toggle('hidden',!m.main_image);
+  document.getElementById('waModal').classList.remove('hidden');
+  document.getElementById('waModal').classList.add('flex');
+  window._waModel=m;
 };
-window.closeWhatsAppModal=function(){document.getElementById('waModal').classList.remove('show');};
+window.closeWhatsAppModal=function(){ document.getElementById('waModal').classList.add('hidden'); document.getElementById('waModal').classList.remove('flex'); };
 window.handleImageUpload=function(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{waImageData=ev.target.result;toast('تم إرفاق الصورة ✔');};r.readAsDataURL(f);};
-
 window.sendWhatsApp=async function(){
   const msg=document.getElementById('waMessage').textContent;
   const url=`https://wa.me/${CFG.WA_ADMIN}?text=${encodeURIComponent(msg)}`;
-  const mainImg=curModel?.main_image;
-  // نحاول إرفاق صورة الموديل فعلياً عبر navigator.share
+  const mainImg=window._waModel?.main_image;
   let file=null;
   try{
-    if(waImageData){
-      const b=await (await fetch(waImageData)).blob();
-      file=new File([b],'product.jpg',{type:'image/jpeg'});
-    } else if(mainImg && typeof imageToBase64==='function'){
-      const b64=await imageToBase64(mainImg);
-      if(b64){ const b=await (await fetch(b64)).blob(); file=new File([b],'product.jpg',{type:'image/jpeg'}); }
-    }
-  }catch(e){console.warn('image attach fail',e);}
-  if(file && navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file],text:msg}); closeWhatsAppModal(); toast('تم الإرسال ✔'); return; }
-    catch(err){ /* المستخدم ألغى أو غير مدعوم -> نفتح النص فقط */ }
+    if(waImageData){const b=await(await fetch(waImageData)).blob();file=new File([b],'product.jpg',{type:'image/jpeg'});}
+    else if(mainImg&&typeof imageToBase64==='function'){const b64=await imageToBase64(mainImg);if(b64){const b=await(await fetch(b64)).blob();file=new File([b],'product.jpg',{type:'image/jpeg'});}}
+  }catch(e){console.warn('img',e);}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],text:msg});closeWhatsAppModal();toast('تم الإرسال ✔');return;}catch(err){}
   }
-  window.open(url,'_blank');
-  closeWhatsAppModal();
-  toast(file?'تم فتح واتساب (الصورة قد تُرفق يدوياً)':'تم فتح واتساب ✔');
+  window.open(url,'_blank');closeWhatsAppModal();
+  toast(file?'تم فتح واتساب (أرفقي الصورة يدوياً إن لم تُرسل)':'تم فتح واتساب ✔');
 };
 
+/* ===== طلباتي ===== */
 window.loadMyRes=async function(){
   try{
     const user=getCurrentUser();
-    if(!user||!user.phone){document.getElementById('myResList').innerHTML='<div class="empty">يرجى إكمال بياناتك أولاً</div>';return;}
+    if(!user||!user.phone){document.getElementById('myResList').innerHTML='<div class="text-center text-slate-400 font-bold py-8">يرجى إكمال بياناتك أولاً</div>';return;}
     const{data}=await window.sb.from('reservations').select('*').eq('customer_phone',user.phone).order('created_at',{ascending:false});
     const list=data||[];
-    const sm={pending:'🕐 قيد المراجعة',confirmed:'✅ مقبول',cancelled:'❌ ملغى',client_edit:'✏️ مطلوب تعديل'};
+    const sm={pending:['🕐 قيد المراجعة','bg-amber-50 text-amber-800 border-amber-200'],confirmed:['✅ مقبول','bg-emerald-50 text-emerald-800 border-emerald-200'],cancelled:['❌ ملغى','bg-rose-50 text-rose-800 border-rose-200'],client_edit:['✏️ مطلوب تعديل','bg-sky-50 text-sky-800 border-sky-200']};
     document.getElementById('myResList').innerHTML=list.length?list.map(r=>{
       const total=(r.final_price||r.price)*r.qty;
       const tl=r.order_type==='order'?'🛒 طلب فوري':'📋 حجز';
-      return `<div class="res-card"><div class="res-top"><div><div class="res-id">#REQ-${r.id} · ${tl} · ${sm[r.status]||r.status}</div><div class="res-product">${esc(r.product_name)} — ${esc(r.color_name)}</div></div></div><div class="res-details"><div><b>المقاس:</b> ${r.size} · <b>الكمية:</b> ${r.qty}</div><div><b>الإجمالي:</b> ${money(total)}</div></div>${r.admin_notes?`<div class="reply-box from-admin">📩 <b>ملاحظة الإدارة:</b> ${esc(r.admin_notes)}</div>`:''}<div class="res-actions"><button style="background:#25d366;color:#fff" onclick="openWA(CFG.WA_ADMIN,'بخصوص طلب #REQ-${r.id}')">📱 واتساب</button>${r.status==='pending'?`<button style="background:#fff;color:var(--red);border:1px solid var(--red)" onclick="window._cancelRes(${r.id})">✗ إلغاء</button>`:''}</div></div>`;
-    }).join(''):'<div class="empty">لا توجد طلبات حتى الآن</div>';
-  }catch(e){document.getElementById('myResList').innerHTML='<div class="empty">خطأ في التحميل</div>';}
+      const st=sm[r.status]||['—','bg-slate-100 text-slate-600 border-slate-200'];
+      return `<div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-3.5 fade-in">
+        <div class="flex items-start justify-between mb-2">
+          <div><div class="text-[11px] text-slate-500 font-bold">#REQ-${r.id} · ${tl}</div><div class="text-[13px] font-extrabold text-slate-900 mt-0.5">${esc(r.product_name)} — ${esc(r.color_name)}</div></div>
+          <span class="text-[10px] font-bold px-2 py-1 rounded-full border ${st[1]}">${st[0]}</span>
+        </div>
+        <div class="text-[11px] text-slate-600 mb-2"><b>المقاس:</b> ${r.size} · <b>الكمية:</b> ${r.qty} · <b>الإجمالي:</b> ${money(total)}</div>
+        ${r.admin_notes?`<div class="bg-burgundy-50 border-r-4 border-burgundy-700 rounded-lg p-2 text-[11px] mb-2">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div>`:''}
+        <div class="flex gap-2">
+          <button onclick="openWA(CFG.WA_ADMIN,'بخصوص طلب #REQ-${r.id}')" class="flex-1 py-2 bg-emerald-500 text-white rounded-lg text-[11px] font-bold">📱 واتساب</button>
+          ${r.status==='pending'?`<button onclick="window._cancelRes(${r.id})" class="flex-1 py-2 bg-white border border-rose-300 text-rose-600 rounded-lg text-[11px] font-bold">✗ إلغاء</button>`:''}
+        </div>
+      </div>`;
+    }).join(''):'<div class="text-center text-slate-400 font-bold py-8">لا توجد طلبات حتى الآن</div>';
+  }catch(e){document.getElementById('myResList').innerHTML='<div class="text-center text-slate-400 py-8">خطأ في التحميل</div>';}
 };
 
+/* ===== الرسائل ===== */
 window.loadMyMessages=async function(){
   try{
     const user=getCurrentUser();
-    if(!user||!user.phone){document.getElementById('myMessagesList').innerHTML='<div class="empty">لا توجد رسائل</div>';return;}
+    if(!user||!user.phone){document.getElementById('myMessagesList').innerHTML='<div class="text-center text-slate-400 py-8">لا توجد رسائل</div>';return;}
     const{data}=await window.sb.from('reservations').select('*').eq('customer_phone',user.phone).not('admin_notes','is',null).neq('admin_notes','').order('updated_at',{ascending:false});
     const list=data||[];
-    document.getElementById('myMessagesList').innerHTML=list.length?list.map(r=>`<div class="booking-card"><div style="font-size:11px;color:#999;margin-bottom:4px">بخصوص: ${esc(r.product_name)} (#REQ-${r.id})</div><div class="booking-msg">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div><div style="margin-top:8px;text-align:left"><button style="background:#25d366;color:#fff;padding:6px 12px;border-radius:6px;border:0;cursor:pointer;font-size:12px" onclick="openWA(CFG.WA_ADMIN,'مرحباً، بخصوص ملاحظة طلب #REQ-${r.id}')">الرد عبر واتساب</button></div></div>`).join(''):'<div class="empty">لا توجد رسائل جديدة من الإدارة</div>';
-  }catch(e){document.getElementById('myMessagesList').innerHTML='<div class="empty">خطأ في التحميل</div>';}
+    document.getElementById('myMessagesList').innerHTML=list.length?list.map(r=>`
+      <div class="bg-white rounded-2xl border border-slate-100 shadow-soft p-3.5 fade-in">
+        <div class="text-[10px] text-slate-400 mb-1">بخصوص: ${esc(r.product_name)} (#REQ-${r.id})</div>
+        <div class="bg-sky-50 border-r-4 border-sky-500 rounded-lg p-2 text-[12px]">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div>
+        <button onclick="openWA(CFG.WA_ADMIN,'مرحباً، بخصوص ملاحظة طلب #REQ-${r.id}')" class="mt-2 w-full py-2 bg-emerald-500 text-white rounded-lg text-[11px] font-bold">الرد عبر واتساب</button>
+      </div>`).join(''):'<div class="text-center text-slate-400 py-8">لا توجد رسائل جديدة من الإدارة</div>';
+    document.getElementById('navMsgBadge').style.display=list.length?'flex':'none';
+    if(list.length)document.getElementById('navMsgBadge').textContent=list.length;
+  }catch(e){document.getElementById('myMessagesList').innerHTML='<div class="text-center text-slate-400 py-8">خطأ في التحميل</div>';}
 };
 
 window._cancelRes=async function(id){if(!confirm('إلغاء الطلب؟'))return;await window.sb.from('reservations').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',id);toast('تم الإلغاء ✔');loadMyRes();};
-window.doLogout=function(){if(typeof logout==='function')logout();else{localStorage.removeItem('miss_egypt_user');window.location.href='login.html';}};
+window.doLogout=function(){if(typeof logout==='function')logout();else{sessionStorage.removeItem('me_store_session');window.location.href='login.html';}};
 window.addEventListener('load',()=>{if(typeof loadAll==='function')loadAll();});
 </script>
 </body>
