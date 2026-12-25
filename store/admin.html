@@ -14,11 +14,7 @@ tailwind.config = {
     extend: {
       fontFamily: { cairo: ['Cairo', 'sans-serif'] },
       colors: {
-        burgundy: {
-          50: '#FDF2F5', 100: '#FCE7EF', 200: '#F7CFD9',
-          500: '#9E2A4B', 600: '#7D1E3A', 700: '#6E1E36',
-          800: '#56162A', 900: '#3D0F1D'
-        },
+        burgundy: { 50:'#FDF2F5',100:'#FCE7EF',200:'#F7CFD9',500:'#9E2A4B',600:'#7D1E3A',700:'#6E1E36',800:'#56162A',900:'#3D0F1D' },
         slateDeep: '#0F172A'
       },
       boxShadow: { soft: '0 8px 30px rgba(0,0,0,0.06)' }
@@ -32,47 +28,8 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 .btn-press { transition: transform 0.15s ease, box-shadow 0.15s ease; }
 .btn-press:active { transform: scale(0.96); }
-
-/* ===== الأنماط الأصلية (محفوظة لأن JavaScript يعتمد عليها) ===== */
-.notif-wrap { position: relative; }
-.notif-btn { background: rgba(255,255,255,.15); border: 0; color: #fff; font-size: 17px; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; position: relative; }
-.notif-badge { position: absolute; top: -4px; right: -4px; background: var(--red, #ef4444); color: #fff; font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.notif-dropdown { position: absolute; top: 44px; left: 0; background: #fff; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,.2); width: 320px; max-height: 400px; overflow-y: auto; display: none; z-index: 100; border: 1px solid var(--line, #e5e7eb); }
-.notif-dropdown.show { display: block; }
-.notif-header { padding: 10px 14px; border-bottom: 1px solid var(--line, #e5e7eb); display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; }
-.notif-header button { background: none; border: 0; color: var(--burg, #6b1630); font-size: 11px; cursor: pointer; }
-.notif-item { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line, #e5e7eb); cursor: pointer; }
-.notif-item.unread { background: #f0f9ff; }
-.notif-empty { text-align: center; padding: 30px; color: var(--mut, #94a3b8); font-size: 12px; }
-.users-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 10px; overflow: hidden; }
-.users-table th, .users-table td { padding: 7px; border: 1px solid var(--line, #e5e7eb); text-align: right; }
-.users-table th { background: var(--bg, #f8fafc); font-weight: 700; }
-.users-table .actions { display: flex; gap: 4px; }
-.users-table button { padding: 4px 8px; border: 1px solid var(--line, #e5e7eb); border-radius: 6px; background: #fff; cursor: pointer; font-size: 11px; }
-.role-badge { padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: 700; }
-.role-badge.role-super_admin { background: #fef3c7; color: #92400e; }
-.role-badge.role-admin { background: #dbeafe; color: #1e40af; }
-.role-badge.role-editor { background: #d1fae5; color: #065f46; }
-.role-badge.role-viewer { background: #f3f4f6; color: #6b7280; }
-.role-badge.role-customer { background: #ede9fe; color: #5b21b6; }
-.status-badge.active { background: #d1fae5; color: #065f46; }
-.status-badge.inactive { background: #f3f4f6; color: #6b7280; }
-.perm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-.perm-item { display: flex; align-items: center; gap: 6px; font-size: 11px; }
-.perm-item input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--burg, #6b1630); }
-.admin-tab .tab-badge { background: var(--red, #ef4444); color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 7px; margin-right: 4px; }
-.login-box { background: #fff; border-radius: 18px; padding: 28px; width: 100%; max-width: 360px; text-align: center; }
-.login-box h2 { color: var(--burg, #6b1630); margin-bottom: 16px; }
-.login-box input { width: 100%; padding: 12px; border: 2px solid var(--line, #e5e7eb); border-radius: 10px; font-size: 14px; margin-bottom: 12px; text-align: center; }
-.btn-confirm { width: 100%; padding: 14px; background: var(--grn, #15803d); color: #fff; border: 0; border-radius: 11px; font-size: 15px; font-weight: 800; cursor: pointer; margin-bottom: 8px; }
-.btn-back { width: 100%; padding: 12px; background: #fff; color: var(--burg, #6b1630); border: 2px solid var(--burg, #6b1630); border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; }
-.login-error { background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; display: none; }
-
-/* ===== تحسينات Tailwind ===== */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .fade-in { animation: fadeIn 0.3s ease-out; }
-
-/* تجاوب الموبايل */
 @media (max-width: 640px) {
   .perm-grid { grid-template-columns: 1fr; }
   #usersTable { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; }
@@ -80,15 +37,6 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
   .users-table th, .users-table td { padding: 6px; white-space: nowrap; }
   .admin-tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
   .admin-tab { white-space: nowrap; flex: 0 0 auto; }
-  .admin-header { flex-wrap: wrap; gap: 8px; }
-  .entry-header { flex-wrap: wrap; gap: 8px; }
-  .entry-header h2 { font-size: 16px; }
-  .btn-add-model { font-size: 12px; padding: 8px 12px; }
-  .stats-row { gap: 8px; }
-  .stat-card { flex: 1; min-width: 0; }
-  .stat-card .num { font-size: 18px; }
-  .stat-card .lbl { font-size: 10px; }
-  .filter-chips { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -97,26 +45,28 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
 <div id="toasts"></div>
 
 <!-- ===== شاشة تسجيل الدخول ===== -->
-<div id="pg-login" class="page active min-h-screen flex items-center justify-center p-4" style="background: linear-gradient(135deg, var(--burg, #6b1630), var(--burg-d, #4a0d20));">
-  <div class="login-box shadow-2xl border border-white/20">
-    <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-burgundy-700 to-burgundy-900 flex items-center justify-center shadow-lg">
-      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
-      </svg>
+<div id="pg-login" class="min-h-screen flex items-center justify-center p-4" style="background: linear-gradient(135deg, #6b1630, #4a0d20);">
+  <div class="bg-white rounded-[22px] shadow-2xl border border-white/20 p-6 w-full max-w-[400px]">
+    <div class="text-center mb-5">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-burgundy-700 to-burgundy-900 flex items-center justify-center shadow-lg">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+        </svg>
+      </div>
+      <h2 class="text-xl font-black text-burgundy-700">⚙️ لوحة الأدمن</h2>
+      <p class="text-xs text-slate-500 mt-1">Miss Egypt — إدارة المتجر</p>
     </div>
-    <h2 class="text-xl font-black">⚙️ لوحة الأدمن</h2>
-    <p class="text-xs text-slate-500 mb-4">Miss Egypt — إدارة المتجر</p>
-    <div id="loginError" class="login-error"></div>
-    <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()" class="focus:ring-2 focus:ring-burgundy-200 focus:border-burgundy-700">
-    <button class="btn-confirm btn-press shadow-lg" onclick="doLogin()">🔓 دخول</button>
-    <button class="btn-back btn-press" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
-    <p class="mt-4 text-[10px] text-slate-400">كلمة المرور: <b id="hintPass" class="text-slate-600">—</b></p>
+    <div id="loginError" class="hidden bg-rose-50 border border-rose-200 border-r-4 border-r-rose-600 text-rose-700 text-[11px] font-bold p-2.5 rounded-xl mb-3"></div>
+    <input id="admPass" type="password" placeholder="أدخل كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm text-center font-bold focus:border-burgundy-700 outline-none mb-3">
+    <button class="w-full py-3 bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white rounded-xl font-extrabold text-sm shadow-lg btn-press" onclick="doLogin()">🔓 دخول</button>
+    <button class="w-full mt-2 py-2.5 bg-white border-2 border-burgundy-700 text-burgundy-700 rounded-xl font-bold text-[12px] btn-press" onclick="location.href='index.html'">🔙 العودة للكتالوج</button>
+    <p class="mt-4 text-center text-[10px] text-slate-400">كلمة المرور: <b id="hintPass" class="text-slate-600">—</b></p>
   </div>
 </div>
 
 <!-- ===== لوحة التحكم الرئيسية ===== -->
-<div id="pg-admin" class="page">
-  <div class="admin-header bg-gradient-to-l from-slate-900 via-slateDeep to-[#1e1b2e] text-white px-4 pt-5 pb-4 rounded-b-[26px] shadow-md" style="display:flex;justify-content:space-between;align-items:center">
+<div id="pg-admin" class="min-h-screen" style="display:none">
+  <header class="bg-gradient-to-l from-slate-900 via-slateDeep to-[#1e1b2e] text-white px-4 pt-5 pb-4 rounded-b-[26px] shadow-md" style="display:flex;justify-content:space-between;align-items:center">
     <div>
       <h2 class="text-lg font-black flex items-center gap-1.5">
         <svg class="w-5 h-5 text-burgundy-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -128,216 +78,264 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
     </div>
     <div style="display:flex;gap:8px;align-items:center">
       <span id="admUserName" class="text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-1 rounded-lg border border-white/10"></span>
-      <div class="notif-wrap">
-        <button class="notif-btn btn-press" onclick="toggleNotifDropdown()">
+      <div class="relative">
+        <button class="btn-press relative w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center" onclick="toggleNotifDropdown()">
           <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
           </svg>
-          <span id="notifBadge" class="notif-badge" style="display:none"></span>
+          <span id="notifBadge" class="absolute -top-0.5 -right-0.5 w-4 h-4 bg-rose-500 text-white text-[9px] font-black rounded-full flex items-center justify-center ring-2 ring-slate-900" style="display:none">0</span>
         </button>
-        <div id="notifDropdown" class="notif-dropdown">
-          <div class="notif-header">
-            <span>🔔 الإشعارات</span>
-            <button onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button>
+        <div id="notifDropdown" class="hidden absolute top-12 left-0 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 w-72">
+          <div class="flex items-center justify-between p-3 border-b border-slate-100 bg-slate-50">
+            <span class="text-[12px] font-black text-slate-900">🔔 الإشعارات</span>
+            <button class="text-[10px] font-bold text-burgundy-700" onclick="markAllNotificationsAsRead()">تحديد الكل كمقروء</button>
           </div>
-          <div id="notifList"><div class="notif-empty">لا توجد إشعارات</div></div>
+          <div id="notifList" class="max-h-60 overflow-y-auto"><div class="text-center text-slate-400 text-[11px] py-6">لا توجد إشعارات</div></div>
         </div>
       </div>
     </div>
-  </div>
+  </header>
 
-  <div class="admin-tabs px-3 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
-    <button class="admin-tab active btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-burgundy-700 text-white shadow-sm flex items-center gap-1.5" data-tab="res" onclick="setTab('res')">
-      📋 الطلبات <span id="badgeNew" class="tab-badge"></span>
-    </button>
-    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="entry" onclick="setTab('entry')">
-      👗 الموديلات
-    </button>
-    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="users" onclick="setTab('users')">
-      👥 العملاء
-    </button>
-    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="msg" onclick="setTab('msg')">
-      💬 الرسائل
-    </button>
-    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="sizes" onclick="setTab('sizes')">
-      📐 المقاسات
-    </button>
-    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="settings" onclick="setTab('settings')">
-      ⚙️ الإعدادات
-    </button>
-  </div>
+  <nav class="px-3 pt-3 flex items-center gap-2 overflow-x-auto no-scrollbar">
+    <button class="admin-tab active btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-burgundy-700 text-white shadow-sm flex items-center gap-1.5" data-tab="res" onclick="setTab('res')">📋 الطلبات <span id="badgeNew" class="bg-rose-500 text-white text-[9.5px] font-black px-1.5 rounded-full" style="display:none">0</span></button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="entry" onclick="setTab('entry')">👗 الموديلات</button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="users" onclick="setTab('users')">👥 العملاء</button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="msg" onclick="setTab('msg')">💬 الرسائل</button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="sizes" onclick="setTab('sizes')">📐 المقاسات</button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="sendnotif" onclick="setTab('sendnotif')">🔔 إشعار</button>
+    <button class="admin-tab btn-press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-slate-700 border border-slate-200 flex items-center gap-1.5" data-tab="settings" onclick="setTab('settings')">⚙️ الإعدادات</button>
+  </nav>
 
-  <!-- تبويب الطلبات -->
-  <div id="tab-res" class="px-3 mt-3 pb-24">
-    <div class="stats-row grid grid-cols-3 gap-2 mb-3">
-      <div class="stat-card new bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-sky-500 text-center">
-        <div class="num text-lg font-black text-sky-600 leading-none" id="stNew">0</div>
-        <div class="lbl text-[10px] font-bold text-slate-500 mt-1 flex items-center justify-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> جديدة
+  <main class="px-3 mt-3 pb-24">
+
+    <!-- تبويب الطلبات -->
+    <div id="tab-res">
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <div class="bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-sky-500 text-center">
+          <div class="text-lg font-black text-sky-600 leading-none" id="stNew">0</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-1">🕐 جديدة</div>
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-emerald-500 text-center">
+          <div class="text-lg font-black text-emerald-600 leading-none" id="stOk">0</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-1">✓ مؤكدة</div>
+        </div>
+        <div class="bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-rose-500 text-center">
+          <div class="text-lg font-black text-rose-600 leading-none" id="stNo">0</div>
+          <div class="text-[10px] font-bold text-slate-500 mt-1">✗ ملغاة</div>
         </div>
       </div>
-      <div class="stat-card confirmed bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-emerald-500 text-center">
-        <div class="num text-lg font-black text-emerald-600 leading-none" id="stOk">0</div>
-        <div class="lbl text-[10px] font-bold text-slate-500 mt-1 flex items-center justify-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> مؤكدة
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
+        <button class="btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-slateDeep text-white shadow-sm" data-f="all" onclick="setResFilter('all')">الكل</button>
+        <button class="btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="pending" onclick="setResFilter('pending')">جديدة</button>
+        <button class="btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="confirmed" onclick="setResFilter('confirmed')">مؤكدة</button>
+        <button class="btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="cancelled" onclick="setResFilter('cancelled')">ملغاة</button>
+      </div>
+      <div id="resList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- تبويب الموديلات -->
+    <div id="tab-entry" style="display:none">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-black text-slate-900">👗 الموديلات</h2>
+        <button class="btn-press bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openModelForm()">➕ موديل جديد</button>
+      </div>
+      <div id="modelList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- تبويب العملاء -->
+    <div id="tab-users" style="display:none">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-black text-slate-900">👥 إدارة العملاء والمستخدمين</h2>
+        <button class="btn-press bg-gradient-to-l from-indigo-600 to-indigo-700 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openUserForm()">➕ مستخدم جديد</button>
+      </div>
+      <div id="usersTable"></div>
+    </div>
+
+    <!-- تبويب الرسائل -->
+    <div id="tab-msg" style="display:none">
+      <h2 class="text-sm font-black text-slate-900 mb-3">💬 الرسائل والملاحظات</h2>
+      <div id="msgList" class="space-y-2.5"></div>
+    </div>
+
+    <!-- تبويب المقاسات -->
+    <div id="tab-sizes" style="display:none">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-black text-slate-900">📐 المقاسات</h2>
+        <button class="btn-press bg-gradient-to-l from-amber-600 to-amber-700 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openSizeForm()">➕ مقاس جديد</button>
+      </div>
+      <div id="sizesTable"></div>
+    </div>
+
+    <!-- تبويب إرسال إشعار (جديد) -->
+    <div id="tab-sendnotif" style="display:none">
+      <div class="bg-white rounded-2xl shadow-soft border border-slate-100 p-4">
+        <h2 class="text-sm font-black text-slate-900 mb-3">🔔 إرسال إشعار للمستخدمين</h2>
+        <div class="mb-3">
+          <label class="block text-[12px] font-bold text-slate-700 mb-1">العنوان *</label>
+          <input id="notifTitle" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none" placeholder="مثال: عرض خاص هذا الأسبوع">
+        </div>
+        <div class="mb-3">
+          <label class="block text-[12px] font-bold text-slate-700 mb-1">الرسالة *</label>
+          <textarea id="notifBody" rows="3" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none" placeholder="اكتب رسالة الإشعار..."></textarea>
+        </div>
+        <div class="mb-3">
+          <label class="block text-[12px] font-bold text-slate-700 mb-1">نوع الإشعار</label>
+          <select id="notifType" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm">
+            <option value="info">ℹ️ معلومات عامة</option>
+            <option value="offer">🎁 عرض / خصم</option>
+            <option value="urgent">⚠️ عاجل</option>
+            <option value="success">✅ نجاح / تأكيد</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="block text-[12px] font-bold text-slate-700 mb-2">إرسال إلى (اختر الأدوار)</label>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" class="notif-role accent-burgundy-700" value="customer" checked> 👥 العملاء
+            </label>
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" class="notif-role accent-burgundy-700" value="editor"> ✏️ المحررين
+            </label>
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" class="notif-role accent-burgundy-700" value="viewer"> 👁️ المشاهدين
+            </label>
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" class="notif-role accent-burgundy-700" value="admin"> ⚙️ الأدمن
+            </label>
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" class="notif-role accent-burgundy-700" value="super_admin"> 👑 المدير العام
+            </label>
+            <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg cursor-pointer">
+              <input type="checkbox" id="notifAll" class="accent-burgundy-700"> ✅ الكل
+            </label>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="notifWA" class="accent-emerald-600">
+            <span class="text-[12px] font-bold text-slate-700">📱 إرسال نسخة عبر واتساب أيضاً</span>
+          </label>
+        </div>
+        <button onclick="sendNotifToUsers()" class="w-full py-3 bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white rounded-xl font-extrabold text-sm shadow-lg btn-press">📤 إرسال الإشعار</button>
+        <div class="mt-4 pt-4 border-t border-slate-100">
+          <h3 class="text-[12px] font-bold text-slate-700 mb-2">📜 سجل الإشعارات المرسلة</h3>
+          <div id="notifHistoryList" class="text-[11px] text-slate-500">لا إشعارات مرسلة بعد</div>
         </div>
       </div>
-      <div class="stat-card cancelled bg-white rounded-2xl p-2.5 shadow-soft border border-slate-100 border-r-4 border-r-rose-500 text-center">
-        <div class="num text-lg font-black text-rose-600 leading-none" id="stNo">0</div>
-        <div class="lbl text-[10px] font-bold text-slate-500 mt-1 flex items-center justify-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> ملغاة
+    </div>
+
+    <!-- تبويب الإعدادات -->
+    <div id="tab-settings" style="display:none">
+      <div class="space-y-3">
+        <div class="bg-white rounded-2xl shadow-soft border border-slate-100 p-4">
+          <h3 class="text-sm font-black text-burgundy-700 mb-3">💾 النسخ الاحتياطي</h3>
+          <button onclick="exportBackup()" class="btn-press w-full py-3 bg-gradient-to-l from-sky-600 to-sky-700 text-white rounded-xl font-bold text-[12px] shadow-sm">📥 تصدير نسخة كاملة (JSON)</button>
+        </div>
+        <div class="bg-white rounded-2xl shadow-soft border border-slate-100 p-4">
+          <h3 class="text-sm font-black text-burgundy-700 mb-3">📊 إحصائيات سريعة</h3>
+          <div class="grid grid-cols-2 gap-2 text-[11px]">
+            <div class="bg-slate-50 p-2 rounded-lg"><b>الموديلات:</b> <span id="statProducts">—</span></div>
+            <div class="bg-slate-50 p-2 rounded-lg"><b>العملاء:</b> <span id="statUsers">—</span></div>
+            <div class="bg-slate-50 p-2 rounded-lg"><b>الطلبات:</b> <span id="statRes">—</span></div>
+            <div class="bg-slate-50 p-2 rounded-lg"><b>المقاسات:</b> <span id="statSizes">—</span></div>
+          </div>
         </div>
       </div>
     </div>
-    <div class="filter-chips flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-3">
-      <button class="filter-chip active btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-slateDeep text-white shadow-sm" data-f="all" onclick="setResFilter('all')">الكل</button>
-      <button class="filter-chip btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="pending" onclick="setResFilter('pending')">جديدة</button>
-      <button class="filter-chip btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="confirmed" onclick="setResFilter('confirmed')">مؤكدة</button>
-      <button class="filter-chip btn-press px-3.5 py-1 rounded-full text-[11px] font-bold bg-white text-slate-600 border border-slate-200" data-f="cancelled" onclick="setResFilter('cancelled')">ملغاة</button>
-    </div>
-    <div id="resList" class="space-y-2.5"></div>
-  </div>
 
-  <!-- تبويب الموديلات -->
-  <div id="tab-entry" style="display:none" class="px-3 mt-3 pb-24">
-    <div class="entry-header flex items-center justify-between mb-3">
-      <h2 class="text-sm font-black text-slate-900">👗 الموديلات</h2>
-      <button class="btn-add-model btn-press bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openModelForm()">➕ موديل جديد</button>
-    </div>
-    <div class="entry-body" id="modelList"></div>
-  </div>
-
-  <!-- تبويب العملاء -->
-  <div id="tab-users" style="display:none" class="px-3 mt-3 pb-24">
-    <div class="entry-header flex items-center justify-between mb-3">
-      <h2 class="text-sm font-black text-slate-900">👥 إدارة العملاء والمستخدمين</h2>
-      <button class="btn-add-model btn-press bg-gradient-to-l from-indigo-600 to-indigo-700 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openUserForm()">➕ مستخدم جديد</button>
-    </div>
-    <div class="entry-body" id="usersTable"></div>
-  </div>
-
-  <!-- تبويب الرسائل -->
-  <div id="tab-msg" style="display:none" class="px-3 mt-3 pb-24">
-    <div id="msgList" class="space-y-2.5"></div>
-  </div>
-
-  <!-- تبويب المقاسات -->
-  <div id="tab-sizes" style="display:none" class="px-3 mt-3 pb-24">
-    <div class="entry-header flex items-center justify-between mb-3">
-      <h2 class="text-sm font-black text-slate-900">📐 المقاسات</h2>
-      <button class="btn-add-model btn-press bg-gradient-to-l from-amber-600 to-amber-700 text-white px-3 py-1.5 rounded-full text-[11px] font-bold shadow-sm" onclick="openSizeForm()">➕ مقاس جديد</button>
-    </div>
-    <div class="entry-body" id="sizesTable"></div>
-  </div>
-
-  <!-- تبويب الإعدادات -->
-  <div id="tab-settings" style="display:none" class="px-3 mt-3 pb-24">
-    <div class="entry-body bg-white rounded-2xl shadow-soft border border-slate-100 p-4">
-      <div class="model-card">
-        <h3 class="text-sm font-black text-burgundy-700 mb-3">💾 النسخ الاحتياطي</h3>
-        <button class="btn-save btn-press w-full py-3 bg-gradient-to-l from-sky-600 to-sky-700 text-white rounded-xl font-bold text-[12px] shadow-sm" onclick="exportBackup()">📥 تصدير JSON</button>
-      </div>
-    </div>
-  </div>
+  </main>
 
   <!-- الشريط السفلي -->
-  <div class="bottom-nav fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-6 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)] z-30">
-    <div class="nav-item flex flex-col items-center gap-0.5 text-slate-400 hover:text-burgundy-700 transition cursor-pointer" onclick="location.href='index.html'">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-      </svg>
-      <span class="label text-[10.5px] font-bold">الكتالوج</span>
+  <div class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white/95 backdrop-blur-md border-t border-slate-200 px-6 py-2 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.04)] z-30">
+    <div class="flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer" onclick="location.href='index.html'">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-[10.5px] font-bold">الكتالوج</span>
     </div>
-    <div class="nav-item active flex flex-col items-center gap-0.5 text-burgundy-700 cursor-pointer">
-      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-      </svg>
-      <span class="label text-[10.5px] font-extrabold">الأدمن</span>
+    <div class="flex flex-col items-center gap-0.5 text-burgundy-700">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.488.488 0 00-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 00-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+      <span class="text-[10.5px] font-extrabold">الأدمن</span>
     </div>
-    <div class="nav-item flex flex-col items-center gap-0.5 text-slate-400 hover:text-rose-600 transition cursor-pointer" onclick="doLogout()">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-      </svg>
-      <span class="label text-[10.5px] font-bold">خروج</span>
+    <div class="flex flex-col items-center gap-0.5 text-slate-400 cursor-pointer" onclick="doLogout()">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      <span class="text-[10.5px] font-bold">خروج</span>
     </div>
   </div>
 </div>
 
 <!-- ===== Dialog: موديل ===== -->
 <dialog id="modelDlg" class="rounded-2xl p-0 border-0 max-w-[420px] w-[95vw] shadow-2xl">
-  <div class="dlg-body p-5">
-    <h3 id="mdlTitle" class="text-base font-black text-slate-900 mb-4">موديل جديد</h3>
-    <div id="saveDebug" style="background:#fef3c7;color:#92400e;padding:10px;border-radius:8px;font-size:11px;margin-bottom:12px;display:none"></div>
-    <div class="form-group mb-3">
+  <div class="p-5">
+    <h3 id="mdlTitle" class="text-base font-black text-slate-900 mb-4">➕ موديل جديد</h3>
+    <div class="mb-3">
       <label class="block text-[12px] font-bold text-slate-700 mb-1">اسم الموديل *</label>
       <input id="mName" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
     </div>
     <div class="grid grid-cols-2 gap-2 mb-3">
-      <div class="form-group">
+      <div>
         <label class="block text-[11px] font-bold text-slate-700 mb-1">💰 السعر *</label>
         <input id="mPrice" type="number" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group">
+      <div>
         <label class="block text-[11px] font-bold text-slate-700 mb-1">🏷️ سعر المستخدم</label>
         <input id="mPriceUser" type="number" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
     </div>
-    <div class="form-group mb-3">
-      <label class="block text-[11px] font-bold text-slate-700 mb-1">📱 سعر التليجرام</label>
+    <div class="mb-3">
+      <label class="block text-[11px] font-bold text-slate-700 mb-1">📱 سعر تليجرام</label>
       <input id="mPriceTelegram" type="number" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
     </div>
-    <div class="form-group mb-3">
+    <div class="mb-3">
       <label class="block text-[11px] font-bold text-slate-700 mb-1">التصنيف</label>
       <select id="mCat" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none"></select>
     </div>
-    <div class="form-group mb-3">
+    <div class="mb-3">
       <label class="block text-[11px] font-bold text-slate-700 mb-1">الوصف</label>
       <textarea id="mDesc" rows="2" class="w-full p-2.5 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none"></textarea>
     </div>
-    <div class="form-group mb-3">
-      <label class="block text-[11px] font-bold text-slate-700 mb-1">📷 الصورة</label>
-      <input type="file" id="mMainImg" accept="image/*" class="w-full p-2 border-2 border-dashed border-slate-300 rounded-xl text-[11px]">
-      <img id="mMainPrev" class="img-prev mt-2 w-full h-32 object-cover rounded-xl hidden">
+    <div class="mb-3">
+      <label class="block text-[11px] font-bold text-slate-700 mb-1">📷 الصورة الرئيسية</label>
+      <input type="file" id="mMainImg" accept="image/*" onchange="previewMainImg(event)" class="w-full p-2 border-2 border-dashed border-slate-300 rounded-xl text-[11px]">
+      <img id="mMainPrev" class="mt-2 w-full h-32 object-cover rounded-xl hidden">
     </div>
-    <div class="colors-editor mb-3">
+    <div class="mb-3">
       <div class="flex items-center justify-between mb-2">
-        <h4 class="text-[11px] font-bold text-slate-700">🎨 الألوان</h4>
-        <button class="btn-add-color text-[10px] font-bold text-burgundy-700" onclick="addColorRow()">➕ لون</button>
+        <label class="text-[11px] font-bold text-slate-700">🎨 الألوان</label>
+        <button class="text-[10px] font-bold text-burgundy-700" onclick="addColorRow()">➕ لون</button>
       </div>
       <div id="colorRows" class="space-y-2"></div>
     </div>
-  </div>
-  <div class="dlg-footer flex gap-2 p-4 border-t border-slate-100">
-    <button class="btn-cancel-entry flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm" onclick="closeModelDlg()">إلغاء</button>
-    <button class="btn-save flex-1 py-2.5 bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white rounded-xl font-extrabold text-sm" onclick="saveModel()">💾 حفظ</button>
+    <div class="flex gap-2">
+      <button class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm btn-press" onclick="document.getElementById('modelDlg').close()">إلغاء</button>
+      <button class="flex-1 py-2.5 bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white rounded-xl font-extrabold text-sm btn-press" onclick="saveModel()">💾 حفظ</button>
+    </div>
   </div>
 </dialog>
 
 <!-- ===== Dialog: مستخدم ===== -->
 <dialog id="userModal" class="rounded-2xl p-0 border-0 max-w-[420px] w-[95vw] shadow-2xl">
-  <div class="dlg-body p-5">
-    <h3 id="userModalTitle" class="text-base font-black text-slate-900 mb-4">إضافة مستخدم</h3>
+  <div class="p-5">
+    <h3 id="userModalTitle" class="text-base font-black text-slate-900 mb-4">➕ مستخدم جديد</h3>
     <form id="userForm" onsubmit="event.preventDefault();saveUser();">
       <input type="hidden" id="userId">
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-1">الاسم *</label>
         <input id="userName" required class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-1">البريد *</label>
         <input id="userEmail" type="email" required class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group mb-3">
-        <label class="block text-[12px] font-bold text-slate-700 mb-1">الهاتف (مهم للطلبات)</label>
+      <div class="mb-3">
+        <label class="block text-[12px] font-bold text-slate-700 mb-1">الهاتف</label>
         <input id="userPhone" placeholder="01xxxxxxxx" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-1">كلمة المرور *</label>
-        <input id="userPassword" type="password" required class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
+        <input id="userPassword" type="password" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group mb-3">
-        <label class="block text-[12px] font-bold text-slate-700 mb-1">الدور (اختر "عميل" للعملاء)</label>
-        <select id="userRole" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
+      <div class="mb-3">
+        <label class="block text-[12px] font-bold text-slate-700 mb-1">الدور</label>
+        <select id="userRole" onchange="applyRolePerms(this.value)" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
           <option value="super_admin">مدير عام</option>
           <option value="admin">أدمن</option>
           <option value="editor">محرر</option>
@@ -345,54 +343,53 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
           <option value="customer" selected>عميل</option>
         </select>
       </div>
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-2">الصلاحيات</label>
-        <div class="perm-grid">
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_users" class="accent-burgundy-700"> إدارة المستخدمين</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_products" class="accent-burgundy-700"> إدارة الموديلات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_reservations" class="accent-burgundy-700"> إدارة الحجوزات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_send_notifications" class="accent-burgundy-700"> إرسال إشعارات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_reports" class="accent-burgundy-700"> عرض تقارير</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_delete_data" class="accent-burgundy-700"> حذف بيانات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_upload_images" class="accent-burgundy-700"> رفع صور</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_catalog" checked class="accent-burgundy-700"> عرض الكتالوج</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_place_orders" checked class="accent-burgundy-700"> تقديم طلبات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_own_orders" checked class="accent-burgundy-700"> رؤية الطلبات</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_edit_profile" checked class="accent-burgundy-700"> تعديل الملف</label>
-          <label class="perm-item flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_receive_notifications" checked class="accent-burgundy-700"> استقبال إشعارات</label>
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_users" class="accent-burgundy-700"> إدارة المستخدمين</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_products" class="accent-burgundy-700"> إدارة الموديلات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_manage_reservations" class="accent-burgundy-700"> إدارة الحجوزات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_send_notifications" class="accent-burgundy-700"> إرسال إشعارات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_reports" class="accent-burgundy-700"> عرض تقارير</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_delete_data" class="accent-burgundy-700"> حذف بيانات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_upload_images" class="accent-burgundy-700"> رفع صور</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_catalog" checked class="accent-burgundy-700"> عرض الكتالوج</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_place_orders" checked class="accent-burgundy-700"> تقديم طلبات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_view_own_orders" checked class="accent-burgundy-700"> رؤية الطلبات</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_edit_profile" checked class="accent-burgundy-700"> تعديل الملف</label>
+          <label class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg"><input type="checkbox" id="perm_can_receive_notifications" checked class="accent-burgundy-700"> استقبال إشعارات</label>
         </div>
       </div>
+      <div class="flex gap-2">
+        <button type="button" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm btn-press" onclick="document.getElementById('userModal').close()">إلغاء</button>
+        <button type="submit" class="flex-1 py-2.5 bg-gradient-to-l from-indigo-600 to-indigo-700 text-white rounded-xl font-extrabold text-sm btn-press">💾 حفظ</button>
+      </div>
     </form>
-  </div>
-  <div class="dlg-footer flex gap-2 p-4 border-t border-slate-100">
-    <button class="btn-cancel-entry flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm" onclick="document.getElementById('userModal').close()">إلغاء</button>
-    <button class="btn-save flex-1 py-2.5 bg-gradient-to-l from-indigo-600 to-indigo-700 text-white rounded-xl font-extrabold text-sm" onclick="saveUser()">💾 حفظ</button>
   </div>
 </dialog>
 
 <!-- ===== Dialog: مقاس ===== -->
 <dialog id="sizeModal" class="rounded-2xl p-0 border-0 max-w-[420px] w-[95vw] shadow-2xl">
-  <div class="dlg-body p-5">
-    <h3 class="text-base font-black text-slate-900 mb-4">إضافة مقاس</h3>
+  <div class="p-5">
+    <h3 class="text-base font-black text-slate-900 mb-4">➕ مقاس جديد</h3>
     <form id="sizeForm" onsubmit="event.preventDefault();saveSize();">
       <input type="hidden" id="sizeId">
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-1">اسم المقاس *</label>
         <input id="sizeName" required class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
-      <div class="form-group mb-3">
+      <div class="mb-3">
         <label class="block text-[12px] font-bold text-slate-700 mb-1">الترتيب</label>
         <input id="sizeOrder" type="number" value="0" class="w-full p-3 border-2 border-slate-200 rounded-xl text-sm focus:border-burgundy-700 outline-none">
       </div>
+      <div class="flex gap-2">
+        <button type="button" class="flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm btn-press" onclick="document.getElementById('sizeModal').close()">إلغاء</button>
+        <button type="submit" class="flex-1 py-2.5 bg-gradient-to-l from-amber-600 to-amber-700 text-white rounded-xl font-extrabold text-sm btn-press">💾 حفظ</button>
+      </div>
     </form>
-  </div>
-  <div class="dlg-footer flex gap-2 p-4 border-t border-slate-100">
-    <button class="btn-cancel-entry flex-1 py-2.5 bg-slate-100 text-slate-700 rounded-xl font-bold text-sm" onclick="document.getElementById('sizeModal').close()">إلغاء</button>
-    <button class="btn-save flex-1 py-2.5 bg-gradient-to-l from-amber-600 to-amber-700 text-white rounded-xl font-extrabold text-sm" onclick="saveSize()">💾 حفظ</button>
   </div>
 </dialog>
 
-<!-- ملفات JS الأصلية (ضرورية) -->
 <script src="js/01-config.js"></script>
 <script src="js/02-supabase.js"></script>
 <script src="js/03-helpers.js"></script>
@@ -403,132 +400,822 @@ body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
 <script src="js/10-sizes.js"></script>
 <script src="js/11-realtime.js"></script>
 
-<!-- ===== JavaScript الأصلي (محفوظ كما هو) ===== -->
 <script>
-let RES=[], resFilter='all', SIZES=[];
+/* ===================================================================
+   متغيرات عامة
+   =================================================================== */
+let RES=[], PRODUCTS=[], USERS=[], SIZES=[], resFilter='all';
 
+/* ===================================================================
+   Toast (احتياطي إذا لم يكن موجوداً في helpers)
+   =================================================================== */
+if (typeof toast !== 'function') {
+  window.toast = function(msg, type) {
+    const c = document.getElementById('toasts');
+    if (!c) { alert(msg); return; }
+    const t = document.createElement('div');
+    t.className = 'toast ' + (type || 'success');
+    t.style.cssText = 'background:' + (type==='error'?'#991b1b':type==='warn'?'#b45309':'#0F172A') + ';color:#fff;padding:12px 18px;border-radius:14px;margin-bottom:8px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fadeIn .3s';
+    t.textContent = msg;
+    c.appendChild(t);
+    setTimeout(() => { t.style.opacity='0'; setTimeout(() => t.remove(), 300); }, 2500);
+  };
+}
+
+/* ===================================================================
+   دوال مساعدة
+   =================================================================== */
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(v) { if (v===null||v===undefined||isNaN(v)) return '0 '+(CFG?.CURRENCY||'ج'); return (Math.round(v*100)/100).toLocaleString('en-US') + ' ' + (CFG?.CURRENCY||'ج'); }
+function timeAgo(d) { if (!d) return '—'; const diff=(Date.now()-new Date(d).getTime())/1000; if (diff<60) return 'الآن'; if (diff<3600) return 'قبل '+Math.max(1,Math.round(diff/60))+' دقيقة'; if (diff<86400) return 'قبل '+Math.round(diff/3600)+' ساعة'; return 'قبل '+Math.round(diff/86400)+' يوم'; }
+function openWA(phone, text) { const p=String(phone||'').replace(/\D/g,''); window.open('https://wa.me/'+(p||CFG?.WA_ADMIN||'')+'?text='+encodeURIComponent(text),'_blank'); }
+
+/* ===================================================================
+   تحميل البيانات
+   =================================================================== */
+async function loadData() {
+  try {
+    if (!window.sb) { toast('⚠️ لا يوجد اتصال بقاعدة البيانات','warn'); return; }
+
+    // تحميل المقاسات
+    try {
+      const { data: sz } = await window.sb.from('sizes').select('*').eq('active', true).order('display_order', { ascending: true });
+      SIZES = sz || [];
+    } catch(e) { SIZES = []; }
+    if (!SIZES.length) SIZES = [{name:'مقاس واحد'},{name:'مقاس 2'},{name:'مقاس سايز'}];
+
+    // تحميل المنتجات
+    try {
+      const { data: pr } = await window.sb.from('products').select('*').eq('active', true).order('updated_at', { ascending: false });
+      PRODUCTS = pr || [];
+    } catch(e) { PRODUCTS = []; }
+
+    // تحميل الطلبات
+    try {
+      const { data: rr } = await window.sb.from('reservations').select('*').order('created_at', { ascending: false });
+      RES = rr || [];
+    } catch(e) { RES = []; }
+
+    // تحميل المستخدمين
+    try {
+      const { data: ur } = await window.sb.from('store_users').select('*').eq('active', true).order('created_at', { ascending: false });
+      USERS = ur || [];
+    } catch(e) { USERS = []; }
+
+    // تحميل الإشعارات
+    try {
+      const { data: nf } = await window.sb.from('notifications').select('*').order('created_at', { ascending: false });
+      window.ALL_NOTIFS = nf || [];
+    } catch(e) { window.ALL_NOTIFS = []; }
+
+    renderAll();
+  } catch(e) { console.warn('loadData:', e); }
+}
+
+function renderAll() {
+  renderRes();
+  renderMsgs();
+  renderModels();
+  renderUsers();
+  renderSizes();
+  updateNotifBadge();
+  updateStats();
+}
+
+function updateStats() {
+  const el = id => document.getElementById(id);
+  if (el('statProducts')) el('statProducts').textContent = PRODUCTS.length;
+  if (el('statUsers')) el('statUsers').textContent = USERS.length;
+  if (el('statRes')) el('statRes').textContent = RES.length;
+  if (el('statSizes')) el('statSizes').textContent = SIZES.length;
+}
+
+/* ===================================================================
+   عند التحميل
+   =================================================================== */
 window.addEventListener('load', async function() {
-  const user = getCurrentUser();
-  if (!user) {
-    document.getElementById('pg-login').style.display='flex';
-    document.getElementById('pg-admin').style.display='none';
-    document.getElementById('hintPass').textContent = CFG.ADMIN_PASS;
-    return;
-  }
-  document.getElementById('pg-login').style.display='none';
-  document.getElementById('pg-admin').style.display='block';
-  document.getElementById('admUserName').textContent = user.name + ' • ' + (CFG.ROLES[user.role] || user.role);
-  document.getElementById('admDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
-  SIZES = await loadSizes();
-  if (SIZES.length === 0) SIZES = [{ name: 'مقاس واحد' }, { name: 'مقاس 2' }, { name: 'مقاس سايز' }];
-  initProductsModule();
-  await loadData();
-  initRealtime();
-  renderNotificationsBadge();
-  renderNotificationsList();
-  renderUsersTable();
-  renderSizesTable();
+  try {
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    if (!user) {
+      document.getElementById('pg-login').style.display = 'flex';
+      document.getElementById('pg-admin').style.display = 'none';
+      document.getElementById('hintPass').textContent = CFG?.ADMIN_PASS || '123456';
+      return;
+    }
+    document.getElementById('pg-login').style.display = 'none';
+    document.getElementById('pg-admin').style.display = 'block';
+    document.getElementById('admUserName').textContent = user.name + ' • ' + (CFG?.ROLES?.[user.role] || user.role);
+    document.getElementById('admDate').textContent = new Date().toLocaleDateString('ar-EG', { weekday:'long', day:'numeric', month:'long' });
+    await loadData();
+    if (typeof initRealtime === 'function') initRealtime();
+  } catch(e) { console.warn('load error:', e); }
 });
 
+/* ===================================================================
+   تسجيل الدخول / الخروج
+   =================================================================== */
 window.doLogin = function() {
   const pass = document.getElementById('admPass').value;
   const errBox = document.getElementById('loginError');
-  if (pass !== CFG.ADMIN_PASS) { errBox.textContent = '❌ كلمة المرور خاطئة'; errBox.style.display = 'block'; return; }
-  quickLogin(); location.reload();
+  if (pass !== (CFG?.ADMIN_PASS || '123456')) {
+    errBox.textContent = '❌ كلمة المرور خاطئة';
+    errBox.classList.remove('hidden');
+    return;
+  }
+  errBox.classList.add('hidden');
+  if (typeof quickLogin === 'function') quickLogin();
+  else {
+    sessionStorage.setItem('me_store_session', JSON.stringify({
+      id:'backdoor', name:'Admin', email:'dev@missegypt.com', phone:'',
+      role:'super_admin', permissions:{}, loginTime:Date.now(), isBackdoor:true
+    }));
+  }
+  location.reload();
 };
-window.doLogout = function() { logout(); };
+window.doLogout = function() {
+  if (typeof logout === 'function') logout();
+  else { sessionStorage.removeItem('me_store_session'); location.href='login.html'; }
+};
 
-async function loadData() {
-  if (!window.sb) return;
-  try {
-    await loadProducts();
-    const { data: r } = await window.sb.from('reservations').select('*').order('created_at', { ascending: false });
-    RES = r || [];
-    renderRes(); renderMsgs();
-  } catch (e) { toast('فشل التحميل', 'error'); }
-}
-
+/* ===================================================================
+   التبويبات
+   =================================================================== */
 window.setTab = function(t) {
-  document.querySelectorAll('.admin-tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t));
-  ['res','entry','msg','users','sizes','settings'].forEach(x => {
-    const el = document.getElementById('tab-' + x);
+  document.querySelectorAll('.admin-tab').forEach(b => {
+    const on = b.dataset.tab === t;
+    b.classList.toggle('bg-burgundy-700', on);
+    b.classList.toggle('text-white', on);
+    b.classList.toggle('shadow-sm', on);
+    b.classList.toggle('bg-white', !on);
+    b.classList.toggle('text-slate-700', !on);
+    b.classList.toggle('border', !on);
+    b.classList.toggle('border-slate-200', !on);
+  });
+  ['res','entry','users','msg','sizes','sendnotif','settings'].forEach(x => {
+    const el = document.getElementById('tab-'+x);
     if (el) el.style.display = x === t ? 'block' : 'none';
   });
-  if (t === 'users') renderUsersTable();
-  if (t === 'sizes') renderSizesTable();
+  if (t === 'settings') updateStats();
 };
 
-window.toggleNotifDropdown = function() {
-  const dd = document.getElementById('notifDropdown');
-  dd.classList.toggle('show');
-  if (dd.classList.contains('show')) { renderNotificationsList(); renderNotificationsBadge(); }
+/* ===================================================================
+   فلاتر الطلبات
+   =================================================================== */
+window.setResFilter = function(f) {
+  resFilter = f;
+  document.querySelectorAll('[data-f]').forEach(b => {
+    const on = b.dataset.f === f;
+    b.classList.toggle('bg-slateDeep', on);
+    b.classList.toggle('text-white', on);
+    b.classList.toggle('shadow-sm', on);
+    b.classList.toggle('bg-white', !on);
+    b.classList.toggle('text-slate-600', !on);
+    b.classList.toggle('border', !on);
+    b.classList.toggle('border-slate-200', !on);
+  });
+  renderRes();
 };
 
-document.addEventListener('click', function(e) {
-  const dd = document.getElementById('notifDropdown');
-  const wrap = document.querySelector('.notif-wrap');
-  if (dd && dd.classList.contains('show') && wrap && !wrap.contains(e.target)) dd.classList.remove('show');
-});
-
-function reservedQty(pid, cn, sz) { return RES.filter(r => r.product_id === pid && r.color_name === cn && r.size === sz && r.status !== 'cancelled').reduce((a, r) => a + r.qty, 0); }
-
-window.setResFilter = function(f) { resFilter = f; document.querySelectorAll('.filter-chip').forEach(x => x.classList.toggle('active', x.dataset.f === f)); renderRes(); };
-
+/* ===================================================================
+   عرض الطلبات (مع صور المنتجات)
+   =================================================================== */
 function renderRes() {
-  const list = RES.filter(r => resFilter === 'all' || r.status === resFilter);
+  const list = resFilter === 'all' ? RES : RES.filter(r => r.status === resFilter);
   document.getElementById('stNew').textContent = RES.filter(r => r.status === 'pending').length;
   document.getElementById('stOk').textContent = RES.filter(r => r.status === 'confirmed').length;
   document.getElementById('stNo').textContent = RES.filter(r => r.status === 'cancelled').length;
   const newCount = RES.filter(r => r.status === 'pending').length;
-  document.getElementById('badgeNew').textContent = newCount > 0 ? newCount : '';
-  const sm = { draft:['مسودة','draft'], pending:['انتظار','pending'], client_edit:['تعديل مطلوب','client_edit'], confirmed:['مؤكد ✓','confirmed'], cancelled:['ملغى ✗','cancelled'] };
+  const badge = document.getElementById('badgeNew');
+  badge.textContent = newCount;
+  badge.style.display = newCount > 0 ? 'inline-block' : 'none';
 
-  // ===== جلب صورة المنتج من مصفوفة PRODUCTS =====
+  const sm = {
+    draft:['مسودة','bg-slate-100 text-slate-700 border-slate-300'],
+    pending:['🕐 انتظار','bg-amber-50 text-amber-800 border-amber-200'],
+    client_edit:['✏️ تعديل','bg-sky-50 text-sky-800 border-sky-200'],
+    confirmed:['✅ مؤكد','bg-emerald-50 text-emerald-700 border-emerald-200'],
+    cancelled:['❌ ملغي','bg-rose-50 text-rose-700 border-rose-200']
+  };
+
   function getImg(pid) {
-    if (!pid || !PRODUCTS || !PRODUCTS.length) return null;
+    if (!pid || !PRODUCTS.length) return null;
     const p = PRODUCTS.find(x => String(x.id) === String(pid));
     return p ? (p.main_image || null) : null;
   }
 
   document.getElementById('resList').innerHTML = list.length ? list.map(r => {
-    const st = sm[r.status] || ['—',''];
+    const st = sm[r.status] || ['—','bg-slate-100 text-slate-600 border-slate-200'];
     const img = getImg(r.product_id);
     const total = (r.final_price || r.price) * (r.qty || 1);
     const typeLabel = r.order_type === 'order' ? '🛒 طلب فوري' : '📋 حجز';
-    return `<div class="booking-card fade-in bg-white rounded-[20px] shadow-soft border border-slate-100 p-2.5"><div class="booking-top flex items-start justify-between gap-2 pb-2 border-b border-slate-100"><div class="flex-1 min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-sm font-extrabold text-slate-900">${esc(r.customer_name)}</span><span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${typeLabel}</span></div><div class="booking-phone text-[11px] font-bold text-slate-500 mt-0.5">📞 +20${esc(r.customer_phone)}</div><div class="text-[9px] text-slate-400 mt-0.5">🕐 ${timeAgo(r.created_at)}</div></div><span class="status-badge ${st[1]} px-2.5 py-1 rounded-xl text-[10px] font-extrabold border shrink-0">${st[0]}</span></div><div class="flex items-stretch gap-2.5 mt-2.5 bg-slate-50/90 border border-slate-100 rounded-xl p-2"><div class="w-16 h-20 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">${img ? `<img src="${img}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-slate-400\\'>📷</span>'">` : '<span class="text-[10px] text-slate-400">📷</span>'}</div><div class="flex-1 flex flex-col justify-between min-w-0"><div><h3 class="text-xs font-extrabold text-slate-900 truncate">${esc(r.product_name)} — ${esc(r.color_name)}</h3></div><div class="grid grid-cols-3 gap-1 mt-1.5"><div class="bg-white border border-slate-200 rounded-lg py-1 px-1 text-center"><span class="block text-[8.5px] font-bold text-slate-400">المقاس</span><span class="block text-[10.5px] font-extrabold text-burgundy-700 mt-0.5">${esc(r.size)}</span></div><div class="bg-white border border-slate-200 rounded-lg py-1 px-1 text-center"><span class="block text-[8.5px] font-bold text-slate-400">الكمية</span><span class="block text-[10.5px] font-extrabold text-teal-700 mt-0.5">${r.qty}</span></div><div class="bg-emerald-50 border border-emerald-200/80 rounded-lg py-1 px-1 text-center"><span class="block text-[8.5px] font-bold text-emerald-700">الإجمالي</span><span class="block text-[10.5px] font-black text-emerald-800 mt-0.5">${money(total)}</span></div></div></div></div>${r.notes?`<div class="booking-msg bg-sky-50 border-r-4 border-sky-500 rounded-lg p-2 text-[11px] my-2">💬 ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg bg-burgundy-50 border-r-4 border-burgundy-700 rounded-lg p-2 text-[11px] my-2">📩 ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input w-full text-[11px] bg-white border border-slate-200 rounded-xl p-2 my-2 focus:outline-none focus:ring-2 focus:ring-burgundy-200 resize-none" id="rp-${r.id}" placeholder="اكتب ملاحظة ستظهر للعميل...">${esc(r.admin_notes||'')}</textarea><div class="booking-actions grid grid-cols-4 gap-1.5"><button class="btn-press bg-gradient-to-l from-emerald-500 to-green-600 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="openWA('2${r.customer_phone}','مرحباً بخصوص طلب #RES-${r.id}')">📱<span>واتساب</span></button><button class="btn-press bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="saveAdminNotes(${r.id})">💾<span>حفظ</span></button>${r.status!=='confirmed'?`<button class="btn-press bg-gradient-to-l from-emerald-700 to-green-800 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="setStatus(${r.id},'confirmed')">✓<span>قبول</span></button>`:'<button disabled class="bg-emerald-100 text-emerald-700 py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5 opacity-60">✓<span>مؤكد</span></button>'}${r.status!=='cancelled'?`<button class="btn-press bg-gradient-to-l from-rose-600 to-red-700 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="setStatus(${r.id},'cancelled')">✗<span>رفض</span></button>`:'<button disabled class="bg-rose-100 text-rose-700 py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5 opacity-60">✗<span>مرفوض</span></button>'}</div></div>`;
-  }).join('') : '<div class="empty text-center text-slate-400 font-bold py-8">لا حجوزات</div>';
+    return `<div class="fade-in bg-white rounded-2xl shadow-soft border border-slate-100 p-3 mb-2.5">
+      <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-extrabold text-slate-900">${esc(r.customer_name||'—')}</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${typeLabel}</span>
+          </div>
+          <div class="text-[11px] text-slate-500 mt-0.5" dir="ltr">📞 +20${esc(r.customer_phone||'')}</div>
+          <div class="text-[9px] text-slate-400 mt-0.5">🕐 ${timeAgo(r.created_at)}</div>
+        </div>
+        <span class="status-badge ${st[1]} px-2.5 py-1 rounded-xl text-[10px] font-extrabold border shrink-0">${st[0]}</span>
+      </div>
+      <div class="flex items-stretch gap-2.5 mt-2.5 bg-slate-50/90 border border-slate-100 rounded-xl p-2">
+        <div class="w-16 h-20 shrink-0 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center">
+          ${img ? `<img src="${img}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'text-[10px] text-slate-400\\'>📷</span>'">` : '<span class="text-[10px] text-slate-400">📷</span>'}
+        </div>
+        <div class="flex-1 flex flex-col justify-between min-w-0">
+          <div>
+            <h3 class="text-xs font-extrabold text-slate-900 truncate">${esc(r.product_name||'—')}</h3>
+            <p class="text-[10px] font-semibold text-slate-500 mt-0.5">🎨 ${esc(r.color_name||'—')}</p>
+          </div>
+          <div class="grid grid-cols-3 gap-1 mt-1.5">
+            <div class="bg-white border border-slate-200 rounded-lg py-1 px-1 text-center">
+              <span class="block text-[8.5px] font-bold text-slate-400">المقاس</span>
+              <span class="block text-[10.5px] font-extrabold text-burgundy-700 mt-0.5">${esc(r.size||'—')}</span>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-lg py-1 px-1 text-center">
+              <span class="block text-[8.5px] font-bold text-slate-400">الكمية</span>
+              <span class="block text-[10.5px] font-extrabold text-teal-700 mt-0.5">${r.qty||1}</span>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200/80 rounded-lg py-1 px-1 text-center">
+              <span class="block text-[8.5px] font-bold text-emerald-700">الإجمالي</span>
+              <span class="block text-[10.5px] font-black text-emerald-800 mt-0.5">${money(total)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      ${r.notes?`<div class="mt-2 bg-sky-50 border-r-4 border-sky-500 rounded-lg p-2 text-[11px]">💬 <b>العميل:</b> ${esc(r.notes)}</div>`:''}
+      ${r.admin_notes?`<div class="mt-2 bg-burgundy-50 border-r-4 border-burgundy-700 rounded-lg p-2 text-[11px]">📩 <b>الإدارة:</b> ${esc(r.admin_notes)}</div>`:''}
+      <textarea id="rp-${r.id}" rows="2" placeholder="اكتب ملاحظة ستظهر للعميل..." class="w-full text-[11px] bg-white border border-slate-200 rounded-xl p-2 mt-2 focus:outline-none focus:ring-2 focus:ring-burgundy-200 resize-none">${esc(r.admin_notes||'')}</textarea>
+      <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+        <button class="btn-press bg-gradient-to-l from-emerald-500 to-green-600 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="openWA('2${r.customer_phone}','مرحباً بخصوص طلب #RES-${r.id}')">📱<span>واتساب</span></button>
+        <button class="btn-press bg-gradient-to-l from-burgundy-700 to-burgundy-800 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="saveAdminNotes(${r.id})">💾<span>حفظ</span></button>
+        ${r.status!=='confirmed'?`<button class="btn-press bg-gradient-to-l from-emerald-700 to-green-800 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="setStatus(${r.id},'confirmed')">✓<span>قبول</span></button>`:'<button disabled class="bg-emerald-100 text-emerald-700 py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5 opacity-60">✓<span>مؤكد</span></button>'}
+        ${r.status!=='cancelled'?`<button class="btn-press bg-gradient-to-l from-rose-600 to-red-700 text-white py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5" onclick="setStatus(${r.id},'cancelled')">✗<span>رفض</span></button>`:'<button disabled class="bg-rose-100 text-rose-700 py-2 rounded-xl font-bold text-[10px] flex flex-col items-center justify-center gap-0.5 opacity-60">✗<span>مرفوض</span></button>'}
+      </div>
+    </div>`;
+  }).join('') : '<div class="text-center text-slate-400 font-bold py-8">لا توجد طلبات</div>';
 }
 
 window.setStatus = async function(id, s) {
-  if (!confirm('تغيير الحالة؟')) return;
-  await window.sb.from('reservations').update({ status: s, updated_at: new Date().toISOString() }).eq('id', id);
-  const r = RES.find(x => x.id === id); if (r) r.status = s;
-  renderRes(); toast('تم ✔');
+  if (!confirm('تغيير حالة الطلب؟')) return;
+  try {
+    await window.sb.from('reservations').update({ status: s, updated_at: new Date().toISOString() }).eq('id', id);
+    const r = RES.find(x => x.id === id); if (r) r.status = s;
+    renderRes(); renderMsgs(); toast('تم ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
 };
 
 window.saveAdminNotes = async function(id) {
-  const txt = document.getElementById('rp-' + id).value.trim();
-  await window.sb.from('reservations').update({ admin_notes: txt }).eq('id', id);
-  const r = RES.find(x => x.id === id); if (r) r.admin_notes = txt;
-  renderRes(); toast('تم ✔');
+  const txt = document.getElementById('rp-'+id).value.trim();
+  try {
+    await window.sb.from('reservations').update({ admin_notes: txt, updated_at: new Date().toISOString() }).eq('id', id);
+    const r = RES.find(x => x.id === id); if (r) r.admin_notes = txt;
+    renderRes(); renderMsgs(); toast('تم حفظ الملاحظة ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
 };
 
+/* ===================================================================
+   الرسائل
+   =================================================================== */
 function renderMsgs() {
   const list = RES.filter(r => r.notes || r.admin_notes);
-  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `<div class="booking-card fade-in bg-white rounded-2xl border border-slate-100 shadow-soft p-3 mb-2.5"><div class="booking-name text-[12px] font-extrabold text-slate-900">${esc(r.customer_name)} <span class="text-[10px] text-slate-500 font-normal">+20${esc(r.customer_phone)}</span></div>${r.notes?`<div class="booking-msg bg-sky-50 border-r-4 border-sky-500 rounded-lg p-2 text-[11px] mt-2">💬 العميل: ${esc(r.notes)}</div>`:''}${r.admin_notes?`<div class="booking-msg bg-burgundy-50 border-r-4 border-burgundy-700 rounded-lg p-2 text-[11px] mt-2">📩 الإدارة: ${esc(r.admin_notes)}</div>`:''}<textarea class="reply-input w-full text-[11px] bg-white border border-slate-200 rounded-lg p-2 mt-2" id="mr-${r.id}">${esc(r.admin_notes||'')}</textarea><div class="booking-actions flex gap-2 mt-2"><button class="flex-1 py-2 bg-emerald-500 text-white rounded-lg text-[11px] font-bold" onclick="openWA('2${r.customer_phone}','مرحباً')">📱 واتساب</button><button class="flex-1 py-2 bg-burgundy-700 text-white rounded-lg text-[11px] font-bold" onclick="saveAdminNotes(${r.id})">✓ حفظ</button></div></div>`).join('') : '<div class="empty text-center text-slate-400 font-bold py-8">لا رسائل</div>';
+  document.getElementById('msgList').innerHTML = list.length ? list.map(r => `
+    <div class="fade-in bg-white rounded-2xl border border-slate-100 shadow-soft p-3 mb-2.5">
+      <div class="text-[12px] font-extrabold text-slate-900">${esc(r.customer_name)} <span class="text-[10px] text-slate-500 font-normal">+20${esc(r.customer_phone)}</span></div>
+      <div class="text-[10px] text-slate-400 mb-2">${esc(r.product_name)} · ${timeAgo(r.updated_at)}</div>
+      ${r.notes?`<div class="bg-sky-50 border-r-4 border-sky-500 rounded-lg p-2 text-[11px] mb-2">💬 العميل: ${esc(r.notes)}</div>`:''}
+      ${r.admin_notes?`<div class="bg-burgundy-50 border-r-4 border-burgundy-700 rounded-lg p-2 text-[11px] mb-2">📩 الإدارة: ${esc(r.admin_notes)}</div>`:''}
+      <textarea id="mr-${r.id}" rows="2" class="w-full text-[11px] bg-white border border-slate-200 rounded-lg p-2 mb-2">${esc(r.admin_notes||'')}</textarea>
+      <div class="flex gap-2">
+        <button class="flex-1 py-2 bg-emerald-500 text-white rounded-lg text-[11px] font-bold btn-press" onclick="openWA('2${r.customer_phone}','مرحباً')">📱 واتساب</button>
+        <button class="flex-1 py-2 bg-burgundy-700 text-white rounded-lg text-[11px] font-bold btn-press" onclick="saveAdminNotes(${r.id})">✓ حفظ</button>
+      </div>
+    </div>`).join('') : '<div class="text-center text-slate-400 font-bold py-8">لا رسائل</div>';
 }
 
+/* ===================================================================
+   الموديلات — دوال كاملة (لا تعتمد على 07-products.js)
+   =================================================================== */
+let curColorRows = [];
+
+function renderModels() {
+  const container = document.getElementById('modelList');
+  if (!container) return;
+  container.innerHTML = PRODUCTS.length ? PRODUCTS.map((m, i) => {
+    const colors = m.colors || [];
+    const totalStock = colors.reduce((a, c) => a + SIZES.reduce((b, s) => {
+      const st = (c.stock || {})[s.name];
+      if (!st) return b;
+      if (st.type === 'unlimited') return b + 999;
+      if (st.type === 'range10') return b + 10;
+      if (st.type === 'range20') return b + 20;
+      if (st.type === 'range50') return b + 50;
+      return b + (parseInt(st.value) || 0);
+    }, 0), 0);
+    return `<div class="fade-in bg-white rounded-2xl shadow-soft border border-slate-100 p-2.5 flex items-stretch gap-2.5 mb-2.5">
+      <div class="w-20 h-24 shrink-0 rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+        ${m.main_image ? `<img src="${m.main_image}" class="w-full h-full object-cover">` : '<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-400">📷</div>'}
+      </div>
+      <div class="flex-1 min-w-0">
+        <h3 class="text-[13px] font-extrabold text-slate-900 truncate">${esc(m.name)}</h3>
+        <div class="text-[10px] text-slate-500 mt-0.5">${esc(m.category||'—')} · ${colors.length} لون · المخزون: ${totalStock}</div>
+        <div class="text-[12px] font-black text-emerald-700 mt-1">${money(m.price_user || m.price)}</div>
+        <div class="flex gap-1 mt-1.5">
+          <button class="btn-press flex-1 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-[10px] font-bold" onclick="editModel('${m.id}')">✏️ تعديل</button>
+          <button class="btn-press flex-1 py-1.5 bg-rose-50 text-rose-600 rounded-lg text-[10px] font-bold" onclick="deleteModel('${m.id}')">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div class="text-center text-slate-400 font-bold py-8">لا توجد موديلات</div>';
+}
+
+window.openModelForm = function() {
+  document.getElementById('mdlTitle').textContent = '➕ موديل جديد';
+  document.getElementById('modelId') && (document.getElementById('modelId').value = '');
+  ['mName','mPrice','mPriceUser','mPriceTelegram','mDesc'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('mMainPrev').classList.add('hidden');
+  document.getElementById('mMainPrev').src = '';
+  document.getElementById('colorRows').innerHTML = '';
+  curColorRows = [];
+  const catSel = document.getElementById('mCat');
+  catSel.innerHTML = (CFG?.CATS || ['فساتين','عبايات','حجاب','إكسسوارات']).filter(c => c !== 'الكل').map(c => `<option value="${c}">${c}</option>`).join('');
+  document.getElementById('modelDlg').showModal();
+};
+
+window.editModel = function(id) {
+  const m = PRODUCTS.find(x => String(x.id) === String(id));
+  if (!m) return;
+  document.getElementById('mdlTitle').textContent = '✏️ تعديل موديل';
+  const idField = document.getElementById('modelId');
+  if (idField) idField.value = m.id;
+  document.getElementById('mName').value = m.name || '';
+  document.getElementById('mPrice').value = m.price || '';
+  document.getElementById('mPriceUser').value = m.price_user || '';
+  document.getElementById('mPriceTelegram').value = m.price_telegram || '';
+  document.getElementById('mDesc').value = m.description || '';
+  if (m.main_image) {
+    document.getElementById('mMainPrev').src = m.main_image;
+    document.getElementById('mMainPrev').classList.remove('hidden');
+  } else {
+    document.getElementById('mMainPrev').classList.add('hidden');
+  }
+  const catSel = document.getElementById('mCat');
+  catSel.innerHTML = (CFG?.CATS || []).filter(c => c !== 'الكل').map(c =>
+    `<option value="${c}" ${c === m.category ? 'selected' : ''}>${c}</option>`
+  ).join('');
+  curColorRows = (m.colors || []).map(c => ({...c}));
+  renderColorRows();
+  document.getElementById('modelDlg').showModal();
+};
+
+window.deleteModel = async function(id) {
+  if (!confirm('حذف هذا الموديل؟')) return;
+  try {
+    await window.sb.from('products').update({ active: false }).eq('id', id);
+    PRODUCTS = PRODUCTS.filter(x => String(x.id) !== String(id));
+    renderModels(); renderRes();
+    toast('تم الحذف ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+window.addColorRow = function(existing) {
+  const c = existing || { name: 'لون جديد', hex: '#6E1E36', stock: {} };
+  const container = document.getElementById('colorRows');
+  const div = document.createElement('div');
+  div.className = 'color-row-item bg-slate-50 border border-slate-200 rounded-xl p-2';
+  div.innerHTML = `
+    <div class="flex items-center gap-2 mb-2">
+      <input type="text" data-cname value="${esc(c.name||'')}" placeholder="اسم اللون" class="flex-1 p-1.5 border border-slate-200 rounded-lg text-[11px]">
+      <input type="color" data-chex value="${c.hex||'#6E1E36'}" class="w-8 h-8 rounded-lg cursor-pointer">
+      <input type="file" accept="image/*" onchange="handleColorImg(event, this)" class="w-20 text-[9px]">
+      <img data-cimg src="${c.image||''}" class="w-8 h-8 rounded-lg object-cover ${c.image?'':'hidden'}">
+      <button type="button" onclick="this.closest('.color-row-item').remove()" class="w-7 h-7 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center">✕</button>
+    </div>
+    <div class="grid grid-cols-3 gap-1">
+      ${SIZES.map(s => `
+        <div class="bg-white border border-slate-200 rounded-lg p-1">
+          <div class="text-[9px] font-bold text-slate-600 mb-1">${esc(s.name)}</div>
+          <select data-stock-sz="${esc(s.name)}" class="w-full text-[9px] p-1 border border-slate-200 rounded mb-1">
+            <option value="exact" ${(c.stock?.[s.name]?.type||'exact')==='exact'?'selected':''}>عدد محدد</option>
+            <option value="range10" ${c.stock?.[s.name]?.type==='range10'?'selected':''}>10+</option>
+            <option value="range20" ${c.stock?.[s.name]?.type==='range20'?'selected':''}>20+</option>
+            <option value="range50" ${c.stock?.[s.name]?.type==='range50'?'selected':''}>50+</option>
+            <option value="unlimited" ${c.stock?.[s.name]?.type==='unlimited'?'selected':''}>∞</option>
+          </select>
+          <input type="number" data-stock-val="${esc(s.name)}" value="${c.stock?.[s.name]?.value||0}" class="w-full text-[10px] p-1 border border-slate-200 rounded" placeholder="العدد">
+        </div>
+      `).join('')}
+    </div>`;
+  container.appendChild(div);
+};
+
+window.handleColorImg = function(e, input) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = input.parentElement.querySelector('[data-cimg]');
+    if (img) { img.src = ev.target.result; img.classList.remove('hidden'); }
+  };
+  r.readAsDataURL(f);
+};
+
+function renderColorRows() {
+  const container = document.getElementById('colorRows');
+  container.innerHTML = '';
+  curColorRows.forEach(c => addColorRow(c));
+}
+
+window.previewMainImg = function(e) {
+  const f = e.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    const img = document.getElementById('mMainPrev');
+    img.src = ev.target.result;
+    img.classList.remove('hidden');
+  };
+  r.readAsDataURL(f);
+};
+
+window.saveModel = async function() {
+  try {
+    const name = document.getElementById('mName').value.trim();
+    const price = parseFloat(document.getElementById('mPrice').value);
+    if (!name || !price) { toast('الاسم والسعر مطلوبان', 'warn'); return; }
+
+    // جمع الألوان من الواجهة
+    const colors = [];
+    document.querySelectorAll('#colorRows > .color-row-item').forEach(row => {
+      const cName = row.querySelector('[data-cname]').value.trim();
+      const cHex = row.querySelector('[data-chex]').value;
+      const cImgEl = row.querySelector('[data-cimg]');
+      const cImg = (cImgEl && !cImgEl.classList.contains('hidden')) ? cImgEl.src : null;
+      const stock = {};
+      row.querySelectorAll('[data-stock-sz]').forEach(sel => {
+        const sz = sel.dataset.stockSz;
+        const type = sel.value;
+        const valInput = row.querySelector(`[data-stock-val="${CSS.escape(sz)}"]`);
+        stock[sz] = { type, value: parseInt(valInput?.value) || 0 };
+      });
+      if (cName) colors.push({ name: cName, hex: cHex, image: cImg, stock });
+    });
+
+    const rec = {
+      name, price,
+      price_user: parseFloat(document.getElementById('mPriceUser').value) || null,
+      price_telegram: parseFloat(document.getElementById('mPriceTelegram').value) || null,
+      category: document.getElementById('mCat').value,
+      description: document.getElementById('mDesc').value.trim(),
+      colors,
+      active: true,
+      updated_at: new Date().toISOString()
+    };
+
+    const imgFile = document.getElementById('mMainImg').files[0];
+    const prevImg = document.getElementById('mMainPrev');
+    const hasPrev = prevImg && !prevImg.classList.contains('hidden') && prevImg.src;
+
+    if (imgFile) {
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        rec.main_image = ev.target.result;
+        await _doSaveModel(rec);
+      };
+      reader.readAsDataURL(imgFile);
+    } else {
+      rec.main_image = hasPrev ? prevImg.src : null;
+      await _doSaveModel(rec);
+    }
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+async function _doSaveModel(rec) {
+  try {
+    const idField = document.getElementById('modelId');
+    const editId = idField ? idField.value : '';
+    let error;
+    if (editId) {
+      ({ error } = await window.sb.from('products').update(rec).eq('id', editId));
+    } else {
+      rec.id = Date.now().toString();
+      rec.created_at = new Date().toISOString();
+      ({ error } = await window.sb.from('products').insert([rec]));
+    }
+    if (error) { toast('فشل: '+error.message, 'error'); return; }
+    document.getElementById('modelDlg').close();
+    await loadData();
+    toast('تم الحفظ ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+}
+
+/* ===================================================================
+   المستخدمين
+   =================================================================== */
+function renderUsers() {
+  const container = document.getElementById('usersTable');
+  if (!container) return;
+  container.innerHTML = USERS.length ? `
+    <div class="overflow-x-auto rounded-xl">
+      <table class="users-table">
+        <thead><tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>الدور</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${USERS.map(u => {
+            const rc = { super_admin:'role-super_admin', admin:'role-admin', editor:'role-editor', viewer:'role-viewer', customer:'role-customer' }[u.role] || 'role-viewer';
+            return `<tr>
+              <td><b>${esc(u.name||'—')}</b></td>
+              <td>${esc(u.email||'')}</td>
+              <td>${esc(u.phone||'—')}</td>
+              <td><span class="role-badge ${rc}">${u.role}</span></td>
+              <td><span class="status-badge ${u.active?'active':'inactive'}">${u.active?'نشط':'معطل'}</span></td>
+              <td class="actions">
+                <button onclick="editUser('${u.id}')">✏️</button>
+                ${u.role!=='super_admin'?`<button onclick="deleteUser('${u.id}')">🗑️</button>`:''}
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>` : '<div class="text-center text-slate-400 font-bold py-8">لا يوجد مستخدمين</div>';
+}
+
+window.openUserForm = function() {
+  document.getElementById('userModalTitle').textContent = '➕ مستخدم جديد';
+  ['userId','userName','userEmail','userPhone','userPassword'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('userRole').value = 'customer';
+  applyRolePerms('customer');
+  document.getElementById('userModal').showModal();
+};
+
+window.editUser = function(id) {
+  const u = USERS.find(x => x.id === id);
+  if (!u) return;
+  document.getElementById('userModalTitle').textContent = '✏️ تعديل مستخدم';
+  document.getElementById('userId').value = u.id;
+  document.getElementById('userName').value = u.name || '';
+  document.getElementById('userEmail').value = u.email || '';
+  document.getElementById('userPhone').value = u.phone || '';
+  document.getElementById('userPassword').value = '';
+  document.getElementById('userRole').value = u.role || 'customer';
+  applyRolePerms(u.role);
+  const perms = u.permissions || {};
+  Object.keys(perms).forEach(k => { const el = document.getElementById('perm_'+k); if (el) el.checked = perms[k]; });
+  document.getElementById('userModal').showModal();
+};
+
+window.applyRolePerms = function(role) {
+  const map = {
+    super_admin: ['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    admin: ['can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_upload_images','can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    editor: ['can_manage_products','can_manage_reservations','can_upload_images','can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    viewer: ['can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
+    customer: ['can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications']
+  };
+  const on = map[role] || map.customer;
+  ['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'].forEach(p => {
+    const el = document.getElementById('perm_'+p);
+    if (el) el.checked = on.includes(p);
+  });
+};
+
+// ربط الدور بالصلاحيات تلقائياً
+document.getElementById('userRole')?.addEventListener('change', function() { applyRolePerms(this.value); });
+
+async function sha256(message) {
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+window.saveUser = async function() {
+  try {
+    const id = document.getElementById('userId').value;
+    const name = document.getElementById('userName').value.trim();
+    const email = document.getElementById('userEmail').value.trim();
+    const phone = document.getElementById('userPhone').value.trim();
+    const pass = document.getElementById('userPassword').value;
+    const role = document.getElementById('userRole').value;
+    if (!name || !email) { toast('الاسم والبريد مطلوبان', 'warn'); return; }
+    if (!id && !pass) { toast('كلمة المرور مطلوبة للحسابات الجديدة', 'warn'); return; }
+    const perms = {};
+    ['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'].forEach(p => {
+      const el = document.getElementById('perm_'+p);
+      if (el) perms[p] = el.checked;
+    });
+    const rec = { name, email, phone, role, permissions: perms, active: true, updated_at: new Date().toISOString() };
+    if (pass) rec.password_hash = await sha256(pass);
+    let error;
+    if (id) { ({ error } = await window.sb.from('store_users').update(rec).eq('id', id)); }
+    else { rec.id = Date.now().toString(); rec.created_at = new Date().toISOString(); ({ error } = await window.sb.from('store_users').insert([rec])); }
+    if (error) { toast('فشل: '+error.message, 'error'); return; }
+    document.getElementById('userModal').close();
+    await loadData();
+    toast('تم الحفظ ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+window.deleteUser = async function(id) {
+  if (!confirm('حذف هذا المستخدم؟')) return;
+  try {
+    await window.sb.from('store_users').update({ active: false }).eq('id', id);
+    await loadData();
+    toast('تم الحذف ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+/* ===================================================================
+   المقاسات
+   =================================================================== */
+function renderSizes() {
+  const container = document.getElementById('sizesTable');
+  if (!container) return;
+  container.innerHTML = SIZES.length ? `
+    <div class="overflow-x-auto rounded-xl">
+      <table class="users-table">
+        <thead><tr><th>المقاس</th><th>الترتيب</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          ${SIZES.map(s => `<tr>
+            <td><b>${esc(s.name)}</b></td>
+            <td>${s.display_order||0}</td>
+            <td><span class="status-badge ${s.active?'active':'inactive'}">${s.active?'نشط':'معطل'}</span></td>
+            <td class="actions">
+              <button onclick="editSize('${s.id}','${esc(s.name)}',${s.display_order||0})">✏️</button>
+              <button onclick="deleteSize('${s.id}')">🗑️</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : '<div class="text-center text-slate-400 font-bold py-8">لا توجد مقاسات</div>';
+}
+
+window.openSizeForm = function() {
+  document.getElementById('sizeId').value = '';
+  document.getElementById('sizeName').value = '';
+  document.getElementById('sizeOrder').value = '0';
+  document.getElementById('sizeModal').showModal();
+};
+
+window.editSize = function(id, name, order) {
+  document.getElementById('sizeId').value = id;
+  document.getElementById('sizeName').value = name;
+  document.getElementById('sizeOrder').value = order;
+  document.getElementById('sizeModal').showModal();
+};
+
+window.saveSize = async function() {
+  try {
+    const id = document.getElementById('sizeId').value;
+    const name = document.getElementById('sizeName').value.trim();
+    const order = parseInt(document.getElementById('sizeOrder').value) || 0;
+    if (!name) { toast('اسم المقاس مطلوب', 'warn'); return; }
+    let error;
+    if (id) { ({ error } = await window.sb.from('sizes').update({ name, display_order: order }).eq('id', id)); }
+    else { ({ error } = await window.sb.from('sizes').insert([{ name, display_order: order, active: true }])); }
+    if (error) { toast('فشل: '+error.message, 'error'); return; }
+    document.getElementById('sizeModal').close();
+    await loadData();
+    toast('تم الحفظ ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+window.deleteSize = async function(id) {
+  if (!confirm('حذف هذا المقاس؟')) return;
+  try {
+    await window.sb.from('sizes').update({ active: false }).eq('id', id);
+    await loadData();
+    toast('تم الحذف ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+/* ===================================================================
+   إشعارات — دوال كاملة
+   =================================================================== */
+function updateNotifBadge() {
+  const unread = (window.ALL_NOTIFS || []).filter(n => !n.read).length;
+  const badge = document.getElementById('notifBadge');
+  if (badge) {
+    badge.textContent = unread;
+    badge.style.display = unread > 0 ? 'flex' : 'none';
+  }
+}
+
+window.toggleNotifDropdown = function() {
+  const dd = document.getElementById('notifDropdown');
+  dd.classList.toggle('hidden');
+  if (!dd.classList.contains('hidden')) renderNotifList();
+};
+
+document.addEventListener('click', function(e) {
+  const dd = document.getElementById('notifDropdown');
+  if (dd && !dd.classList.contains('hidden') && !e.target.closest('#notifDropdown') && !e.target.closest('button[onclick*="toggleNotifDropdown"]')) {
+    dd.classList.add('hidden');
+  }
+});
+
+function renderNotifList() {
+  const list = window.ALL_NOTIFS || [];
+  const container = document.getElementById('notifList');
+  if (!container) return;
+  container.innerHTML = list.length ? list.slice(0, 20).map(n => {
+    const typeIcon = { info:'ℹ️', offer:'🎁', urgent:'⚠️', success:'✅' }[n.type] || '🔔';
+    return `<div class="p-3 border-b border-slate-100 ${n.read?'':'bg-sky-50'}">
+      <div class="text-[11px] font-bold text-slate-900">${typeIcon} ${esc(n.title||'')}</div>
+      <div class="text-[10px] text-slate-600 mt-1">${esc(n.body||'')}</div>
+      <div class="text-[9px] text-slate-400 mt-1">${timeAgo(n.created_at)} · ${esc(n.user_name||'')}</div>
+    </div>`;
+  }).join('') : '<div class="text-center text-slate-400 text-[11px] py-6">لا توجد إشعارات</div>';
+}
+
+window.markAllNotificationsAsRead = async function() {
+  try {
+    await window.sb.from('notifications').update({ read: true }).eq('read', false);
+    (window.ALL_NOTIFS || []).forEach(n => n.read = true);
+    renderNotifList();
+    updateNotifBadge();
+    toast('تم تحديد الكل كمقروء ✔');
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+// ربط "الكل" في الإشعارات
+document.getElementById('notifAll')?.addEventListener('change', function() {
+  document.querySelectorAll('.notif-role').forEach(cb => cb.checked = this.checked);
+});
+
+window.sendNotifToUsers = async function() {
+  try {
+    const title = document.getElementById('notifTitle').value.trim();
+    const body = document.getElementById('notifBody').value.trim();
+    const type = document.getElementById('notifType').value;
+    const sendWA = document.getElementById('notifWA').checked;
+    if (!title || !body) { toast('العنوان والرسالة مطلوبان', 'warn'); return; }
+
+    let roles = [];
+    if (document.getElementById('notifAll').checked) {
+      roles = ['customer','editor','viewer','admin','super_admin'];
+    } else {
+      document.querySelectorAll('.notif-role:checked').forEach(cb => roles.push(cb.value));
+    }
+    if (!roles.length) { toast('اختر دوراً واحداً على الأقل', 'warn'); return; }
+
+    const { data: users, error } = await window.sb.from('store_users').select('*').eq('active', true);
+    if (error) throw error;
+    const targets = users.filter(u => roles.includes(u.role));
+    if (!targets.length) { toast('لا يوجد مستخدمين بهذه الأدوار', 'warn'); return; }
+
+    const notifRec = {
+      id: Date.now().toString(),
+      title, body, type,
+      created_at: new Date().toISOString(),
+      read: false
+    };
+
+    let sent = 0;
+    for (const u of targets) {
+      try {
+        await window.sb.from('notifications').insert([{
+          ...notifRec,
+          user_id: u.id,
+          user_name: u.name,
+          user_role: u.role
+        }]);
+        sent++;
+      } catch(e) { console.warn('notif fail', u.id, e); }
+    }
+
+    if (sendWA) {
+      const phones = targets.map(u => u.phone).filter(Boolean);
+      if (phones.length) {
+        const msg = `🔔 إشعار من ${CFG?.STORE_NAME||'Miss Egypt'}\n📌 ${title}\n\n${body}`;
+        openWA(CFG?.WA_ADMIN || '', msg);
+      }
+    }
+
+    const hist = document.getElementById('notifHistoryList');
+    const entry = `<div class="bg-slate-50 rounded-lg p-2 mb-1"><b>${esc(title)}</b> → ${sent} مستخدم · ${new Date().toLocaleTimeString('ar-EG')}</div>`;
+    hist.innerHTML = (hist.innerHTML === 'لا إشعارات مرسلة بعد' ? '' : hist.innerHTML) + entry;
+
+    toast(`تم إرسال الإشعار إلى ${sent} مستخدم ✔`, 'success');
+    document.getElementById('notifTitle').value = '';
+    document.getElementById('notifBody').value = '';
+    await loadData();
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
+};
+
+/* ===================================================================
+   النسخ الاحتياطي الكامل
+   =================================================================== */
 window.exportBackup = async function() {
-  if (!window.sb) return;
   try {
     toast('جاري التصدير...', 'success');
-    const tables = ['products', 'reservations', 'store_users', 'sizes', 'notifications'];
-    const backup = { export_date: new Date().toISOString(), store_name: CFG.STORE_NAME || 'Miss Egypt' };
+    const tables = ['products','reservations','store_users','sizes','notifications'];
+    const backup = { export_date: new Date().toISOString(), store_name: CFG?.STORE_NAME || 'Miss Egypt' };
     for (const t of tables) {
       try {
         const { data, error } = await window.sb.from(t).select('*');
         if (!error) backup[t] = data || [];
-      } catch (e) { backup[t] = { error: e.message }; }
+      } catch(e) { backup[t] = { error: e.message }; }
     }
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
@@ -536,43 +1223,8 @@ window.exportBackup = async function() {
     a.download = `miss-egypt-backup-${Date.now()}.json`;
     a.click();
     toast('تم التصدير ✔', 'success');
-  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+  } catch(e) { toast('خطأ: '+e.message, 'error'); }
 };
-</script>
-
-<!-- ===== ربط الدور بالصلاحيات تلقائياً ===== -->
-<script>
-(function(){
-  const ROLE_PERMS={
-    super_admin:['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'],
-    admin:['can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'],
-    editor:['can_manage_products','can_manage_reservations','can_upload_images','can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
-    viewer:['can_view_catalog','can_view_own_orders','can_edit_profile','can_receive_notifications'],
-    customer:['can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications']
-  };
-  const ALL=['can_manage_users','can_manage_products','can_manage_reservations','can_send_notifications','can_view_reports','can_delete_data','can_upload_images','can_view_catalog','can_place_orders','can_view_own_orders','can_edit_profile','can_receive_notifications'];
-  function applyRoleToPerms(role){
-    const on=ROLE_PERMS[role]||ROLE_PERMS.customer;
-    ALL.forEach(p=>{const el=document.getElementById('perm_'+p);if(el)el.checked=on.includes(p);});
-  }
-  window._applyRoleToPerms=applyRoleToPerms;
-  function bind(){
-    const sel=document.getElementById('userRole');
-    if(sel) sel.addEventListener('change',function(){applyRoleToPerms(sel.value);});
-    if(typeof window.openUserForm==='function'){
-      const orig=window.openUserForm;
-      window.openUserForm=function(){
-        orig.apply(this,arguments);
-        const id=document.getElementById('userId');
-        if(!id||!id.value){
-          if(sel&&!sel.value) sel.value='customer';
-          applyRoleToPerms(sel?sel.value:'customer');
-        }
-      };
-    }
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',bind); else bind();
-})();
 </script>
 
 </body>
