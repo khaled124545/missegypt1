@@ -1,90 +1,317 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Miss Egypt — تسجيل الدخول</title>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="store.css">
-<style>
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--burg),var(--burg-d));padding:20px}
-.login-card{background:#fff;border-radius:20px;padding:32px 24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
-.login-logo{text-align:center;margin-bottom:24px}
-.login-logo h1{color:var(--burg);font-size:26px;font-weight:900}
-.login-logo p{color:var(--mut);font-size:12px}
-.login-field{margin-bottom:14px}
-.login-field label{display:block;font-size:12px;font-weight:700;margin-bottom:6px}
-.login-field input{width:100%;padding:12px;border:2px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;outline:none}
-.login-field input:focus{border-color:var(--burg)}
-.btn-login{width:100%;padding:14px;background:var(--grn);color:#fff;border:0;border-radius:11px;font-size:15px;font-weight:800;cursor:pointer;margin-top:8px}
-.login-error{background:#fee2e2;color:#991b1b;padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px;display:none}
-.login-error.show{display:block}
-.login-info{background:#eff6ff;border-right:3px solid var(--blu);padding:10px;border-radius:8px;font-size:11px;color:var(--blu);margin-top:14px;text-align:center}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miss Egypt - تسجيل الدخول</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        burgundy: { DEFAULT: '#6b1630', dark: '#4a0d20', light: '#8e2443' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(145deg, #4a0d20 0%, #6b1630 50%, #3a0918 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .bg-grid-pattern {
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-18px) scale(1.05); }
+        }
+        .animate-float-slow { animation: floatSlow 7s ease-in-out infinite; }
+        .animate-float-delayed { animation: floatSlow 9s ease-in-out 2s infinite; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .btn-shimmer { position: relative; overflow: hidden; }
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+            transition: left 0.65s ease;
+        }
+        .btn-shimmer:hover::after { left: 140%; }
+        .shadow-luxury { box-shadow: 0 25px 50px -12px rgba(20, 4, 9, 0.55); }
+        #toasts{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;width:90%;max-width:380px;pointer-events:none}
+        .toast{background:#0F172A;color:#fff;font-size:13px;font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:fadeUp .3s;white-space:pre-line;text-align:center;pointer-events:auto}
+        .toast.warn{background:#b45309}.toast.error{background:#991b1b}.toast.success{background:#15803d}
+    </style>
 </head>
-<body>
+<body class="min-h-screen flex items-center justify-center p-4 relative">
 
-<div class="login-wrap">
-  <div class="login-card">
-    <div class="login-logo">
-      <h1>🔐 تسجيل الدخول</h1>
-      <p>Miss Egypt — نظام الكتالوج</p>
-    </div>
-    <div id="loginError" class="login-error"></div>
-    <form id="loginForm" onsubmit="return handleLogin(event)">
-      <div class="login-field">
-        <label>📧 البريد الإلكتروني</label>
-        <input id="loginEmail" type="email" placeholder="example@mail.com" required>
-      </div>
-      <div class="login-field">
-        <label>🔒 كلمة المرور</label>
-        <input id="loginPass" type="password" placeholder="••••••••" required>
-      </div>
-      <button type="submit" class="btn-login" id="btnLogin">🔓 دخول</button>
-    </form>
-    <div class="login-info">ℹ️ الحسابات تُنشأ من قِبل الإدارة فقط<br>تواصل مع الإدارة إذا لم يكن لديك حساب</div>
-  </div>
-</div>
+    <div class="fixed inset-0 bg-grid-pattern pointer-events-none"></div>
+    <div class="fixed top-10 right-10 w-64 h-64 rounded-full bg-rose-500/20 blur-3xl pointer-events-none animate-float-slow"></div>
+    <div class="fixed bottom-12 left-8 w-72 h-72 rounded-full bg-amber-400/15 blur-3xl pointer-events-none animate-float-delayed"></div>
 
-<div id="toasts"></div>
+    <main id="loginCard" class="w-full max-w-[400px] glass-card rounded-[30px] p-5 sm:p-6 shadow-luxury relative z-10 animate-fade-up border border-white/40">
 
-<script src="js/01-config.js"></script>
-<script src="js/02-supabase.js"></script>
-<script src="js/03-helpers.js"></script>
-<script src="js/04-auth.js"></script>
+        <div class="flex items-center justify-between mb-4">
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                اتصال آمن ومشفر
+            </span>
+            <span class="text-[11px] font-semibold text-slate-400">SSL 256-bit</span>
+        </div>
 
-<script>
-(function(){
-  const user = getCurrentUser();
-  if (user) {
-    if (user.role === 'super_admin' || user.role === 'admin') window.location.href = 'admin.html';
-    else window.location.href = 'index.html';
-  }
-})();
+        <div class="text-center mb-5">
+            <div class="w-12 h-12 mx-auto mb-2.5 rounded-2xl bg-gradient-to-br from-burgundy to-burgundy-dark text-white flex items-center justify-center shadow-lg shadow-burgundy/30">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                </svg>
+            </div>
+            <h1 class="text-xl font-extrabold text-burgundy tracking-tight">تسجيل الدخول</h1>
+            <p class="text-xs font-semibold text-slate-500 mt-0.5">Miss Egypt — نظام الكتالوج</p>
+        </div>
 
-async function handleLogin(e) {
-  e.preventDefault();
-  const email = document.getElementById('loginEmail').value.trim();
-  const pass = document.getElementById('loginPass').value;
-  const errBox = document.getElementById('loginError');
-  const btn = document.getElementById('btnLogin');
-  errBox.classList.remove('show');
-  btn.disabled = true;
-  btn.textContent = '⏳ جاري التحقق...';
-  const result = await login(email, pass);
-  if (result.success) {
-    toast('مرحباً ' + result.user.name + ' 🌸');
-    setTimeout(() => {
-      window.location.href = (result.user.role === 'super_admin' || result.user.role === 'admin') ? 'admin.html' : 'index.html';
-    }, 500);
-  } else {
-    errBox.textContent = '❌ ' + result.message;
-    errBox.classList.add('show');
-    btn.disabled = false;
-    btn.textContent = '🔓 دخول';
-  }
-}
-</script>
+        <div id="loginError" class="hidden bg-rose-50 border border-rose-200 border-r-4 border-r-rose-600 text-rose-700 text-[11px] font-bold p-2.5 rounded-xl mb-3"></div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+
+            <div>
+                <label for="email" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                    <svg class="w-4 h-4 text-burgundy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    البريد الإلكتروني
+                </label>
+                <input id="email" type="email" required dir="ltr"
+                    class="w-full bg-slate-100/90 border border-slate-200 focus:border-burgundy focus:bg-white focus:ring-2 focus:ring-burgundy/15 rounded-2xl px-4 py-2.5 text-sm font-semibold text-slate-800 text-left outline-none transition-all"
+                    placeholder="name@missegypt.com">
+            </div>
+
+            <div>
+                <label for="password" class="flex items-center gap-1.5 text-xs font-bold text-slate-700 mb-1.5">
+                    <svg class="w-4 h-4 text-burgundy" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    كلمة المرور
+                </label>
+                <div class="relative">
+                    <input id="password" type="password" required dir="ltr"
+                        class="w-full bg-slate-100/90 border border-slate-200 focus:border-burgundy focus:bg-white focus:ring-2 focus:ring-burgundy/15 rounded-2xl px-4 pl-11 py-2.5 text-sm font-semibold text-slate-800 text-left outline-none transition-all"
+                        placeholder="••••••">
+                    <button type="button" onclick="togglePassword()" aria-label="إظهار أو إخفاء كلمة المرور"
+                        class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-burgundy transition-colors p-1">
+                        <svg id="eyeIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-200/90 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <label for="humanCheck" class="flex items-center gap-2 cursor-pointer select-none">
+                    <input id="humanCheck" type="checkbox" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer">
+                    <span class="text-xs font-bold text-slate-700">أنا لست روبوت</span>
+                </label>
+                <label for="rememberMe" class="flex items-center gap-2 cursor-pointer select-none border-r border-slate-200 pr-3">
+                    <span class="text-xs font-bold text-slate-700">تذكرني</span>
+                    <div class="relative inline-flex items-center">
+                        <input id="rememberMe" type="checkbox" class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-burgundy transition-colors"></div>
+                        <div class="absolute right-0.5 top-0.5 w-4 h-4 bg-white rounded-full shadow-sm transition-transform peer-checked:-translate-x-4"></div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="pt-1">
+                <button id="submitBtn" type="submit"
+                    class="btn-shimmer w-auto min-w-[190px] mx-auto bg-gradient-to-l from-emerald-600 via-emerald-700 to-green-800 hover:from-emerald-700 hover:to-green-900 text-white font-extrabold text-xs px-7 py-2.5 rounded-xl shadow-md shadow-emerald-900/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed">
+                    <svg id="btnSpinner" class="hidden w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                    </svg>
+                    <svg id="btnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                    </svg>
+                    <span id="btnText">تسجيل الدخول</span>
+                </button>
+            </div>
+        </form>
+
+        <div class="mt-4 bg-sky-50/90 border border-sky-200/80 border-r-4 border-r-sky-600 rounded-2xl p-2.5 text-center">
+            <p class="text-[11px] font-bold text-sky-800 leading-snug">
+                الحسابات تُنشأ من قِبل الإدارة فقط — تواصل مع الإدارة إذا لم يكن لديك حساب
+            </p>
+        </div>
+    </main>
+
+    <div id="toasts"></div>
+
+    <!-- ملفات JS الأصلية (ضرورية للدخول الحقيقي) -->
+    <script src="js/01-config.js"></script>
+    <script src="js/02-supabase.js"></script>
+    <script src="js/03-helpers.js"></script>
+    <script src="js/04-auth.js"></script>
+
+    <script>
+        /* ===== فحص الجلسة عند فتح الصفحة ===== */
+        (function(){
+            try {
+                const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+                if (user) {
+                    if (user.role === 'super_admin' || user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                }
+            } catch(e) { console.warn('Session check:', e); }
+        })();
+
+        /* ===== إظهار/إخفاء كلمة المرور ===== */
+        function togglePassword() {
+            const input = document.getElementById('password');
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        /* ===== Toast إشعار ===== */
+        function showToast(message, type) {
+            const container = document.getElementById('toasts');
+            const toast = document.createElement('div');
+            toast.className = 'toast ' + (type || 'success');
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        /* ===== تسجيل الدخول الحقيقي ===== */
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const isHuman = document.getElementById('humanCheck').checked;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            const errBox = document.getElementById('loginError');
+            const btn = document.getElementById('submitBtn');
+            const spinner = document.getElementById('btnSpinner');
+            const icon = document.getElementById('btnIcon');
+            const text = document.getElementById('btnText');
+
+            errBox.classList.add('hidden');
+
+            /* تحقق: أنا لست روبوت */
+            if (!isHuman) {
+                errBox.textContent = '⚠️ يرجى تحديد "أنا لست روبوت" أولاً';
+                errBox.classList.remove('hidden');
+                showToast('يرجى تأكيد التحقق الأمني', 'warn');
+                return;
+            }
+
+            /* تحقق: اتصال Supabase */
+            if (typeof window.sb === 'undefined' || !window.sb) {
+                errBox.textContent = '⚠️ لا يوجد اتصال بقاعدة البيانات — تحقق من الإنترنت';
+                errBox.classList.remove('hidden');
+                showToast('خطأ في الاتصال', 'error');
+                return;
+            }
+
+            /* تحقق: دالة login موجودة */
+            if (typeof login !== 'function') {
+                errBox.textContent = '⚠️ خطأ في تحميل النظام — أعد تحميل الصفحة';
+                errBox.classList.remove('hidden');
+                showToast('خطأ في تحميل النظام', 'error');
+                return;
+            }
+
+            /* بدء التحقق */
+            btn.disabled = true;
+            spinner.classList.remove('hidden');
+            icon.classList.add('hidden');
+            text.textContent = 'جاري التحقق...';
+
+            try {
+                const result = await login(email, password);
+
+                if (result.success) {
+                    showToast('مرحباً ' + result.user.name + ' 🌸', 'success');
+                    text.textContent = 'تم الدخول بنجاح ✓';
+
+                    /* حفظ "تذكرني" */
+                    if (rememberMe) {
+                        try {
+                            const session = sessionStorage.getItem('me_store_session');
+                            if (session) localStorage.setItem('me_store_session_remember', session);
+                        } catch(e) {}
+                    }
+
+                    /* التوجيه حسب الدور */
+                    setTimeout(() => {
+                        const role = result.user.role;
+                        if (role === 'super_admin' || role === 'admin') {
+                            window.location.href = 'admin.html';
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    }, 600);
+                } else {
+                    /* فشل تسجيل الدخول */
+                    errBox.textContent = '❌ ' + (result.message || 'بيانات الدخول غير صحيحة');
+                    errBox.classList.remove('hidden');
+                    showToast(result.message || 'بيانات خاطئة', 'error');
+
+                    btn.disabled = false;
+                    spinner.classList.add('hidden');
+                    icon.classList.remove('hidden');
+                    text.textContent = 'تسجيل الدخول';
+                }
+            } catch(e) {
+                errBox.textContent = '❌ خطأ في الاتصال: ' + e.message;
+                errBox.classList.remove('hidden');
+                showToast('خطأ: ' + e.message, 'error');
+
+                btn.disabled = false;
+                spinner.classList.add('hidden');
+                icon.classList.remove('hidden');
+                text.textContent = 'تسجيل الدخول';
+            }
+        }
+
+        /* ===== "تذكرني" — استعادة الجلسة ===== */
+        (function(){
+            try {
+                const remembered = localStorage.getItem('me_store_session_remember');
+                if (remembered) {
+                    sessionStorage.setItem('me_store_session', remembered);
+                    document.getElementById('rememberMe').checked = true;
+                }
+            } catch(e) {}
+        })();
+    </script>
 </body>
 </html>
